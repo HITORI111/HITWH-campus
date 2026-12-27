@@ -92,7 +92,7 @@ func _changed(id:String,now:Dictionary):
 	reset()
 	if rescue:
 		app.travel(0)
-		app.hud.notify("建筑位置或状态已变化，已返回校门")
+		app.hud.notify("建筑位置或状态已变化，已返回"+app.world.data.places[0].name)
 
 func _side(value:bool):
 	if inside==value:return
@@ -446,7 +446,7 @@ func operate(choice:Dictionary):
 	var door:Dictionary={}
 	match choice.kind:
 		"lobby":
-			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,choice.action)
+			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,"open" if r.override==1 else "close")
 			else:app.hud.notify("请先让开玻璃门")
 			return
 		"outside":
@@ -454,8 +454,8 @@ func operate(choice:Dictionary):
 			door=active.front
 		"leaf":door=r
 		"fixture":
-			use(r)
-			operated.emit(choice.id,choice.action)
+			var action:=use(r)
+			if not action.is_empty():operated.emit(choice.id,action)
 			return
 		_:return
 	if door.spec.locked:
@@ -467,17 +467,20 @@ func operate(choice:Dictionary):
 	if door.entry and door.open:app.hud.notify("门已打开    ·    向前走穿过门厅")
 	operated.emit(choice.id,"open" if door.open else "close")
 
-func use(it:Dictionary):
+func use(it:Dictionary)->String:
+	var action:=""
 	var line:String=it.data.get("line",it.title)
 	match it.kind:
 		"lecture":
 			var screen:MeshInstance3D=active.screens[it.id]
 			screen.visible=not screen.visible
+			action="projector.off" if screen.visible else "projector.on"
 			line="投影已关闭" if screen.visible else "正在放映课程"
 		"meal":
 			if state.has("empty"):line="请先把餐盘送到门旁的回收台"
 			elif state.has("meal"):line="已取餐    "+state.meal
 			else:
+				action="meal.collect"
 				state.meal=it.data.menu
 				line="已取餐    "+state.meal+"    ·    找一个餐位用餐"
 		"dine":
@@ -488,9 +491,11 @@ func use(it:Dictionary):
 					line="已用餐    "+state.meal+"    ·    请到入口旁归还餐盘"
 					state.erase("meal")
 					state.erase("table")
+					action="meal.finish"
 					state.empty=true
 					active.rooms["fx."+it.id].visible=false
 			elif state.has("meal"):
+				action="meal.place"
 				state.table=it.id
 				active.rooms["fx."+it.id].visible=true
 				line="餐盘已放好    ·    再按 F 用餐"
@@ -501,28 +506,39 @@ func use(it:Dictionary):
 			elif state.has("empty") or state.has("meal"):
 				state.erase("empty")
 				state.erase("meal")
+				action="meal.return_tray"
 				line="餐盘已归还"
 			else:line="这里可以归还餐盘"
 		"book":
 			if state.has("book"):
 				line="已归还    "+state.book
+				action="book.return"
 				state.erase("book")
 			else:
+				action="book.borrow"
 				state.book=it.data.book
 				line="已借阅    "+state.book+"    ·    在阅览桌前按 F 阅读"
 		"return":
 			if state.has("book"):
 				line="已归还    "+state.book
+				action="book.return"
 				state.erase("book")
 			else:line="尚未借书    ·    在书架端部按 F 选择图书"
 		"read":
-			if state.has("book"):line="正在阅读    "+state.book
+			if state.has("book"):
+				action="book.read"
+				line="正在阅读    "+state.book
 			else:line="这里有空位    ·    从旁边的书架选一本书"
 		"lamp","tap","washer":
 			var on:=not state.has(it.id)
+			action=it.kind+(".on" if on else ".off")
 			if on:state[it.id]=true
 			else:state.erase(it.id)
 			if active.rooms.has("fx."+it.id):active.rooms["fx."+it.id].visible=on
 			line=it.data.get("on","已开启") if on else it.data.get("off","已关闭")
+		"water":action="water.fill"
+		"catalog":action="catalog.search"
+		_:action="inspect"
 	app.hud.speech(it.title,line)
 	app.hud.queue_redraw()
+	return action
