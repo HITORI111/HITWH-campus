@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山海之间 · 哈工大（威海）校园漫游</title>
+<meta name="description" content="从主楼到学子路，查看 Godot 校园场景的实机画面、建模项目和运行方式。">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.63 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#f7f7ee;color:#163332}main,nav,footer{max-width:1476px;margin:auto;padding-inline:4vw}
+nav{display:flex;align-items:center;justify-content:space-between;padding-top:21px;font-weight:590}a{color:inherit;text-decoration:none;border-bottom:1px solid #678680}a:hover{color:#1a7567}
+strong{font-size:14px;letter-spacing:.13em}.intro{display:flex;align-items:end;justify-content:space-between;margin:47px 0 25px;gap:1.5rem;flex-wrap:wrap}
+h1{font-size:clamp(42px,6.6vw,91px);margin:0 0 3px;letter-spacing:-.028em;line-height:1.06;font-family:"Songti SC","Noto Serif SC",serif}p{margin:4px 0;color:#526a62}h2{font-size:29px;margin:0 0 9px}.visit{background:#144942;color:#fff;padding:11px 20px;border-radius:7px}.visit:hover{color:#fff;background:#1b645a}
+figure{margin:0;position:relative;background:#0c2320;border-radius:13px;overflow:hidden}#screen{width:100%;height:auto;aspect-ratio:16/8.7;object-fit:cover;display:block}
+figcaption{background:linear-gradient(#001a1200,#0c2726ed);padding:60px 28px 19px;display:flex;gap:14px;color:white;align-items:center;position:absolute;bottom:0;left:0;width:100%}figcaption span{flex:1;font-size:20px}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}figcaption button{border:1px solid #ffffffa1;border-radius:50%;width:42px;height:42px;font-size:23px;line-height:1}button:focus-visible,a:focus-visible{outline:3px solid #e78b33}
+#places{display:flex;gap:11px;margin-top:14px;overflow-x:auto;padding-bottom:13px}#places button{padding:0;border-radius:6px;flex:1;min-width:114px;position:relative;border:3px solid transparent;overflow:hidden}#places button[aria-pressed=true]{border-color:#ce6829}#places img{width:100%;height:72px;display:block;object-fit:cover}
+article{padding:39px 0;display:grid;grid-template-columns:1fr 1fr;gap:7vw}footer{border-top:1px solid #d4ded4;padding-block:27px 53px;font-size:13px;color:#52685d}kbd{background:white;display:inline-block;padding:1px 7px;border:1px solid #c1cbc0;border-radius:4px}
+@media(max-width:680px){.intro{margin-top:32px;gap:12px}nav{font-size:14px}strong{font-size:11px}figcaption{padding:17px 11px 11px;gap:6px}figcaption span{font-size:15px}figcaption button{width:33px;height:33px}#screen{aspect-ratio:1.34}#places{gap:4px}#places button{min-width:81px}#places img{height:46px}article{grid-template-columns:1fr;padding-top:16px;gap:22px}.visit{font-size:14px;padding:7px 14px}}
+</style></head>
+<body>
+<nav><strong>HITWH　/　校园漫游</strong><a href="https://github.com/HITORI111/HITWH-campus">GitHub 项目 ↗</a></nav>
+<main><section class="intro"><div><h1>山海之间</h1><p>哈尔滨工业大学（威海）校园场景　·　Godot 实机画面</p></div><a class="visit" href="https://github.com/HITORI111/HITWH-campus#运行">查看项目与运行方式 ↗</a></section>
+<figure><img id="screen" src="assets/main.jpg" alt="主楼与音乐回廊"><figcaption><small id="index"></small><span id="name" aria-live="polite">主楼与音乐回廊</span><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
+<div id="places" aria-label="场景预览"></div>
+<article><section><h2>在校园里走一圈</h2><p>从主楼广场出发，沿学子路穿过宿舍区，走到图书馆。项目可在本地自由漫游，支持步行、飞行、季节和昼夜切换。网页展示开发阶段的实机截图。</p></section>
+<section><h2>怎样还原校园</h2><p>依据建筑轮廓、公开规划图和不同角度的影像调整外墙、道路和高差。楼后、树冠下和部分入口仍为推测。场景用于游戏开发，无法替代实际测绘或导航。</p></section></article></main>
+<footer>个人开发项目，与学校官方地图无关。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）。包含经处理的 Copernicus 数据。原始拍摄素材不对外发布。</footer>
+<script>
+const shots=[['main','主楼与音乐回廊'],['lake','日月湖与下沉广场'],['xuezi','学子路 · 远遥路口'],['street','林荫步道'],['library','图书馆前的石坛'],['activity','大学生活动中心'],['hill','十四公寓与坡道'],['winter','冬日中轴线']];
+const get=id=>document.getElementById(id);let i=0;
+for(const [j,[source,name]]of shots.entries()){
+ const b=document.createElement('button'),img=new Image; img.src='assets/'+source+'.jpg';img.alt=name;b.title=name;b.onclick=()=>show(j);b.append(img);get('places').append(b)
+}
+function show(k){
+ i=(k+shots.length)%shots.length;const [src,name]=shots[i];
+ get('screen').src='assets/'+src+'.jpg';get('screen').alt=name;get('name').textContent=name;
+ get('index').textContent='0'+(i+1)+' / 08';
+ [...get('places').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ history.replaceState(null,'','#'+src)
+}
+get('back').onclick=()=>show(i-1);get('next').onclick=()=>show(i+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
+show(Math.max(0,shots.findIndex(x=>x[0]===location.hash.slice(1))));
+</script></body></html>
