@@ -19,15 +19,20 @@ cat > "$contents/Info.plist" <<'PLIST'
 <key>CFBundleDisplayName</key><string>威海校园</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>Campus</string>
-<key>CFBundleShortVersionString</key><string>0.5</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>0.6</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
 ditto .engine/Godot.app "$res/Godot.app"
 mkdir "$res/game"
-cp -R game/{campus.tscn,project.godot,scripts,data} "$res/game"
-cp docs/*.md docs/*.txt "$res/"
+cp game/{campus.tscn,project.godot} "$res/game/"
+# These float32 editing buffers are already represented in render.bin.
+# rsync excludes them at the source so the bundle never needs a second copy.
+rsync -a --exclude='*.uid' --exclude='.DS_Store' --exclude='*.tmp' --exclude='geometry.bin' \
+    --exclude='terrain.bin' --exclude='trees.bin' game/scripts game/data "$res/game/"
+cp docs/GODOT-{LICENSE,COPYRIGHT}.txt "$res/"
+cp README.md "$res/"
 codesign --force --sign - "$bundle"
 codesign --verify --strict "$bundle"
 if [[ -d dist/威海校园.app ]]; then mv dist/威海校园.app "$work/previous.app"; fi

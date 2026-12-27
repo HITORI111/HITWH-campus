@@ -37,6 +37,12 @@ func run(test,m):
 	main=m
 	var flights:=0
 	var w=m.world
+	# The routine pass covers both sides; --ridge-width sweeps a further
+	# set of tracks from the centre out to 65 cm from each cheek.
+	var detailed:=OS.get_cmdline_user_args().has("--ridge-width")
+	var portions:=[.125,.25,.375,.50,.625,.75,.875,.95,1.] if detailed else [1.]
+	var margin:=.65 if detailed else .893
+	var trips:=0
 	for rec in w.data.nodes:
 		if not rec.id.begins_with("ridge-flight-"):continue
 		flights+=1
@@ -50,7 +56,38 @@ func run(test,m):
 		print(rec.id," walk ",m.walker.position," rise ",rise," plan ",rec.rise)
 		q.check(abs(rise-rec.rise)<.46,rec.id+" elevation")
 		drive(end,start,rec.id+" downhill")
+		# The central path misses the seam at C's high retaining wall.
+		# The stairs are tapered, so offset both ends independently.
+		var nosing:Array=rec.nosings[-1]
+		var u:=Vector2(nosing[1][0]-nosing[0][0],nosing[1][1]-nosing[0][1]).normalized()
+		trips+=1
+		for portion in portions:
+			for side in [-1.,1.]:
+				var track:float=side*portion
+				var foot:Vector2=a+u*track*(rec.end_width*.5-margin)
+				var head:Vector2=b+u*track*(rec.width*.5-margin)
+				m._place(foot.x,foot.y,0,0)
+				var side_rise:float=drive(foot,head,rec.id+" edge "+str(track))
+				q.check(abs(side_rise-rec.rise)<.12,rec.id+" edge rise "+str(side_rise))
+				drive(head,foot,rec.id+" edge return "+str(track))
+				trips+=1
 	q.check(flights==4,"missing hill stairs")
+	print("Hill stair return trips ",trips)
+	path([Vector2(142.6457,-606.4327),Vector2(147.5464,-592.786)],"14C above retaining wall")
+	# Lower Hope Road. The long axis of the arcade runs between the
+	# masonry piers and the wall, then the court circles the planted bed.
+	path([Vector2(64.717,-474.825),Vector2(62.671,-490.693)],"Tianya arcade")
+	path([Vector2(66.443,-401.056),Vector2(104.191,-391.256),Vector2(99.417,-372.866),
+		Vector2(64.572,-381.912),Vector2(69.346,-400.302),Vector2(66.443,-401.056)],"12 court")
+	# The inclined verge must meet the foyer steps from the kerb.
+	path([Vector2(40.85,-520.671),Vector2(48.005,-522.135)],"Tianya approach")
+	# 13-asbuilt shows two distinct roads either side of the bank.
+	# Test both roads without taking a shortcut through the slope.
+	path([Vector2(103.021,-352.016),Vector2(118.57,-393.818),Vector2(119.477,-434.785)],"12 lower loop")
+	path([Vector2(122.956,-374.178),Vector2(194.377,-347.906),Vector2(203.965,-372.801),
+		Vector2(131.534,-398.781),Vector2(122.956,-374.178)],"13 grass island")
+	var bank:float=w.terrain_y(127.43,-386.91)-w.terrain_y(115.66,-385.99)
+	q.check(bank>4.5 and bank<5.6,"12/13 separated terraces "+str(bank))
 	path([Vector2(158.947,-511.415),Vector2(157.915,-528.002),Vector2(164.412,-529.163),
 		Vector2(166.683,-526.658),Vector2(172.656,-527.236),Vector2(169.268,-545.282)],"A to B")
 	path([Vector2(140.995,-591.485),Vector2(137.335,-607.065),Vector2(141.431,-608.944),

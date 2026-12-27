@@ -36,13 +36,13 @@ SOUTH={287735368,287735510,287735746,287735763,287735976,287735363,287735569,287
 # Alternate massing is optically inferred and can be replaced independently.
 # There is no numbered lecture-hall facade on the 100-metre-long tank hall.
 HEIGHT={
- D1:(5,16.05),D2:(5,16.28),287830633:(2,7.65),
+ D1:(4,13.281),D2:(5,16.28),287830633:(2,7.65),
  LAB:(1,8.82),ENGINE:(1,7.39),EASTSHOP:(1,7.13),F:(1,7.03),
  423328890:(1,5.17),423329816:(1,4.01),423328153:(1,4.26),
- 287735950:(3,12.133),287735548:(3,12.339),287735661:(3,11.97),
- 423328452:(4,14.75),EAT:(2,9.56),RESEARCH:(7,29.25),C:(5,18.9),E:(4,15.65),
- 174336464:(4,13.89),MATERIALS:(3,12.69),TINY:(1,3.97),
- 287735628:(4,14.282),INNOVATION:(8,29.884),
+ 287735950:(5,20.27),287735548:(2,8.17),287735661:(4,15.155),
+ 423328452:(2,6.836),EAT:(2,10.721),RESEARCH:(7,29.25),C:(4,16.09),E:(4,15.84),
+ 174336464:(1,4.286),MATERIALS:(2,8.841),TINY:(1,3.97),
+ 287735628:(2,7.653),INNOVATION:(8,29.884),
  **{i:(6,18.489)for i in SOUTH}}
 TAN='e6dcc5'
 WHITE='f5f3eb'
@@ -342,56 +342,8 @@ def roof(o,i,p,x,z,H):
             solid(*q(0,0,.148),L,.631,half*2,ang)
 
 def innovation(o,p,x,z,H):
-    # Two eight-storey wings are visible in photo 31, above a lower shared
-    # volume inside the one mapped outline. The courtyard depth is inferred.
-    from residential import envelope
-    pts0=np.asarray(p.exterior.coords)
-    def along(a,b,v):return tuple((1-v)*a+v*b)
-    def strip(a,b):return orient(Polygon([along(pts0[0],pts0[3],a),along(pts0[1],pts0[2],a),
-                               along(pts0[1],pts0[2],b),along(pts0[0],pts0[3],b)]),1)
-    base=6.514
-    lowest=min(ground(*q)-o['pos'][1]for q in pts0)-4.13
-    rec=envelope(o,p,x,z,lowest,base,layer=-1)
-    o.update(roof_triangles=rec['roof_triangles'],shell_count=rec['count'],base_y=lowest,cap_y=base,roofline=H,
-             fidelity='two upper wings on one OSM outline',evidence='aerial 31 and 24; depth and heights inferred')
-    for j,(a,b)in enumerate(zip(pts0,pts0[1:])):
-        w=Wall(a,b,x,z)
-        L=w.length
-        low=min(-1.722,ground(*a)-o['pos'][1]-.317,ground(*b)-o['pos'][1]-.317)
-        w.slab(L*.5,(base+low)*.5,L+.047,base-low,.518,'808b9a',.061,17)
-        n=7 if j in (0,2) else round(L/8.51)
-        for k in range(n):
-            u=L*(k+.5)/n
-            front=j==0 and k==3
-            width=5.126 if front else 4.23
-            w.slab(u,1.84,width,3.95,.383,'284355',.308,19)
-            arch_light(w,u,3.708,width,1.983,.701,'253f56',True)
-            for bar in (-1,0,1):w.face(u+bar*width*.25,1.921,.077,3.75,'6e8186',.547)
-            if front:
-                w.slab(u,3.517,7.313,.143,3.191,'335769',1.671,19)
-                w.slab(u,3.633,7.429,.132,3.266,'a29f93',1.682)
-                for m in (-1,1):
-                    w.slab(u+m*3.78,3.211,1.29,7.31,1.482,'ac9f90',.649)
-                    beam(w.pt(u+m*2.83,5.47,.521),w.pt(u+m*2.83,3.736,3.196),.047,RAIL,6)
-                for a0 in range(5):w.slab(u,.352-a0*.114,7.095+a0*.273,.217,1.233+a0*.36,'b7ac9a',.834+a0*.183)
-                sign('创新创业园',*w.pt(u,5.963,1.465),.608,BRASS,w.angle+pi)
-                o['entrances']=[dict(pos=list((np.asarray(a)+np.asarray(b))*.5),normal=[w.dz,-w.dx],confirmed=False,family='arched')]
-        w.slab(L*.5,6.443,L+.775,.48,1.016,TRIM6,.31,17)
-    for side,(lo,hi) in enumerate([(0.,.336),(.666,1.)]):
-        wing=strip(lo,hi)
-        envelope(o,wing,x,z,base-.063,H,layer=1,levels=6)
-        import enterprise
-        enterprise.upper(o,wing,side)
-        if side==1:
-            g=wing.centroid
-            for s in (-1.,1.):
-                box(g.x-x+8.34*s,H+.976,g.y-z,9.46,1.953,6.224,'ebeae4',17)
-                box(g.x-x+8.34*s,H+1.97,g.y-z,9.655,.161,6.413,'acafa9',12)
-                solid(g.x-x+8.34*s,H+1.01,g.y-z,9.6,1.992,6.301)
-    enterprise.doorway(o)
-    o['decor_end']=len(o['verts'])
-    return o
-TRIM6='dddcd4'
+    import enterprise
+    return enterprise.build(o,p,x,z,H)
 
 def linked(o,i):
     # Additional deep, outward-facing masonry around the inner courts. The
@@ -423,6 +375,21 @@ def linked(o,i):
 def enhance(o,i):
     import quarters_detail,terraces
     if terraces.main_id(i):return terraces.clad(o,True)
+    import east_wings
+    if i in east_wings.SITES:return east_wings.detail(o)
+    import east_academic
+    if i in east_academic.TYPES:return east_academic.detail(o)
+    import east_labs
+    if i in east_labs.IDS:return east_labs.detail(o)
+    import east_service
+    if i in east_service.IDS:return east_service.detail(o)
+    import west_school
+    if i in west_school.IDS:return west_school.detail(o)
+    import research_halls
+    if i in research_halls.IDS:return research_halls.detail(o)
+    if i==EAT:
+        import academy_dining
+        return academy_dining.detail(o)
     if i in quarters_detail.TYPES:return quarters_detail.detail(o)
     if i==INNOVATION:
         import enterprise
@@ -441,7 +408,12 @@ def enhance(o,i):
     for j,(a,b)in enumerate(zip(corners,corners[1:])):
         w=Skin(o,j,corners)
         if w.length<4.22:continue
-        if i==D6 and j in (0,1,3,4,5,6,7,9):continue
+        if i==D6 and j in (0,10):
+            import housing_relief
+            n=housing_relief.gallery(o,w,True)
+            rec['walls'].append(j);rec['bays'].append(n)
+            continue
+        if i==D6 and j in (1,3,4,5,6,7,9):continue
         if i in SHOPS:n=workshop(i,w,j,o)
         else:n=street(i,w,j,o)
         rec['walls'].append(j)
@@ -518,13 +490,11 @@ def portal(o,i):
     o['entrances']=[dict(pos=[a,b],normal=[-f.s,f.c],wall=edge,family='step bay',confirmed=False,source=source)]
 
 def surroundings(place,paint,path):
-    from north_sites import Site
-    from shapely.geometry import box as rect
     from shapely.ops import unary_union
-    from shapely.affinity import rotate
     protected=unary_union([v.buffer(.342)for v in B.values()])
     streets=unary_union([g.buffer(3.62) for i,g in roads.items()])
     for i in DOORS:
+        if i in (EAT,BH):continue
         x,z,r=threshold(i)
         f=entries.Local(x,z,r,x,0,z)
         w=DOORS[i][2]
@@ -535,27 +505,5 @@ def surroundings(place,paint,path):
             # between the student dining hall and the residential cross street.
             route=LineString([f.plan(0,7.3),f.plan(.0,17.7)])
             paint(route.buffer(2.38).difference(protected).difference(streets),17)
-    i=INNOVATION
-    x,z,r=entries.frame_at(i,0,.5)
-    f=entries.Local(x,z,r,0.,0.,0.)
-    site=Site('enterprise-court','创新创业园 · 前院停车区',x,z-12.,place,paint)
-    def transform(points):return Polygon([f.plan(u,v)for u,v in points])
-    shape=transform([(-34.68,.0),(34.68,.0),(34.68,24.35),(-34.68,24.35)])
-    paint(shape.difference(streets),14)
-    paint(transform([(-5.,.0),(5.,.0),(5.,14.18),(-5.,14.18)]),15)
-    for side in (-1,1):
-        zone=transform([(side*u,v)for u,v in [(7.64,17.97),(29.32,17.97),(29.32,21.97),(7.64,21.97)]])
-        paint(zone.buffer(.264),9)
-        paint(zone,0)
-        for j in range(8):
-            p=f.plan(side*(8.98+j*2.63),19.7)
-            place('bush',*p,1.33,j)
-        for j in range(9):
-            u=side*(6.89+j*2.732)
-            v=7.54
-            px,pz=f.plan(u,v)
-            heading=r+pi/2
-            area=transform([(u+a,v+b)for a,b in [(-1.321,-2.54),(1.321,-2.54),(1.321,2.54),(-1.321,2.54)]])
-            if streets.intersects(area) or protected.intersects(area):continue
-            site.bays(px,pz,1,heading,{0} if j%4 else set(),2.656)
-    site.report()
+    import enterprise
+    enterprise.court(place,paint,streets,protected)

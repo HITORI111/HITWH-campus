@@ -17,14 +17,14 @@ article{padding:39px 0;display:grid;grid-template-columns:1fr 1fr;gap:7vw}footer
 </style></head>
 <body>
 <nav><strong>HITWH　/　校园漫游</strong><a href="https://github.com/HITORI111/HITWH-campus">GitHub 项目 ↗</a></nav>
-<main><section class="intro"><div><h1>山海之间</h1><p>哈尔滨工业大学（威海）校园场景　·　Godot 实机画面</p></div><a class="visit" href="https://github.com/HITORI111/HITWH-campus#运行">查看项目与运行方式 ↗</a></section>
-<figure><img id="screen" src="assets/main.jpg" alt="主楼与音乐回廊"><figcaption><small id="index"></small><span id="name" aria-live="polite">主楼与音乐回廊</span><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
+<main><section class="intro"><div><h1>山海之间</h1><p>哈尔滨工业大学（威海）校园场景　·　0.6 校舍版　·　17 张实机画面</p></div><a class="visit" href="https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip">下载 Godot 工程 ↓</a></section>
+<figure><img id="screen" src="assets/main.jpg" alt="主楼正面与广场"><figcaption><small id="index"></small><span id="name" aria-live="polite">主楼正面与广场</span><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
 <div id="places" aria-label="场景预览"></div>
-<article><section><h2>在校园里走一圈</h2><p>从主楼广场出发，沿学子路穿过宿舍区，走到图书馆。项目可在本地自由漫游，支持步行、飞行、季节和昼夜切换。网页展示开发阶段的实机截图。</p></section>
-<section><h2>怎样还原校园</h2><p>依据建筑轮廓、公开规划图和不同角度的影像调整外墙、道路和高差。楼后、树冠下和部分入口仍为推测。场景用于游戏开发，无法替代实际测绘或导航。</p></section></article></main>
+<article><section><h2>在校园里走一圈</h2><p>下载后在本地运行。按 <kbd>B</kbd> 选“六公寓玻璃门”，沿中线穿过小中厅，走到内院。也可以到主楼北坡，在连桥上下分别走一次。<a href="https://github.com/HITORI111/HITWH-campus#运行">运行说明 ↗</a></p></section>
+<section><h2>怎样还原校园</h2><p>本版逐项核对了 79 个校内编号。依据实拍和公开图纸调整各楼外形、入口和地坪。部分楼只能看清屋顶或邻楼，遮挡部分按同片区风格暂拟。场景用于游戏开发，无法替代实际测绘或导航。</p></section></article></main>
 <footer>个人开发项目，与学校官方地图无关。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）。包含经处理的 Copernicus 数据。原始拍摄素材不对外发布。</footer>
 <script>
-const shots=[['main','主楼与音乐回廊'],['lake','日月湖与下沉广场'],['xuezi','学子路 · 远遥路口'],['street','林荫步道'],['library','图书馆前的石坛'],['activity','大学生活动中心'],['hill','十四公寓与坡道'],['winter','冬日中轴线']];
+const shots=[["main","主楼正面与广场"],["bridge","主楼北坡 · 桥下通路"],["museum","校史馆与圆廊"],["teaching","B 楼 · 玻璃楼梯间"],["xuezi","学子路与远遥路口"],["dining","学子餐厅 · 中部凹进的入口"],["service","大服 · 两层内院与穿廊"],["six","六公寓 · 楼前小广场"],["lobby","六公寓 · 玻璃门和中厅"],["seven","七公寓 · 东门下沉广场"],["hill","十四公寓与坡道"],["library","图书馆 · 石砌花坛与台阶"],["activity","大活 · 通向窝窝咖啡的前场"],["north","北区校舍与海岸"],["street","学子路 · 林荫步道"],["lake","南门向北看主楼与日月湖"],["winter","主楼 · 冬日中轴线"]];
 const get=id=>document.getElementById(id);let i=0;
 for(const [j,[source,name]]of shots.entries()){
  const b=document.createElement('button'),img=new Image; img.src='assets/'+source+'.jpg';img.alt=name;b.title=name;b.onclick=()=>show(j);b.append(img);get('places').append(b)
@@ -32,8 +32,10 @@ for(const [j,[source,name]]of shots.entries()){
 function show(k){
  i=(k+shots.length)%shots.length;const [src,name]=shots[i];
  get('screen').src='assets/'+src+'.jpg';get('screen').alt=name;get('name').textContent=name;
- get('index').textContent='0'+(i+1)+' / 08';
+ get('index').textContent=String(i+1).padStart(2,'0')+' / '+shots.length;
  [...get('places').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ const rail=get('places'),current=rail.children[i];
+ rail.scrollLeft=Math.max(0,current.offsetLeft-rail.offsetLeft-(rail.clientWidth-current.offsetWidth)/2);
  history.replaceState(null,'','#'+src)
 }
 get('back').onclick=()=>show(i-1);get('next').onclick=()=>show(i+1);

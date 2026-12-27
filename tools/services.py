@@ -90,6 +90,7 @@ class ShopRow:
             a(u,1.38,-z-.106,.138,2.891,.158,'829096',12)
         slots=16 if self.id==STATION else 12
         extension=1.253 if self.id==STATION else .986
+        self.fascia_z=z+.282+extension
         for k in range(slots):
             low=-w*.5+w*k/slots
             high=low+w/slots
@@ -137,25 +138,31 @@ class ShopRow:
                 f(edge,1,z+side*.352,.057,2.09,.052,STEEL)
             f(edge,2.03,z,.047,.07,.75,STEEL)
         for j in range(5):
-            f(x,j*.487+.132,z,n+.05,.051,.78,'d8ded8')
+            shelf=j*.487+.132
+            f(x,shelf,z,n+.05,.051,.78,'d8ded8')
             if j==4:break
             for k in range(n):
                 h=.17+.063*((k+j)%4)
                 if (k*3+j+int(z))%7==1:continue
                 col=['c1996a','dbb380','927e71','d8cfbb'][(j+k*3)%4]
-                f(x+k-n/2+.5,.16+h*.5,z,.735,h,.62,col)
-                f(x+k-n/2+.5,.16+h*.5,z,.09,h+.016,.63,'ede0be')
-                f(x+k-n/2+.31,.16+h*.61,z+.318,.171,h*.48,.01,'eee6d2')
+                center=shelf+.0255+h*.5
+                f(x+k-n/2+.5,center,z,.735,h,.62,col)
+                f(x+k-n/2+.5,center,z,.09,h+.016,.63,'ede0be')
+                f(x+k-n/2+.31,center+h*.11,z+.318,.171,h*.48,.01,'eee6d2')
         solid(*self.pt(x,1,z),n,2.08,.82,self.rot)
 
     def fascia(self,u,label,tone,w):
-        z=self.z
-        self.part(u,2.695,z+.13,w,.85,.256,tone)
-        self.part(u,2.24,z+.186,w,.052,.42,TRIM)
-        self.part(u,3.13,z+.17,w,.06,.35,TRIM)
-        sign(label,*self.pt(u,2.705,z+.28),.576,WHITE,self.rot)
+        # Mount the names on the outer folded edge, clear of the projecting
+        # awning and all braces. Align the lower band with the shop transoms.
+        z=self.fascia_z
+        self.part(u,2.707,z+.072,w,.798,.097,tone,12)
+        self.part(u,2.301,z+.062,w,.041,.173,TRIM,12)
+        self.part(u,3.121,z+.062,w,.038,.173,TRIM,12)
+        sign(label,*self.pt(u,2.703,z+.151),.539,WHITE,self.rot)
         for side in [-1,1]:
-            self.part(u+w*.35*side,2.199,z+.229,.48,.029,.068,WHITE,2)
+            self.part(u+w*.35*side,2.268,z-.034,.48,.029,.068,WHITE,2)
+            self.part(u+side*(w*.5-.039),2.699,z-.021,.072,.773,.098,STEEL,12)
+        self.part(u,2.96,self.z+.132,w-.025,.397,.104,'88989d',12)
 
     def front(self):
         f=self.part

@@ -18,15 +18,16 @@ def local(u,v):
     dx,dz=(u-532)/SCALE,(v-539)/SCALE
     return REF[0]+dx*c+dz*s,REF[1]-dx*s+dz*c
 
-# The two wings are not as long as in the old tracing. Retain the elevator
-# returns, the two bowed cores and the unroofed central courtyard.
+# The repair plan includes proposed lift projections. Keep the measured
+# corners, paired bows and inner court, recess the stair-window bays shown
+# in the pre-works photographs. Their reveal depth is estimated (~0.6 m).
 OUTLINE=[
-    (270,346),(490,344),(490,333),(511,333),(511,344),(544,344),(544,332),(565,332),(565,344),
-    (780,342),(780,391),(799,391),(799,413),(775,413),(775,447),(789,451),
+    (270,346),(490,344),(490,348),(511,348),(511,344),(544,344),(544,348),(565,348),(565,344),
+    (780,342),(780,391),(770,391),(770,413),(775,413),(775,447),(789,451),
     (821,505),(821,573),(802,611),(786,626),(775,626),(775,649),(785,649),
-    (785,729),(563,730),(563,717),(550,731),(280,733),(280,682),(257,682),
-    (257,661),(281,661),(281,625),(266,612),(251,579),(244,543),(250,508),
-    (262,479),(280,456),(280,415),(261,415),(261,393),(270,393)]
+    (785,729),(563,730),(563,717),(550,731),(280,733),(280,682),(285,682),
+    (285,661),(281,661),(281,625),(266,612),(251,579),(244,543),(250,508),
+    (262,479),(280,456),(280,415),(284,415),(284,393),(270,393)]
 INNER=[(331,463),(489,463),(489,446),(516,446),(516,463),(728,461),
        (728,612),(562,612),(562,633),(531,633),(531,612),(331,612)]
 GATE=local(821,539)
@@ -93,9 +94,15 @@ def build(place,paint,path):
     p=B[ID]
     inside=Polygon(p.interiors[0])
     paint(inside,15)
-    from residential import lane7
+    from residential import lane7,planter
     paint(lane7().buffer(.37),15)
     paint(inside.buffer(-3.05),0)
+    # Preserve a paved continuation of the north passage and the short
+    # transverse path visible behind the west bow in the original SW view.
+    for a,b in [((527.5,446),(527.5,612)),((331,539),(728,539))]:
+        route=LineString([local(*a),local(*b)])
+        paint(route.buffer(1.61).intersection(inside),17)
+        paint(route.buffer(1.454).intersection(inside),15)
     paint(Polygon(p.exterior).buffer(4.32,join_style=2).difference(Polygon(p.exterior)),17)
     paint(GROUND,15)
     for a in (-.592,-.29):
@@ -176,12 +183,9 @@ def build(place,paint,path):
             site.outline(LineString([basis.plan(u,d-1.12),basis.plan(u,d+1.12)]),.06)
             if j in (0,5,8):continue
             site.bike_row(*basis.plan(u+.416,d),1,r-pi*.5+.057,electric=j%3!=0)
-    for u in (-4.42,4.42):
-        a,b=basis.plan(u,2.145)
-        site.part(a,b,.314,.87,.54,3.864,'b7b0a0',r,True)
-        site.part(a,b,.633,.985,.116,3.92,'e6e0d5',r)
-        for t in np.arange(.73,3.97,.486):
-            place('bush',*basis.plan(u,t),.874,t*1.34)
+    for u in (-10.119,-4.42,4.42,10.119):
+        mid=2.145 if abs(u)<6. else .713
+        planter(site,basis,u,mid,.94,3.86)
     site.rec.update(category='dormitory',drop_m=top(-180)-PIT,area_m2=GROUND.area,
                     clear_m2=GROUND.intersection(rect(-380,-220,LOW_X,-127)).area,
                     rail_runs=rails,axis=list(GATE),step_count=TREADS)

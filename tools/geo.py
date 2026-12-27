@@ -41,14 +41,13 @@ def _fit_edges():
              1563921058:(-213.55,-123.18)}
     for i,g in list(roads.items()):
         p=[targets.get(k,n[k]) for k in w[i]['nodes']]
-        if i==657768308:
-            # Project 5666105 adds a lift to the west gable. The old
-            # 7 m access-lane envelope overlaps its nominal shaft by 1.21 m.
-            # Hold both junctions fixed and ease around the new projection.
-            for j,dx in ((1,-.54),(2,-1.41),(3,-2.674),(4,-1.47)):
-                p[j]=(p[j][0]+dx,p[j][1])
         if i==135176930:
             p=[(x,z-3.37 if 49<x<95 and -3<z<0 else z) for x,z in p]
+            # In the north underpass, move the former grazing lane between
+            # the two rows of supports. Retain the west end and the A turn.
+            from rear_grade import ROAD
+            p=p[:2]+[(-33.755,-52.746),(-29.75,-53.947),(-24.68,ROAD),(25.2,ROAD),
+                     (31.917,ROAD+.291),(36.735,-52.852),(40.929,-50.357)]+p[3:]
         if i==1226893279:
             p=[(x-1.18,z-.92) if -438<x<-432 and 38<z<43 else (x,z) for x,z in p]
             # Retain the surveyed endpoints, ease the tight corner away from A.

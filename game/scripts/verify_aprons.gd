@@ -15,7 +15,7 @@ func run(test,main):
 	var tested:=0
 	var contacts:=0
 	var max_error:=.0
-	var extra:={"287830610":true,"174335476":true}
+	var extra:={"museum":true,"174336170":true,"174332835":true,"174337191":true,"252143266":true,"252143256":true,"174337032":true,"287735661":true,"85001":true,"287735950":true,"287830610":true,"174335476":true,"657768305":true,"1226893268":true}
 	# Walk through the full-width landing to the glass. Separately
 	# exercise the threshold collision beyond the walking support.
 	for rec in w.data.nodes:
@@ -44,7 +44,7 @@ func run(test,main):
 		q.check(d>1.11 and d<1.949,"missing glass threshold "+rec.id+" "+str(d))
 		tested+=1
 		extra.erase(rec.id)
-	q.check(tested==18 and extra.is_empty(),"unregistered door apron "+str(tested))
+	q.check(tested==30 and extra.is_empty(),"unregistered door apron "+str(tested))
 	print("Dorm thresholds ",tested," floor samples ",contacts," max walk/physical error ",max_error)
 	q.check(max_error<.032,"threshold support "+str(max_error))
 	var point:=Vector3.ZERO

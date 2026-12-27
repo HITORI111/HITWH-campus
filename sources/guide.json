@@ -1,4 +1,26 @@
 {
+ "six_tunnel": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "六公寓总图 · 玻璃门和中厅依据现场补充",
+  "mode": "inset",
+  "crop": [
+   790,
+   2880,
+   505,
+   448
+  ]
+ },
+ "six_court": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "六公寓总图 · 玻璃门和中厅依据现场补充",
+  "mode": "inset",
+  "crop": [
+   790,
+   2880,
+   505,
+   448
+  ]
+ },
  "seven_stairs": {
   "file": "survey/dorm-repair.jpg",
   "label": "七公寓 · 2025 修缮总平面",
@@ -71,9 +93,30 @@
   "mode": "inset"
  },
  "arcade": {
-  "file": "hitwh-aerial/photos/14.webp",
-  "label": "航拍 14",
+  "file": "campus-fieldwork/814528380/081.jpg",
+  "label": "2022 航拍 01:21",
   "mode": "inset"
+ },
+ "h_link": {
+  "file": "parallel/views/13.jpg",
+  "label": "模型图版 13 · 主楼北坡",
+  "mode": "inset"
+ },
+ "h_tunnel": {
+  "file": "parallel/views/under.png",
+  "label": "模型视频 22.95 秒 · 桥下",
+  "mode": "inset"
+ },
+ "h_bank": {
+  "file": "campus-fieldwork/358853967/047p9.jpg",
+  "label": "实拍 00:47.90 · 后翼山花和高处入口",
+  "mode": "inset",
+  "crop": [
+   542,
+   301,
+   376,
+   354
+  ]
  },
  "steps": {
   "file": "hitwh-aerial/photos/11.webp",
@@ -145,6 +188,72 @@
   "label": "航拍 07",
   "mode": "inset"
  },
+ "dorm155225091_0": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "一至三公寓 · 仅对照楼翼与入口台阶",
+  "mode": "inset",
+  "crop": [
+   561,
+   3255,
+   472,
+   363
+  ]
+ },
+ "dorm174336463_0": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "一至三公寓 · 仅对照楼翼与入口台阶",
+  "mode": "inset",
+  "crop": [
+   561,
+   3255,
+   472,
+   363
+  ]
+ },
+ "dorm174336460_0": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "一至三公寓 · 仅对照楼翼与入口台阶",
+  "mode": "inset",
+  "crop": [
+   561,
+   3255,
+   472,
+   363
+  ]
+ },
+ "dorm174336461_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "4 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   1514,
+   1220,
+   581,
+   536
+  ]
+ },
+ "dorm155225090_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "5 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   1512,
+   1782,
+   578,
+   714
+  ]
+ },
+ "dorm174336462_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "6 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   1516,
+   2521,
+   573,
+   920
+  ]
+ },
  "dorm636443696_0": {
   "file": "survey/dorm-repair.jpg",
   "label": "七公寓 · 2025 修缮总平面",
@@ -156,10 +265,54 @@
    354
   ]
  },
+ "dorm425467441_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "8 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   2702,
+   2884,
+   577,
+   437
+  ]
+ },
  "dorm425467442_0": {
   "file": "campus-fieldwork/358853967/259p533.jpg",
   "label": "2021 航拍 04:19.53",
   "mode": "inset"
+ },
+ "dorm424022301_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "10 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   3897,
+   2866,
+   571,
+   461
+  ]
+ },
+ "dorm425467438_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "11 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   5092,
+   1159,
+   578,
+   438
+  ]
+ },
+ "dorm657768306_0": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "12 公寓 · 公示左侧原状照，位置标线是拟建方案",
+  "mode": "inset",
+  "crop": [
+   5092,
+   2869,
+   578,
+   448
+  ]
  },
  "dorm1301_0": {
   "file": "survey/13-asbuilt.jpg",
@@ -276,10 +429,32 @@
   "label": "2021 航拍 04:12",
   "mode": "inset"
  },
+ "eight_bay": {
+  "file": "survey/dorm-lifts.jpg",
+  "label": "八公寓原状 · 端部窗列及阳台",
+  "mode": "inset",
+  "crop": [
+   2698,
+   3745,
+   577,
+   439
+  ]
+ },
  "door_nine": {
   "file": "campus-fieldwork/358853967/259p533.jpg",
   "label": "2021 航拍 04:19.53",
   "mode": "inset"
+ },
+ "service_through": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "大学生服务区 · 仅对照门坪和院落",
+  "mode": "inset",
+  "crop": [
+   472,
+   3448,
+   418,
+   321
+  ]
  },
  "m_teaching": {
   "file": "campus-fieldwork/358853967/m-222p38.jpg",
@@ -431,6 +606,11 @@
  "tennis_w": {
   "file": "campus-fieldwork/358853967/218-50.jpg",
   "label": "操场西侧 · 2021 航拍 03:38.5",
+  "mode": "inset"
+ },
+ "xueyuan": {
+  "file": "parallel/views/27.jpg",
+  "label": "模型图版 27 · 学苑餐厅与两侧外梯，非实拍",
   "mode": "inset"
  },
  "h_court": {
@@ -596,6 +776,161 @@
  "ref_pool": {
   "file": "hitwh-aerial/photos/12.webp",
   "label": "航拍 12",
+  "mode": "inset"
+ },
+ "east_yard": {
+  "file": "parallel/views/17.jpg",
+  "label": "模型图版 17 · 院口朝内",
+  "mode": "inset"
+ },
+ "east_core": {
+  "file": "campus-fieldwork/39456868193/001.jpg",
+  "label": "招生片 00:01 · 东院双梯间",
+  "mode": "inset",
+  "crop": [
+   1280,
+   482,
+   466,
+   269
+  ]
+ },
+ "east_above": {
+  "file": "campus-fieldwork/39456868193/001.jpg",
+  "label": "招生片 00:01 · 东院双梯间",
+  "mode": "inset",
+  "crop": [
+   1280,
+   482,
+   466,
+   269
+  ]
+ },
+ "a_wing": {
+  "file": "campus-fieldwork/814528380/025p13.jpg",
+  "label": "航拍 00:25.13 · A 楼与附房",
+  "mode": "inset",
+  "crop": [
+   1230,
+   585,
+   660,
+   346
+  ]
+ },
+ "a_roof": {
+  "file": "campus-fieldwork/814528380/025p13.jpg",
+  "label": "航拍 00:25.13 · A 楼与附房",
+  "mode": "inset",
+  "crop": [
+   1230,
+   585,
+   660,
+   346
+  ]
+ },
+ "east_row": {
+  "file": "campus-fieldwork/39456868193/001.jpg",
+  "label": "招生片 00:01 · 槐云路北面",
+  "mode": "inset",
+  "crop": [
+   1217,
+   617,
+   498,
+   331
+  ]
+ },
+ "east_bend": {
+  "file": "campus-fieldwork/39456868193/001.jpg",
+  "label": "招生片 00:01 · 槐云路北面",
+  "mode": "inset",
+  "crop": [
+   1217,
+   617,
+   498,
+   331
+  ]
+ },
+ "ce_yard": {
+  "file": "campus-fieldwork/358853967/056p4.jpg",
+  "label": "航拍 00:56.4 · C、E、F 楼",
+  "mode": "inset",
+  "crop": [
+   0,
+   300,
+   622,
+   313
+  ]
+ },
+ "c_entry": {
+  "file": "campus-fieldwork/358853967/142p86.jpg",
+  "label": "航拍 02:22.86 · C 楼南侧",
+  "mode": "inset",
+  "crop": [
+   1432,
+   459,
+   486,
+   478
+  ]
+ },
+ "e_entry": {
+  "file": "campus-fieldwork/358853967/056p4.jpg",
+  "label": "航拍 00:56.4 · C、E、F 楼",
+  "mode": "inset",
+  "crop": [
+   0,
+   300,
+   622,
+   313
+  ]
+ },
+ "labs_top": {
+  "file": "campus-fieldwork/358853967/056p4.jpg",
+  "label": "航拍 00:56.4 · C、E、F 楼",
+  "mode": "inset",
+  "crop": [
+   0,
+   300,
+   622,
+   313
+  ]
+ },
+ "tank_lab": {
+  "file": "hitwh-aerial/photos/03.webp",
+  "label": "航拍 03",
+  "mode": "inset"
+ },
+ "h_recess": {
+  "file": "hitwh-aerial/photos/03.webp",
+  "label": "航拍 03",
+  "mode": "inset"
+ },
+ "res_south": {
+  "file": "campus-fieldwork/358853967/343p8.jpg",
+  "label": "2021 航拍 05:43.8",
+  "mode": "inset"
+ },
+ "res_side": {
+  "file": "campus-fieldwork/358853967/349p82.jpg",
+  "label": "航拍夜景 · 右侧拱廊，非正门实拍",
+  "mode": "inset"
+ },
+ "res_dome": {
+  "file": "campus-fieldwork/358853967/yanxue-230.jpg",
+  "label": "2021 航拍 03:50",
+  "mode": "inset"
+ },
+ "museum_yard": {
+  "file": "campus-fieldwork/snow-mov/10.jpg",
+  "label": "雪景录屏 00:10",
+  "mode": "inset"
+ },
+ "museum_porch": {
+  "file": "campus-fieldwork/814528380/081.jpg",
+  "label": "2022 航拍 01:21",
+  "mode": "inset"
+ },
+ "east_backlot": {
+  "file": "hitwh-aerial/photos/03.webp",
+  "label": "航拍 03",
   "mode": "inset"
  }
 }

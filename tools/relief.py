@@ -50,7 +50,7 @@ def refine(lo):
     from pathlib import Path
     from geo import ROOT
     key=hashlib.sha256(lo.tobytes())
-    for src in ('relief','hydro','songhai','ridge_plan','ridge_grade','geo','grades','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
+    for src in ('relief','hydro','songhai','ridge_plan','ridge_grade','geo','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
         key.update((ROOT/'tools'/(src+'.py')).read_bytes())
     key.update((ROOT/'sources/osm.json').read_bytes())
     key.update((ROOT/'tools/site_variants.json').read_bytes())
@@ -138,7 +138,21 @@ def _refine(lo):
     quarter.terrain(h,x,z)
     liuyuan.shape_terrain(h,x,z)
     yanxue.shape_terrain(h,x,z)
+    import research_plan
+    research_plan.south_grade(h,x,z)
+    import civic_grade
+    civic_grade.grade(h,x,z)
+    import ning_approach
+    ning_approach.grade(h,x,z)
+    import activity_grade
+    activity_grade.grade(h,x,z)
     south5.shape_terrain(h,x,z)
+    import terrace_sites
+    terrace_sites.grade(h,x,z)
+    import rear_grade
+    rear_grade.grade(h,x,z)
+    import east_plan
+    east_plan.grades(h,x,z)
     songhai.grading(h)
     import ridge_grade
     ridge_grade.bake(h,x,z)

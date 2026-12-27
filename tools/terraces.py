@@ -94,9 +94,12 @@ def roof(o,f,i,colour,mode,n):
     # Each opening has a short vertical face, two cheeks and two roof
     # planes. Its silhouette is smaller than an additional storey.
     count=n if mode not in ('cell','pair','bay') else max(1,n-1)
-    for k in range(count):
-        if mode=='strip':break
-        u=L*(k+1)/(count+1) if mode in ('cell','pair','bay') else L*(k+.5)/count
+    if mode in ('strip','bay'):windows=[]
+    elif mode=='pair':windows=[L*(k+1)/n+u for k in range(n-1) for u in (-1.652,1.652)]
+    elif mode=='cell':windows=[L*(k+1)/(count+1)for k in range(count)]
+    else:windows=[L*(k+.5)/count for k in range(count)]
+    o['dormer_count']=len(windows)
+    for u in windows:
         span=1.346 if mode!='hill' else 1.189
         peak=1.647 if mode!='hill' else 1.445
         t=span*1.281
@@ -129,7 +132,7 @@ def _end(f,o,i,detail):
             f.slab(f.c,y,w+.163,.166,.356,WHITE,.115,17)
     # A single slot or a blank end in both the sports field and hill
     # shots. Use a small reveal where wall-to-lane clearance is tight.
-    slot=i in ROW or (i in HILL and (f.j==1 or HILL[i][0]==3))
+    slot=i in ROW or (i in HILL and (f.j==3 or HILL[i][0]==3))
     if slot:
         n=o['levels']
         x=w*(.584 if f.j==3 else .375)
@@ -148,10 +151,93 @@ def _rail(f,a,b,y,q):
     for k in range(9):
         f.slab(a+(b-a)*k/8,y+.604,.032,.762,.047,'797c79',q,12)
 
+def _entrance(o,f,u,wide):
+    # Peg each unit to its own toe, not the grade at mid-facade.
+    a,_,b=f.pt(u,0.,1.02)
+    x0,y0,z0=o['pos']
+    foot=ground(a+x0,b+z0)-y0
+    wide=bool(wide)
+    span=2.856 if wide else 2.286
+    depth=1.293 if wide else .924
+    top=foot+2.713
+    leaf=span-.591
+    f.slab(u,foot+1.143,span+.065,3.288,depth,'bcb7ab',depth*.5-.133,17)
+    doors(f,u,foot+.098,leaf,2.453,2,depth+.018)
+    for s in (-1.,1.):
+        f.slab(u+s*(span*.5-.136),foot+1.146,.286,3.151,depth+.163,WHITE,depth*.5,17)
+        f.slab(u+s*(span*.5-.136),foot+.21,.303,.685,depth+.214,'a9a197',depth*.5,12)
+    f.slab(u,top,span+.498,.211,depth+1.172,'b9b4a9',depth*.5+.432,12)
+    f.slab(u,top+.111,span+.618,.081,depth+1.271,'777b75',depth*.5+.449,12)
+    # Short plinth follows the local walk. Keep its outside end on grade.
+    f.slab(u,foot-.18,span+.263,.532,depth+.824,STONE,depth*.5+.302,12)
+    o.setdefault('unit_faces',[]).append(dict(wall=f.j,point=[x0+a,z0+b],normal=[f.dz,-f.dx],toe=foot+y0,width=leaf))
+
+def _field_side(f,o,detail):
+    """B38 south face. 7.5 s resolves four repeating bays, a row of
+    segmental heads and the low dark openings below the six window bands.
+    No raised dormers on this roof. Repeated return depths are estimates.
+    """
+    from quarters_detail import archivolt
+    L,H=f.length,f.h
+    if not detail:
+        _base(f,H)
+        o['street_bays']=4
+        o['window_bands']=6
+        f.slab(f.c,.421,L+.01,2.663,.288,'a69c8e',.121,17)
+    n=4
+    step=(L-.772)/n
+    pitch=(H-1.967)/6
+    for j in range(n):
+        # Paired projecting windows alternate with narrow set-backs.
+        core=.386+step*(j+.5)
+        sign0=-1. if j%2 else 1.
+        if not detail:
+            f.slab(core,.812,3.183,1.806,.943,'d3c9b7',.447,17)
+            f.slab(core,.824,2.812,1.525,.097,'5b5e5c',.948,12)
+            for k in range(5):
+                f.slab(core,.313+.239*k,2.78,.033,.039,'8e8d80',1.001,12)
+            for side in (-1,1):
+                u=core+side*step*.491
+                f.slab(u,H*.504,.25,H-.132,.462,WHITE,.204,17)
+            f.slab(core,H*.528,3.224,H-.882,.555,'eae6de',.242,17)
+        else:pipe(f,core+step*.481,f.level,H,.337)
+        for r in range(6):
+            y=1.853+pitch*r
+            for idx,(pos,width) in enumerate([(-.384,.197),(-.177,.148),(.004,.116),(.17,.156),(.363,.218)]):
+                u=core+sign0*pos*step
+                wid=width*step
+                projected=idx in (0,4)
+                top=r==5
+                q=(1.137 if projected else .682 if idx==2 else .256)
+                if projected and not detail:
+                    # A chamfered outer light and staggered balcony plate,
+                    # read from 218.5 s toward the south corner of the track.
+                    f.slab(u,y+pitch*.48,wid+.339,pitch+.031,.925,'c3c0b8',.429,17)
+                    f.slab(u,y+.414,wid+.463,.717,1.333,WHITE,.614,17)
+                    f.slab(u,y+pitch-.079,wid+.471,.189,1.446,TRIM,.637,17)
+                    for side in (-1,1):
+                        f.slab(u+side*(wid*.5+.086),y+pitch*.5,.161,pitch,1.057,WHITE,.461,17)
+                    if r==0:
+                        f.slab(u,.856,wid+.163,1.584,.694,'bab4a7',.319,17)
+                        register(f,u,1.08,wid*.586,.731,.72)
+                center=y+1.506
+                height=1.43 if not top or projected else 1.054
+                if detail:
+                    f.window(u,center,wid,height,q+.189,r,idx,4 if projected else 2,16,.141)
+                    if top and not projected:
+                        archivolt(f,u,center+.47,wid/2,.437,q+.327,q+.128,1)
+                    if projected and (r+j+idx)%5==2:
+                        _rail(f,u-wid*.484,u+wid*.484,y+.206,q+.294)
+                else:
+                    f.pane(u,center,wid,height,q,GLASS[(r+idx+3*j)%len(GLASS)],16)
+                    if not projected:f.slab(u,center-height*.5-.102,wid+.175,.153,.311,TRIM,q+.056,12)
+    return n
+
 def _long(f,o,i,detail):
     front,group,mode,r,_=ROW[i]
     L=f.length;H=f.h
     prominent=f.j==front
+    if prominent and mode=='bay':return _field_side(f,o,detail)
     strip=mode in ('pair','strip')
     modules=group
     bay=(L-1.36)/modules
@@ -159,7 +245,6 @@ def _long(f,o,i,detail):
     if not detail:_base(f,H)
     for m in range(modules):
         centre=.68+(m+.5)*bay
-        split=.217 if prominent and strip else .222
         core=centre+bay*(.279 if m%2 else -.251)
         if prominent and strip:
             core=centre+bay*.321
@@ -169,11 +254,7 @@ def _long(f,o,i,detail):
             f.slab(core,H*.52,3.522,H-.676,.672,'f2eee6',.344,17)
             f.slab(core-1.916,H*.541,.871,H-.997,.279,'b5b3aa',.141,17)
             if not prominent:
-                y0=f.level+.173
-                f.slab(core,y0+1.483,2.962,3.881,1.7,'c7bbae',.695,17)
-                doors(f,core,y0,1.879,2.452,2,1.672)
-                f.slab(core,y0+2.842,3.597,.217,2.517,STONE,1.118,12)
-                f.slab(core,y0+.039,3.19,.331,2.57,'bdb5aa',1.147,12)
+                _entrance(o,f,core,True)
             else:
                 register(f,ledge,.839,1.872,.575,.117)
         for k in range(6):
@@ -245,11 +326,7 @@ def _short(f,o,i,detail):
             y=(k+.53)*floor+.061
             if not front and not k:
                 if not detail:
-                    a,_,b=f.pt(x,0,.497)
-                    base=ground(a+o['pos'][0],b+o['pos'][2])-o['pos'][1]+.072
-                    f.slab(x,base+1.425,2.153,3.179,.844,'ccc3b2',.368,17)
-                    doors(f,x,base,1.462,2.431,2,.827)
-                    f.slab(x,base+2.716,2.626,.155,1.739,'938977',.862,12)
+                    _entrance(o,f,x,False)
             elif front:
                 inset=.287 if narrow and not k else .0
                 if not detail:
@@ -303,6 +380,15 @@ def build(i):
         levels=6;h=19.311 if i in (287735976,287735569,287735363) else 18.95
         tone=ROW[i][-1];src='Aerial 02, 39456868193 @ 7.5 s, 358853967 @ 218.5 s; neighbouring wall type used where obscured.'
     o=body(i,h,levels,src,tone,'8b8c85')
+    # Reuse the stable survey codes. A provisional group label is safer
+    # than assigning an unverified street number or residence name.
+    from terrace_sites import ROW as row_keys, HOUSES
+    label=(dict(zip(row_keys,(24,25,27,29,30,34,35,38))) if i in ROW
+           else dict(zip(HOUSES,(41,43,44,45,46,47,48,49,50))))[i]
+    o['name']=('桃苑排楼' if i in ROW else '山坡红顶楼')+' · B%02d'%label
     o['fidelity']='group photographs; partial facade and pitched roof; entrance positions unconfirmed'
-    return clad(o,False)
+    clad(o,False)
+    assert len(o['unit_faces'])==(HILL[i][0] if i in HILL else ROW[i][1])
+    o['unit_placement']='inferred, only the building group and roof style are photo constrained'
+    return o
 

@@ -93,6 +93,15 @@ func run(owner_test,main):
 			_walk(6)
 			q.check(m.walker.position.distance_to(start)>.8,"cannot step at "+site.id)
 	q.check(doors==17,"one dormitory approach per address")
+	var roofs:=0
+	for rec in w.data.nodes:
+		if rec.id=="gate":
+			q.check(rec.rim_top-rec.deck_top>1.251,"south gate roof was filled")
+			roofs+=1
+		if rec.id=="pump_house":
+			q.check(rec.arcade.open_bays==2,"west cottage gallery")
+			roofs+=1
+	q.check(roofs==2,"south elevation records")
 	for lane in [-9.997,0.,9.997]:
 		for side in [-1.,1.]:
 			m._place(lane,390.+10.*side,0. if side>0. else PI,.0)

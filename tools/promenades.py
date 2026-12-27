@@ -53,7 +53,7 @@ walker('gao_yun','高云','reading','n_passage',.18,-1.51,'实验室助理','从
 walker('chen_qi','陈七','band','student_plaza',.34,1.19,'音乐社','今天的排练提前了。我得去搬那两只音箱。|你想看演出的话，我给你留个位子。')
 walker('ming_fei','明霏','dance',post('dance_a',-282.42,-585.65),0,0,'舞蹈社','我们在磨最后那个转身。要一起跳吗？|站在我旁边，先跟着数八拍。',yaw=1.32,act='dance')
 walker('zhu_xu','祝栩','locking',post('dance_b',-281.83,-583.37),0,0,'舞蹈社','到第四拍，肩膀松下来。|你试试，动作小一点更容易跟上。',yaw=1.33,act='dance')
-walker('yue_mo','岳墨','neo','six',.46,-1.14,'学生','我把车停在院子里了。|穿过这个门洞，走几步就到。',colors={'dye':0,'jacket':4})
+walker('yue_mo','岳墨','neo','six',.46,-1.14,'学生','我把车停在院子里了。|穿过中厅那两道玻璃门，走几步就到。',colors={'dye':0,'jacket':4})
 walker('xu_lin','许琳','linen','seven',.31,1.27,'学生','在楼下等我室友，她说再过五分钟。|这是她第三个五分钟了。',colors={'jacket':3,'pack':5})
 walker('yu_ting','于汀','exams','service',.49,1.58,'学生','穿过这里，去那边的小广场。|我在赶一份刚打印的报告。',colors={'jacket':9,'bottom':8})
 # Central axis, Moon Plaza, east/south approaches.

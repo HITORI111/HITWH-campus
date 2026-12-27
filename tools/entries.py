@@ -12,7 +12,7 @@ SPECS={
 174336460:[(1,.502,'porch',6.17,'844733')],
 174336461:[(3,.50,'frame',5,'735142')],
 155225090:[(2,.411,'porch',5.731,'81462b')],
-174336462:[(8,.5,'passage',8.4,'475e69')],
+174336462:[(8,.5,'passage',2.08,'475e69')],
 636443696:[(16,.50,'east_core',6.58,'73372e')],
 425467441:[(5,.5,'glazed',6.2,'8e5038')],
 425467442:[(5,.5,'existing',6.67,'956945')],
@@ -166,7 +166,9 @@ def decorate(o,i,p,x,z,h,levels):
         f=Local(X,Z,r,x,ground(x,z),z)
         start=f.plan(0,1.0); end=f.plan(0,10)
         o['entrances'].append(dict(pos=[X,Z],normal=[-f.s, f.c],family=kind,wall=j,confirmed=i==425467442,through=kind=='passage',
-                                  oriented_by_user=(i==636443696 or kind=='passage')))
+                                  oriented_by_user=(i==636443696)))
+        if kind=='passage':
+            o['entrances'][-1].update(through_glass=True,control='resident description; axis and door dimensions inferred')
         if kind=='hill_lobby':
             import ridge_halls
             ridge_halls.door(i,f,w0)

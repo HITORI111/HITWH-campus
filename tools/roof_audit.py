@@ -47,9 +47,14 @@ def check_special(name,vertices):
         'library':[(_disk(0,0,36.436,49.20,98),lib.TERRACE-.031),
                    (_disk(0,0,28.41,34.97,116).difference(unary_union(wells)),lib.CROWN-.048),
                    *[(q,lib.WELL_BOTTOM-.026)for q in wells]],
-        'museum':[(box(-2,-21,12,21),9.6), (box(.68,21,10.84,25.83),5.0),
-                  (_curve(-5,-2,5.56,11.46,pi,pi*2,56),9)],
-        'gate':[(box(-13.67,-5.31,13.67,5.31),12.4),
+        'museum':[(box(.73,-21.16,12.39,21.04),9.6), (box(.735,21.04,12.436,26.239),5.05),
+                  (_curve(-9.413,-.209,6.159,10.522,pi,pi*2,72),9.27),
+                  (box(-5.537,-21.16,.735,-10.27),9.601), (box(-4.72,-6.131,.725,-.419),9.601),
+                  (box(-9.506,-10.699,.652,-6.379),9.161),(box(-9.506,5.946,.652,10.327),9.166),
+                  (box(-3.053,7.29,5.122,15.453),16.063), (box(12.411,-5.55,16.683,4.712),8.391)],
+        'gate':[(box(-13.67,-5.31,13.67,5.31),10.801),
+                 (box(-13.91,-5.55,13.91,-5.191),13.18),(box(-13.91,5.191,13.91,5.55),13.18),
+                 (box(-13.975,-5.49,-13.692,5.49),13.18),(box(13.692,-5.49,13.975,5.49),13.18),
                 (box(-21.57,-4.59,-13.97,4.59),7.68), (box(13.97,-4.59,21.57,4.59),7.68)],
         'pump_house':[(box(-2.881,-4.34,2.881,4.22),5.64),
                       (box(-4.314,1.024,-.758,4.58),8.52),
@@ -130,7 +135,7 @@ def check(baked=False):
         if loss>.001: print(id,rec['name'],'legacy gap m²',round(loss,3),'now',round(absent,6))
         count+=1;area+=p.area;missing+=absent;excess+=spill;legacy+=loss;triangles+=num
     assert hits==expected,expected-hits
-    assert special==24,special
+    assert special==34,special
     print('envelopes',count,'special sections',special,'cap triangles',triangles,'directed edges',directed)
     print('m² total',round(area,3),'legacy gap',round(legacy,3),'gap',round(missing,6),'overshoot',round(excess,6))
 

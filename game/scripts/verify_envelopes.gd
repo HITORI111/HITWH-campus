@@ -55,9 +55,9 @@ func run(test,main):
 	var upper_blocks:=0
 	# Verify coverage per wing. A missing dorm wing must not go
 	# unnoticed when a different building gains a higher roof.
-	var upper_expected:={"174337608":1,"424022301":2,"425467438":2,"425467441":2,
-		"425467442":2,"636443696":3,"657768296":1,"657768297":2,
-		"657768305":3,"657768306":2,"1226893268":2}
+	var upper_expected:={"287735950":1,"174337032":1,"174335474":2,"85001":1,"174337191":1,"252143266":1,"252143256":1,"252143267":1,"174335476":1,"174337608":2,"424022301":2,"425467438":2,"425467441":2,
+		"425467442":2,"636443696":3,"657768296":1,"657768297":4,
+		"657768305":4,"657768306":2,"1226893268":2}
 	for rec in w.data.nodes:
 		if not rec.has("roof_triangles"):continue
 		var base:Node3D=w.registry[rec.id]
@@ -106,7 +106,7 @@ func run(test,main):
 	print("Additional upper wing solids: ",upper_blocks)
 	qa.check(upper_expected.is_empty(),"missing tiered buildings "+str(upper_expected))
 	var old_site:bool=w.data.map.withheld.has("1262432756")
-	qa.check(buildings==(77 if old_site else 78) and rims>1500,"unexpected envelope count")
+	qa.check(buildings==(78 if old_site else 79) and rims>1500,"unexpected envelope count")
 	qa.check(w.registry.has("1262432756")!=old_site and w.data.map.ids.has("1262432756")!=old_site,"stale footprint in chart")
 	# Force paths that previously skipped collision, including a 70m single-frame sweep.
 	m._place(9.,44.,0.,0.)

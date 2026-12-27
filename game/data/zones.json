@@ -32,7 +32,7 @@
   {"id": "ebikes", "anchor": "north_ebikes", "offset": [0, 0, 0], "radius": 15, "actions": ["inspect", "talk"]},
   {"id": "tanhai.front", "anchor": "north_tanhai_apron", "offset": [1, 0, -3], "radius": 13, "actions": ["inspect", "talk"]},
   {"id": "goddess", "anchor": "goddess", "offset": [0.0, 0, 0.0], "radius": 6, "actions": ["inspect", "talk"]},
-  {"id": "six.passage", "anchor": "174336462", "offset": [13.34, 0, 1.12], "radius": 4, "vertical": 3.9, "actions": ["inspect"]},
+  {"id": "six.passage", "anchor": "174336462", "offset": [13.306, 0.168, 0.854], "radius": 3.2, "vertical": 3.15, "actions": ["inspect"]},
   {"id": "six.court", "anchor": "six-court", "offset": [-8.1, 0, 26.81], "radius": 10, "actions": ["inspect", "talk"]},
   {"id": "seven.landing", "anchor": "seven-court", "offset": [9.0, 0, -4.4], "radius": 6.0, "actions": ["inspect"]},
   {"id": "lake.axis", "anchor": "lake_walk", "radius": 10, "actions": ["inspect"]},

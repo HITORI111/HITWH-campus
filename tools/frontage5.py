@@ -574,6 +574,9 @@ def enhance(o,i):
     if i==GYM:
         import ball_hall
         return ball_hall.detail(o)
+    if i==NORTH:
+        import ning_details
+        return ning_details.detail(o)
     if i not in TARGETS:return None
     assert o['kind']=='building' and o['id']==str(i)
     corners=list(orient(B[i].simplify(.35),1).exterior.coords)
@@ -617,7 +620,7 @@ def enhance(o,i):
             if j==26:fitted('7SW',.489,(1,5,9))
             if j in (0,8):w.returns(.456)
         elif i in (THREE,FOUR):
-            if j in ((0,2) if i==THREE else (0,6)):
+            if j in ((0,2) if i==THREE else (6,)):
                 w.returns(.488,4,'e5d5bb')
             if i==THREE and j in (1,3):
                 w.two_tone(j==1)

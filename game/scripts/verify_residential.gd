@@ -1,6 +1,8 @@
 extends RefCounted
-## The low residential gallery must stay open to the sky. Shafts and wings
-## should be solid at the same elevations where the gallery is clear.
+## The first twelve halls have no retrofitted shafts. Check sky and roof
+## contacts independently from the inventory of pre-existing stair windows.
+const EARLY:=["155225091","174336463","174336460","174336461","155225090","174336462","636443696","425467441","425467442","424022301","425467438","657768306"]
+const LINKED:=["636443696","425467441","425467442","424022301","425467438"]
 func run(q,m):
 	var w=m.world
 	var space:PhysicsDirectSpaceState3D=m.get_world_3d().direct_space_state
@@ -12,18 +14,12 @@ func run(q,m):
 	var count:=0
 	var wings:=0
 	for rec in w.data.nodes:
-		if not rec.has("lifts"):continue
+		if rec.id not in EARLY:continue
+		q.check(not rec.has("lifts") and not rec.has("lift_source"),"unexpected proposed addition "+rec.id)
+		q.check(rec.entrances.size()==1,"entrance count "+rec.id)
+		count+=1
+		if rec.id not in LINKED:continue
 		var base:Node3D=w.registry[rec.id]
-		for entry in rec.lifts:
-			var axis:float=entry.axis
-			var center:=Vector3(entry.local[0],11.,entry.local[2])+Vector3(-sin(axis),0.,cos(axis))*.316
-			shape.transform=Transform3D(Basis.IDENTITY,base.to_global(center))
-			var found:=false
-			for contact in space.intersect_shape(shape,24):
-				if contact.collider.get_parent()==base:found=true
-			q.check(found,"shaft lacks body "+rec.id+"/"+entry.side)
-			count+=1
-		if not rec.has("upper_tiers") or rec.id=="657768306":continue
 		var door:Dictionary=rec.entrances[0]
 		var p:=Vector3(door.pos[0],base.position.y+14.,door.pos[1])-Vector3(door.normal[0],0,door.normal[1])*3.15
 		shape.transform=Transform3D(Basis.IDENTITY,p)
@@ -32,7 +28,7 @@ func run(q,m):
 		var hit:=space.intersect_ray(ray)
 		q.check(not hit.is_empty() and absf(hit.position.y-base.position.y-rec.cap_y)<.158,"no gallery cap "+rec.id)
 		wings+=1
-	q.check(count==30 and wings==5,"lift and bridge inventory")
+	q.check(count==EARLY.size() and wings==LINKED.size(),"dorm and bridge inventory")
 	for direction in [1.,-1.]:
 		var entrance:=Vector2(-399.95,-177.64)
 		var d:=Vector2(.438371,.898794)
@@ -45,5 +41,5 @@ func run(q,m):
 		var end:Vector2=a+d*21.*float(direction)
 		var actual:=Vector2(m.walker.position.x,m.walker.position.z)
 		q.check(end.distance_to(actual)<.18 and not crossed,"7 covered route at "+str(actual)+" target "+str(end)+" inside "+str(crossed))
-	print("Lifts ",count," open low links ",wings," 7 central passage checked both ways")
+	print("Unmodified dorm cores ",count," open low links ",wings," 7 central passage checked both ways")
 	m.travel(0)

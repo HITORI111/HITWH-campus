@@ -5,6 +5,7 @@ const CELL:=24.
 var sources:={}
 var patches:={}
 var extra:={}
+var elevated:={}
 var count:=0
 
 func setup(world):
@@ -14,9 +15,11 @@ func setup(world):
 		var host:Node3D=world.registry[key]
 		var body:=StaticBody3D.new()
 		body.name="WalkingSurface"
-		body.collision_layer=2
+		# A separate layer keeps the actual road surface available below a bridge.
+		body.collision_layer=4 if rec.get("overpass",false) else 2
 		body.collision_mask=0
 		host.add_child(body)
+		var high_body:StaticBody3D
 		var tiles:Array=[]
 		for plane in rec.walk_surfaces:
 			var center:=Vector3(plane.center[0],plane.y,plane.center[1])-host.position
@@ -27,10 +30,19 @@ func setup(world):
 			support.shape=shape
 			support.rotation=Vector3(-atan(slope),-plane.yaw,0.)
 			support.position=center-support.basis.y*.026
-			body.add_child(support)
-			tiles.append({"local":center,"yaw":plane.yaw,"half":Vector2(plane.span[0],plane.span[1])*.5+Vector2.ONE*.002,"slope":slope})
+			var overhead:bool=plane.get("elevated",rec.get("overpass",false))
+			if overhead and body.collision_layer==2:
+				if high_body==null:
+					high_body=StaticBody3D.new()
+					high_body.name="UpperWalkingSurface"
+					high_body.collision_layer=4
+					high_body.collision_mask=0
+					host.add_child(high_body)
+				high_body.add_child(support)
+			else:body.add_child(support)
+			tiles.append({"elevated":overhead,"local":center,"yaw":plane.yaw,"half":Vector2(plane.span[0],plane.span[1])*.5+Vector2.ONE*.002,"slope":slope})
 			count+=1
-		sources[key]={"site":host,"body":body,"marks":tiles,"attached":rec.kind=="building"}
+		sources[key]={"site":host,"body":body,"upper":high_body,"marks":tiles,"attached":rec.kind=="building","elevated":bool(rec.get("overpass",false))}
 	reindex()
 	world.building_changed.connect(_moved)
 
@@ -40,9 +52,11 @@ func _moved(key:String,_state:Dictionary):
 func reindex():
 	patches.clear()
 	extra.clear()
+	elevated.clear()
 	for obj in sources.values():
 		var host:Node3D=obj.site
-		obj.body.collision_layer=2 if host.visible else 0
+		obj.body.collision_layer=(4 if obj.elevated else 2) if host.visible else 0
+		if obj.upper!=null:obj.upper.collision_layer=4 if host.visible else 0
 		if not host.visible:continue
 		for record in obj.marks:
 			var p:Vector3=host.transform*record.local
@@ -54,7 +68,7 @@ func reindex():
 			var lower:=Vector2i(((center-radius)/CELL).floor())
 			var upper:=Vector2i(((center+radius)/CELL).floor())
 			var data:={"x":dx,"z":dz,"origin":center,"h":p.y,"slope":record.slope,"half":record.half,"host":host.name}
-			var destination:Dictionary=extra if obj.attached else patches
+			var destination:Dictionary=elevated if record.elevated else extra if obj.attached else patches
 			for i in range(lower.x,upper.x+1):
 				for j in range(lower.y,upper.y+1):
 					var cell:=Vector2i(i,j)
@@ -77,4 +91,19 @@ func height(x:float,z:float,land:float)->float:
 			var v:=delta.dot(rec.z)
 			if absf(v)<=rec.half.y and absf(delta.dot(rec.x))<=rec.half.x:
 				land=maxf(land,rec.h+v*rec.slope)
+	return land
+
+## Get a nearby support below the mover. A ground visitor must not be
+## teleported to a deck several metres above them just for entering its XZ.
+func accessible(x:float,z:float,land:float,foot:float)->float:
+	if foot<land-.25:return land
+	var key:=Vector2i(floori(x/CELL),floori(z/CELL))
+	if not elevated.has(key):return land
+	var point:=Vector2(x,z)
+	for rec in elevated[key]:
+		var d:Vector2=point-rec.origin
+		var v:=d.dot(rec.z)
+		if absf(v)>rec.half.y or absf(d.dot(rec.x))>rec.half.x:continue
+		var y:float=rec.h+v*rec.slope
+		if y<=foot+.37 and y>land:land=y
 	return land

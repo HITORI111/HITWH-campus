@@ -1,5 +1,5 @@
 """B59–62 & B64. Long gable/courtyard faces have separate profiles.
-For #7–10 we follow the approved enclosed-balcony drawings where visible.
+For #7–10 fitted opening axes are reused behind the original open balconies.
 #11 keeps the red ends and recessed, braced, lower loggia in aerial 31.
 """
 from architecture import *
@@ -48,8 +48,9 @@ def roof(o,i,p):
             if not corners.contains(Point(*(mid+along*u)).buffer(1.394)):continue
             box(*at(u,.02,H+.278),1.53,.622,1.147,'b4b4ab',12,angle)
             box(*at(u,.02,H+.58),1.74,.11,1.26,'808381',12,angle)
+    _court(o,i,p)
     o.update(enclosed_balcony_source=('not applied: separate red facade' if i==ELEVEN else
-              '2025 design, field completion unknown'),roof_source='24, 31 and repair photos, seams inferred')
+              'bay spacing only, pre-works railings and open returns'),roof_source='24, 31 and repair photos, seams inferred')
 def _north_face(o,f,i):
     # White exterior at the hall facing the garden. A narrow intermediate
     # slot divides the bed bays, with individual condenser shelves.
@@ -113,6 +114,9 @@ def _west_face(o,f):
 def returns(o,f,i):
     """Extra window and roof-edge articulation, switchable with the host."""
     j=f.j
+    if i!=SEVEN and j in (1,3,7,9):
+        # End geometry is part of the parent, including its contacts.
+        return True
     if i in (NINE,EIGHT) and j==2:
         _north_face(o,f,i)
         return True
@@ -141,10 +145,13 @@ def returns(o,f,i):
                 if (k+row)%4==0:continue
                 condenser(f,x-.824,y-1.111,.553)
         for x in (.511,f.length-.472):pipe(f,x,.21,o['roofline'],.604)
+    if i==TEN and j==2:
+        _balcony(f,15,.727)
     if i in (NINE,EIGHT) and j==8 or i==SEVEN and j in (23,26):
         # Deeper sills and metal channel joints on the long balcony front.
-        n=15 if j==8 else (9 if j==23 else 11)
+        n=15 if j==8 else (9 if j==23 else 12)
         q=.897 if j==8 else .696
+        _balcony(f,n,q-.094)
         low=o['roofline']/6
         for x in (.512,f.length-.508):
             pipe(f,x,.208,o['roofline'],q+.085,'9e9384')
@@ -171,4 +178,85 @@ def upper_link(o):
     f.slab(f.c,top,f.length+.384,.127,7.791,STONE,-2.771,12)
     solid(*f.pt(f.c,9.863,-2.778),f.length,.72,7.634,f.angle)
     f.slab(f.c,8.769,f.length+.014,1.977,.17,'d8cab0',.263,17)
+
+
+def _balcony(f,n,q,inner=False):
+    """A run of open loggias. The fitted glass remains at the rear.
+
+    A continuous edge and guard run past the narrow room partitions. Unit
+    counts are illustrative. The return faces and rails follow the open
+    balconies in the original left-column photographs, not the proposal.
+    """
+    pitch,L=f.pitch,f.length
+    step=L/n
+    nose=q+(.594 if inner else .862)
+    for level in range(1,6):
+        h=level*pitch
+        f.slab(f.c,h+.251,L+.081,.664,nose-q+.253,WHITE,(q+nose)*.5-.096,17)
+        f.slab(f.c,h+.581,L+.102,.074,.172,TRIM,nose-.038,12)
+        f.slab(f.c,h+.964,L-.173,.054,.073,'828783',nose-.071,12)
+        f.panel(f.c,h+.772,L-.242,.039,'929691',nose-.057,12)
+        for j in range(1,n,2):
+            # Keep the lower part of the bay open. Compact louvered
+            # condenser cabinets sit against the dividing wall.
+            u=j*step-.539
+            if inner and (j+level)%3==1:continue
+            f.slab(u,h+.956,.711,.569,.367,'d1d0c5',nose-.149,17)
+            for k in (-1,0,1):
+                f.panel(u-.045,h+.953+k*.11,.473,.061,'80878a',nose+.041,12)
+    for k in range(n+1):
+        x=max(.125,min(L-.125,k*step))
+        width=.292 if k%3 or k in (0,n) else .188
+        f.slab(x,3.5*pitch,width,pitch*5+.083,nose-q+.214,TRIM,(nose+q)*.5-.07,17)
+        if k in (0,n) or k%3==0:
+            f.slab(x,3.5*pitch,.048,5*pitch,.065,'93918a',nose+.027,12)
+    f.slab(f.c,f.h+.061,L+.214,.39,nose-q+.37,WHITE,(nose+q)*.5-.088,17)
+
+def _court(o,i,p):
+    """Complete the short cheek walls above the 2F link and its returns.
+
+    The room rows in the photographs turn the corner inside each wing.
+    Most lower courtyard glass is obscured, its subdivisions are inferred.
+    """
+    v=list(p.exterior.coords)
+    if i==SEVEN:
+        h=list(p.interiors[0].coords)
+        cheeks=[(h[0],v[38]),(v[14],h[7]),(h[6],v[20]),(v[32],h[1])]
+        rear=[(h[0],h[1]),(h[6],h[7])]
+    else:
+        cheeks=[(v[4],v[0]),(v[11],v[7])]
+        rear=[(v[11],v[0])]
+    for a,b in cheeks:
+        f=Skin(o,0,[a,b])
+        n=max(2,round(f.length/3.37))
+        step=f.length/n
+        for j in range(4):
+            rise=(o['roofline']-o['cap_y'])/4.
+            y=o['cap_y']+rise*(j+.531)
+            f.panel(f.c,y,f.length+.019,rise+.019,TINT[i],.186,17)
+            for k in range(n):
+                u=(k+.5)*step
+                f.window(u,y,min(2.024,step*.612),rise*.627,.397,j,k,2,16,.158)
+        f.slab(f.c,o['roofline']+.116,f.length+.08,.389,.457,WHITE,.253,17)
+    if i!=SEVEN:
+        # Narrow open guard on the inside of the low link.
+        a,b=rear[0]
+        f=Skin(o,0,[a,b])
+        for j in range(8):
+            u=f.length*j/7
+            f.slab(u,o['cap_y']+.428,.101,.882,.113,'9d9d93',.079,12)
+        f.slab(f.c,o['cap_y']+.844,f.length+.131,.102,.128,'9d9d93',.079,12)
+    for a,b in rear:
+        f=Skin(o,0,[a,b])
+        n=max(4,round(f.length/3.39))
+        for j in range(2):
+            y=o['cap_y']*.5*(j+.475)
+            for k in range(n):
+                u=(k+.5)*f.length/n
+                f.window(u,y,min(2.134,.686*f.length/n),1.823,.277,j,k,3,16,.164)
+            f.slab(f.c,y-.986,f.length+.047,.116,.266,WHITE,.224,17)
+        f.slab(f.c,o['cap_y']-.156,f.length+.17,.343,.427,WHITE,.167,17)
+    if i in (EIGHT,NINE,TEN):
+        f=Skin(o,10 if i==TEN else 0,v)
+        _balcony(f,round(f.length/3.4),.562 if i==TEN else .822,True)
 
