@@ -46,8 +46,7 @@ def shape(seq):
 def fitted():
     from shapely.affinity import rotate,scale
     trace={k:shape(seq) for k,seq in TRACE.items()}
-    # For 4, the measured centre of the eastern lift aligns with an exposed
-    # gable. Use the 6-floor gross area as a check, not a survey of net area.
+    # Keep the original east gable. Use the six-floor gross area only as a check.
     old=orient(Polygon(pts(KEY[12])),1)
     a=-.464
     origin=old.centroid
@@ -69,9 +68,7 @@ def fitted():
     depth,length=width(trace[76])
     lower,slot=width(p)
     trace[76]=orient(Polygon(ring(length/2,depth/2),[ring(slot/2,lower/2)]),1)
-    # The underside of the 6th hall's lift leaves a narrow opening here.
-    # Keep B15 clear of that proposed return; do not join the buildings.
-    trace[15]=translate(trace[15],.774,2.43)
+    # The unmodified B15 trace leaves 4.6 m to the existing sixth hall.
     # Constrain the western end to the footway without widening the L-wing.
     trace[2]=translate(trace[2],1.697,-.627)
     return trace

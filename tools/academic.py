@@ -71,6 +71,9 @@ def service(poly):
         for a,b,e,f,l,ang in edges:
             def point(t,y,push=0):
                 return a+(e-a)*t-x+push*sin(ang),y,b+(f-b)*t-z-push*cos(ang)
+            # The courtyard has an open upper walkway. Generate that bay
+            # family only once, including the ends over the through street.
+            if p.interiors[0].distance(Point((a+e)*.5,(b+f)*.5))<.001:continue
             box(*point(.5,hi,.05),l+.08,.245,.42,'f0ece1',rot=ang)
             box(*point(.5,hi-.27,.06),l,.086,.31,'737972',rot=ang)
             if upper:
@@ -81,6 +84,7 @@ def service(poly):
                 step=l/num
                 for j in range(num):
                     u=(j+.5)*step
+                    if abs(f-b)>30 and abs(u-.5*l)<5.67:continue  # End arch in arcade().
                     width=step*.598
                     for off in (-1,1):
                         wall.face(u+off*(step+width)*.25,(lo+hi)*.5,(step-width)*.5+.006,hi-lo,'ebe3cd',.32,17)
@@ -100,63 +104,125 @@ def service(poly):
                 box(*point(j/count,1.74,.085),.26,3.83,.29,'ebe6d8',rot=ang)
     shell(p,base,cap,True)
     for wing in p.difference(q).geoms:shell(orient(wing,1),-1.29,base,False)
-    for cx,sgn in [(-287.24,-1),(-220.25,1)]:
-        rot=pi*.5 if sgn<0 else -pi*.5
-        box(cx-x+sgn*.62,3.76,axis(cx)-z,2.58,.274,9.8,'dcd7c6')
-        box(cx-x+sgn*1.96,4.1,axis(cx)-z,.21,.92,8.66,'405862')
-        sign('大学生服务区',cx-x+sgn*2.082,4.1,axis(cx)-z,.52,'fff2d9',rot)
-        for side in (-1,1):
-            v=axis(cx)+side*3.786
-            box(cx-x+sgn*.8,1.79,v-z,.55,3.84,.52,'e2ddd0')
-            solid(cx-x+sgn*.8,1.78,v-z,.55,3.84,.52)
-        for j in (2.,6.,9.):
-            u=cx-sgn*j
-            if p.contains(Point(u,axis(u))):
-                box(u-x,3.795,axis(u)-z,.236,.064,2.17,'ffeecb',2)
+    from architecture import sides
+    for entry in (sides(o)[0],sides(o)[2]):
+        # Anchor both entrance headers to the traced ends. Fixed world-X
+        # offsets put one pair of columns inside the west facade.
+        entry.slab(entry.c,3.767,9.85,.288,1.963,'dcd7c6',.898,17)
+        entry.slab(entry.c,4.116,8.66,.927,.208,'405862',1.833,12)
+        sign('大学生服务区',*entry.pt(entry.c,4.117,1.975),.52,'fff2d9',entry.angle+pi)
+        for j in (1.839,4.801):
+            entry.slab(entry.c,3.771,2.181,.083,.238,'ffeecb',-j,2)
+        for u in (-4.71,4.71):
+            entry.slab(entry.c+u,3.923,.84,.119,1.964,'d2ccba',.894,12)
     from quarter_links import arcade
     arcade(o)
     return o
+
+def _juniper(site,x,z,h,r,seed):
+    """Sheared upright foliage like the narrow trees beside the G forecourt.
+    Nested irregular crowns use the same close leaf surface as the hedges.
+    """
+    from buildkit import cyl,solid,quad,tri
+    cyl(*site.q(x,z,.502),.084,1.166,'765741',8,.053)
+    solid(*site.q(x,z,h*.372),r*1.163,h*.772,r*1.163)
+    samples=13
+    for k,(base,top,width) in enumerate([(.054,.521,1.),(.31,.775,.803),(.571,.928,.572),(.751,1.,.371)]):
+        prior=[]
+        for j in range(6):
+            t=j*.2
+            spread=(.72 if j==0 else 1. if j==1 else (1.13-t)**.758)*width*r
+            ring=[]
+            for i in range(samples):
+                a=2*pi*i/samples+.037*j+seed
+                bounce=sin(3.257*i+seed+1.731*k)
+                size=spread*(1.+.091*bounce+.044*sin(j*2.154+i*5.127))
+                y=h*(base+(top-base)*t)+.037*bounce
+                ring.append(site.q(x+size*cos(a)+.11*sin(seed)*t,z+size*sin(a),y))
+            if prior:
+                colors=['28421d','355c24','476c2b','496c2c','547932']
+                for i in range(samples):
+                    quad(prior[i-1],ring[i-1],ring[i],prior[i],colors[j-1],4)
+            prior=ring
+        for i in range(samples):
+            tri(ring[i-1],site.q(x+.11*sin(seed),z,h*top+.037),ring[i],'547932',4)
 
 def sites(place,paint):
     from north_sites import Site
     from buildkit import solid,beam
     s=Site('m_bikes','M 楼前 · 自行车区',-257,42,place,paint)
-    # Track the top edge of the roadway; retain all 7 m of carriageway.
+    # The front strip follows the road rather than covering its shoulder.
+    # There are two rows of racks on each side of the M steps. In 222.38
+    # the separate blue fabric awnings are temporary event structures.
     road=roads[110496033].buffer(3.51)
-    strip0=Polygon([(-299.4,36.42),(-218.1,36.89),(-218.1,48.91),(-299.4,48.03)])
+    strip0=Polygon([(-297.74,36.42),(-219.97,36.89),(-219.81,48.81),(-297.69,48.03)])
     paint(strip0.difference(road),15)
-    paint(rect(-265,40,-252,47.4),11)
-    for k,x in enumerate((-295.,-281.47,-245.61,-233.9)):
-        n=(12,10,9,11)[k]
-        paint(rect(x-.56,41.22,x+.903*(n-1)+.56,44.06),17)
-        s.bike_row(x,42.56,n,-pi*.5,electric=False)
-        for j in range(n+1):
-            a=x-.4515+.903*j
-            paint(rect(a-.041,41.13,a+.041,44.01),6)
-            if j%2:continue
-            for u in (a,a+.79):beam(s.q(u,41.47),s.q(u,41.47,.72),.039,'6c777c',6)
-            beam(s.q(a,41.47,.72),s.q(a+.79,41.47,.72),.041,'6c777c',6)
-        solid(*s.q(x+.903*(n-1)/2,41.47,.39),.903*n,.82,.096)
-    for x in (-297.8,-282.55,-270.84,-246.58,-236.6,-221.25):
-        s.tree(x,44.57,.89)
+    # Continue the paving under the columns and the recessed entry. The
+    # generic building halo stops several metres before the top step.
+    paint(rect(-269.72,29.472,-247.485,43.664),15)
+    paint(Polygon([(-270.486,40.386),(-246.84,40.386),(-247.42,47.73),(-269.77,47.396)]),11)
+    # The promenade occupies z=46.59..46.85 on the sidewalk. Leave a
+    # continuous aisle between the outer bicycle wheels and the curb.
+    for x,z,n in [(-288.827,39.418,15),(-283.664,44.483,10),
+                   (-241.53,39.532,14),(-242.3,44.534,9)]:
+        pad=rect(x-.527,z-1.105,x+.903*(n-1)+.527,z+1.135)
+        paint(pad.difference(road),17)
+        s.bike_row(x,z,n,-pi*.5,electric=False)
+        for j in range(0,n,2):
+            a=x-.452+.903*j
+            for u in (a,a+.79):
+                beam(s.q(u,z-.743),s.q(u,z-.743,.67),.037,'6c777c',6)
+            beam(s.q(a,z-.743,.67),s.q(a+.79,z-.743,.67),.039,'6c777c',6)
+        solid(*s.q(x+.903*(n-1)/2,z-.743,.367),.903*n,.79,.085)
+    for x in (-296.27,-288.342,-230.587,-222.91):
+        paint(Point(x,43.527).buffer(2.87),0)
+        s.tree(x,43.527,.91,False)
+        for t in range(4):
+            place('bush',x+1.613*cos(t*pi*.5),43.527+1.613*sin(t*pi*.5),.797,1.512*t)
     s.report()
     s=Site('g_court','G 楼前 · 停车区',-167,39,place,paint)
-    g=Polygon([(-199,30),(-190,36),(-171,31),(-156,30),(-136,34),(-135,50),(-202,49)])
+    # Unmarked stone parking in 050.54 leaves the whole centre walk open.
+    # Both outside returns lead to the north service road behind the wings.
+    g=Polygon([(-202.64,23.4),(-193.24,20.75),(-166.716,30.211),
+               (-133.312,21.794),(-127.077,25.901),(-132.28,42.831),
+               (-146.824,42.981),(-153.085,39.377),(-156.665,41.097),
+               (-157.716,46.045),(-155.69,50.085),(-179.911,49.642),
+               (-178.749,46.542),(-181.076,39.943),(-185.339,40.714),
+               (-194.458,42.297),(-204.411,36.179)])
     paint(g.difference(road),15)
-    paint(rect(-172.14,34,-161.74,48),11)
-    for x,occupied in [(-177.4,(0,2,3)),(-145.3,(1,3))]:
-        s.bays(x,42.54,5,pi/2,occupied,2.73)
+    paint(rect(-171.392,33.389,-162.318,38.61),11)
+    for a,b in [((-194.51,34.17),(-205.865,33.661)),
+                ((-135.319,33.657),(-130.597,20.414)),
+                ((-202.264,33.24),(-199.554,18.632)),
+                ((-199.554,18.632),(-183.07,8.447)),
+                ((-135.473,24.632),(-149.531,12.688))]:
+        paint(LineString([a,b]).buffer(1.603),17)
+    # Only retain the single clear example on the east of the forecourt.
+    xx,zz,yaw=-160.438,43.276,1.48
+    place('northcar_porcelain',xx,zz,1.,yaw)
+    solid(*s.q(xx,zz,.729),4.41,1.53,1.876,yaw)
+    s.cars=1
+    # Sheared hedges follow all four facade planes, with their own curved
+    # ground patches. Reuse the same leaf material as the rest of campus.
+    from parterres import _surfaces
+    for k,(a,b) in enumerate([
+            ((-188.344,38.388),(-179.436,35.086)),
+            ((-156.569,33.862),(-144.561,39.124)),
+            ((-192.338,36.49),(-197.869,27.874)),
+            ((-141.494,36.988),(-135.791,29.105))]):
+        line=LineString([a,b])
+        paint(line.buffer(.772),0)
+        _surfaces(line,1.376,1.272,s.rec['pos'],lambda q:np.full(len(q),.812),k)
+        u,v=(a[0]+b[0])*.5,(a[1]+b[1])*.5
+        solid(*s.q(u,v,.562),line.length,1.202,1.234,atan2(b[1]-a[1],b[0]-a[0]))
+    for x,z,side in [(-180.26,43.012,-1.),(-154.242,43.861,1.)]:
         for k in range(5):
-            s.part(x-2.73*k,40.65,.089,1.46,.161,.214,'767974')
-    for x in (-198.21,-194.,-139.95,-136.84):s.tree(x,40.,.903)
-    for side in (-1,1):
-        xx=-166.98+side*12.82
-        for j in range(7):
-            x=xx+side*j*.833
-            z=35.67+j*.347
-            place('bush',x,z,.85,.19*j)
-        for a in range(3):
-            place('pine',-166.98+side*(23.73+a*1.44),39.+1.12*a,.55+a*.051,.79*a)
+            u=x+side*k*2.18;v=z-.44*abs(k-2)
+            paint(Point(u,v).buffer(1.31),0)
+            _juniper(s,u,v,4.378+.608*cos(k*1.493+side),.913+.083*sin(k),1.229*k+side)
+        u=x+side*11.276
+        s.tree(u,z+1.414,.667,False)
+    s.bike_row(-197.769,35.091,3,-.985,False)
     s.report()
     paint(strip(-299,-213,3.36).difference(roads[142930358].buffer(3.51)),11)
     p=Polygon(B[CENTRE].interiors[0])

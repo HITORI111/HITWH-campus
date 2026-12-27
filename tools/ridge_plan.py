@@ -15,6 +15,85 @@ import numpy as np
 from geo import pts,c,s,roads
 from scipy.interpolate import CubicSpline, PchipInterpolator
 
+# Dimensions traced independently from two public plans. In dorm-repair.jpg
+# (1484,3044,486,486), local N/S widths ~374/333 px after rotation to 1142 px
+# at 5.74 px/m. The 13-asbuilt.jpg inset gives ~64/58 m; registration of
+# the two images differs by several metres. Use the local road and wing
+# positions as anchors, not a global re-registration of the hill.
+TWELVE=657768306
+D12_LONG,D12_SHORT=63.96,57.54
+D12_WIDTH,D12_SPAN=17.30,61.02
+D12_ANGLE=.254
+# Seven corners shared with 13-asbuilt give a shift of (+1.0,+5.4)m.
+# The repair drawing gives (+0.2,+3.3)m. Weight the nearer drawing
+# more highly, including its slightly longer northern wall.
+D12_ORIGIN=(52.11,-425.44)
+def xy12(u,v):
+    a,b=D12_ORIGIN
+    return a+cos(D12_ANGLE)*u-sin(D12_ANGLE)*v,b+sin(D12_ANGLE)*u+cos(D12_ANGLE)*v
+
+def outline12():
+    # Recessed western hall and projecting eastern lobby. Preserve edge 0
+    # as the western threshold for tours, stairs and entrance inspection.
+    hi=D12_SPAN-D12_WIDTH
+    c=D12_SPAN*.5
+    return Polygon([xy12(u,v) for u,v in [
+      (3.13,hi),(3.13,D12_WIDTH),(0.,D12_WIDTH),(0.,0.),(D12_LONG,0.),
+      (D12_LONG,D12_WIDTH),(11.68,D12_WIDTH),(11.68,c-5.11),(18.26,c-5.11),
+      (18.26,c+5.11),(11.68,c+5.11),(11.68,hi),(D12_SHORT,hi),
+      (D12_SHORT,D12_SPAN),(0.,D12_SPAN),(0.,hi)]])
+
+TIANYA=657768305
+LOWER_DOORS={TWELVE:(0,.52),TIANYA:(17,.52)}
+def _lower_wings():
+    from geo import B
+    B[TWELVE]=outline12()
+    # dorm-repair.jpg (1740,2864,295,341), southern low wing 42 by
+    # 17 m. In aerials 16/21 its west return is a low covered arcade.
+    # Put the wall *behind* the piers so the arcade remains walkable.
+    v=np.asarray(orient(Polygon(pts(TIANYA)),1).exterior.coords)
+    u=v[10]-v[11]
+    u=u/np.linalg.norm(u)
+    n=np.asarray([-u[1],u[0]])
+    a=v[11]-.32*u-.23*n
+    b=a+42.24*u
+    d=a-17.09*n
+    c=b-17.09*n
+    corners=np.asarray([*v[:8],d+8.49*u,c,b,a,d,d+4.25*u,
+                        v[7]+(v[12]-v[7])*.511,*v[13:-1]])
+    # dorm-repair (1750,2856,200,330): the two west gables are 5–6 m
+    # farther west than the OSM polygons. The shorter southern wing
+    # differs by about 1.4 m. Keep the east corners tied to 14-review.
+    corners+=(-.762,4.103)
+    corners[[0,3,4,15,16,17,18,19]]+=(-4.538,.809)
+    corners[8:14]+=[-.546,.083]
+    # The west face of the gallery between wings must meet the shifted
+    # corner of the middle wing and the inset wall of the short wing.
+    corners[7]-=[.411,-.068]
+    # Snap the gallery ends to the two nominal bar faces. The raw corners
+    # wander by a few tenths of a metre, leaving very narrow slivers.
+    for first,last,targets in ((2,19,(3,18)),(16,5,(4,17)),(15,6,(7,14))):
+        t=corners[last]-corners[first]
+        for k in targets:
+            corners[k]=corners[first]+t*(t@(corners[k]-corners[first]))/(t@t)
+    p=Polygon(corners)
+    assert p.is_valid and p.exterior.is_ccw and len(p.simplify(.35).exterior.coords)==21
+    B[TIANYA]=p
+_lower_wings()
+
+def _lower_drive():
+    # The original loop touches the revised 12 courtyard. Fit the
+    # adjacent bend from the same survey, preserving its two junctions
+    # on Hope Road and its node shared with the main climb. This runs at
+    # import time so both grades and road markings see identical lines.
+    path=np.asarray(pts(657768308))
+    path[1:6]+=[.865,4.72]
+    path[6:9]+=[[2.57,4.96],[2.99,4.73],[3.11,4.86]]
+    line=LineString(path)
+    assert line.is_simple and line.distance(outline12())>4.55
+    roads[657768308]=line
+_lower_drive()
+
 R=np.array([[c,-s],[s,c]])
 CONTROL=np.array([[215,770],[192,845],[151,973],[135,1051],[93,1134],[71,1201]],float)
 FIXED=np.array([pts(657768305)[j] for j in (17,16,13,12,9,8)])
@@ -74,6 +153,32 @@ def local(i,p):
     (u,v),_,a,b=basis(i)
     x,z=p[0]-u,p[1]-v
     return x*a+z*b,-x*b+z*a
+
+# The central grass plot is bounded by two 4 m drives. Its 1237.18 m²
+# label is in the as-built drawing; the six-metre corner comes from the
+# earlier general layout. Do not round the road ends into the grass.
+GARDEN13_AREA=1237.18
+def _island13():
+    from shapely.affinity import rotate,translate
+    centre=np.mean([basis(i)[0] for i in (1301,1302)],axis=0)
+    angle=np.mean([basis(i)[1] for i in (1301,1302)])
+    width,radius=19.98,6.
+    length=(GARDEN13_AREA+radius**2*(4.-pi))/width
+    poly=box(-length*.5,-width*.5,length*.5,width*.5)
+    poly=poly.buffer(-radius).buffer(radius,quad_segs=20)
+    return translate(rotate(poly,angle,use_radians=True),*centre)
+GREEN13=_island13()
+
+# Two one-storey buildings, dimensioned independently in 13-asbuilt.
+# Centre marks are in the same crop as THIRTEEN_A and TIE.
+SERVICES13=(((956.1,132.7),17.26,5.,3.08),((1114.5,289.3),17.21,6.21,4.27))
+def utility13(row):
+    from shapely.affinity import rotate
+    pt,w,d,_=row
+    x,z=xy13(pt)
+    return rotate(box(x-.5*w,z-.5*d,x+.5*w,z+.5*d),basis(1302)[1],use_radians=True)
+UTILITY13=[utility13(row) for row in SERVICES13]
+
 def entry(i):
     edge,f=ENTRIES[i]
     a,b=list(FOOT[i].exterior.coords)[edge:edge+2]
@@ -116,16 +221,15 @@ def knot(project,*points):
 RING_TOP=(*xy14((403,258)),57.6)
 RING_BOTTOM=(*xy14((246,1354)),42.72)
 HILL_LINK=(*xy14((148,1422)),41.36)
-LOW_BEND=(*xy13((82,485)),39.2)
 def hub(i,k,height):return (*list(roads[i].coords)[k],height)
 WEST=hub(657768307,-1,39.45)
-CROSS=hub(657768308,8,38.96)
-# The diagonal utility road on the thirteenth plan is beyond 13B to the northeast.
-SOUTH_WEST=(*xy13((346,188)),40.02)
-SOUTH_EAST=(*frame(1301,31.04,-15.91),39.57)
-CENTRE_B=(*frame(1302,31.62,15.48),40.11)
-WEST_B=(*frame(1302,-47.82,15.48),40.17)
-WEST_A=(*frame(1301,-45.53,-15.91),39.64)
+# The slope hatching in 13-asbuilt separates the 12 courtyard road
+# from the upper 13 loop. There is no intermediate diagonal road across
+# the bank. The two levels meet by the actual junction beside Tianya.
+SOUTH_EAST=(*frame(1301,35.97,-15.91),39.57)
+CENTRE_B=(*frame(1302,36.11,15.48),40.11)
+WEST_B=(*frame(1302,-40.84,15.48),40.17)
+WEST_A=(*frame(1301,-40.13,-15.91),39.64)
 # The hatched central green has one 4 m access on each long side in
 # 13-design.jpg. In the as-built sheet check (550,274) and (350,392).
 def station(i,u,v,y):return (*frame(i,u,v),y)
@@ -138,18 +242,20 @@ TRACKS={
           (763,692,54.55),(755,822,54.35),(741,943,54.18),(699,1083,51.97),(657,1196,49.17),
           (624,1315,47.4),(604,1385,46.07),(525,1501,44.36),(454,1520,44.17),(329,1423,43.64)),RING_BOTTOM],
  'connector':[WEST,HILL_LINK],
- 'west13':[HILL_LINK,*knot(xy13,(495,17,40.81)),WEST_B,SOUTH_WEST,WEST_A,*knot(xy13,(168,371,39.54)),
-          LOW_BEND,station(1301,-37.,18.15,39.14),station(1301,-24.,20.83,39.01),
-          station(1301,12.,20.83,38.88),station(1301,26.94,20.14,38.86),
-          station(1301,31.04,15.82,38.93),station(1301,31.04,2.9,39.22),SOUTH_EAST],
+ 'west13':[HILL_LINK,station(1302,-41.72,-11.16,40.99),station(1302,-41.41,3.02,40.59),
+          WEST_B,WEST_A,station(1301,-39.57,-.22,39.41),
+          station(1301,-37.55,12.15,39.21),station(1301,-32.81,18.28,39.14),
+          station(1301,-24.,20.83,39.01),
+          station(1301,12.,20.83,38.88),station(1301,26.36,20.49,38.86),
+          station(1301,33.38,17.61,38.93),station(1301,35.94,11.95,39.07),
+          station(1301,35.97,2.9,39.22),SOUTH_EAST],
  'east13':[HILL_LINK,station(1302,-30.,-20.31,40.91),*spine(1302,-20.31,40.83,40.49)[:-1],
-          station(1302,21.72,-20.10,40.42),station(1302,29.15,-16.4,40.33),
-          station(1302,31.62,-8.3,40.25),CENTRE_B,SOUTH_EAST],
+          station(1302,26.05,-20.25,40.42),station(1302,33.61,-17.33,40.33),
+          station(1302,36.08,-10.61,40.25),station(1302,36.12,1.49,40.176),CENTRE_B,SOUTH_EAST],
  'centre13':[WEST_A,*spine(1301,-15.91,39.64,39.54),SOUTH_EAST],
- 'approach13b':[WEST_B,*spine(1302,15.48,40.13,40.08),CENTRE_B],
- 'foot13':[CROSS,SOUTH_WEST]}
+ 'approach13b':[WEST_B,*spine(1302,15.48,40.13,40.08),CENTRE_B]}
 EXTRA={k:curve(r) for k,r in TRACKS.items()}
-WIDTH={k:(4. if k in ('centre13','approach13b') else 6. if k in ('west13','east13','foot13') else 7.) for k in EXTRA}
+WIDTH={k:(4. if k in ('centre13','approach13b') else 6. if k in ('west13','east13') else 7.) for k in EXTRA}
 # For independent retuning, store real projected lengths, not indices into
 # a display mesh. Stair elevations below the towers are not annotated.
 def apply():

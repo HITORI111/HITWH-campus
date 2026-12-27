@@ -33,7 +33,12 @@ def layout():
     # Work on the west end of the road in the same direction as OSM.
     d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]
     def loc(n):return d[n]/d[-1]
-    elbow=[(0.,33.15),(loc(2),33.29),(loc(4),33.79),(loc(6),35.59),(loc(8),38.96),
+    # The rear ground-floor bays of 12 are visible in dorm-lifts (existing
+    # condition). The earlier cross-link into the 13 loop forced the
+    # drive 4–5 m up the east wall here. Keep the lower turnaround close
+    # to this building, with the climb beginning beyond its north corner.
+    elbow=[(0.,33.15),(loc(2),33.29),(loc(4),33.79),(loc(6),34.51),(loc(8),34.89),
+           (loc(8)+.30*(loc(9)-loc(8)),35.56),
            (loc(9),39.45),(loc(10),37.65),(loc(12),36.06),(loc(13),35.86),
            (loc(15),35.88),(loc(16),35.74),(1.,33.84)]
     ring=profile(road,elbow)
@@ -51,6 +56,15 @@ def bake(h,xx,zz):
     region=(1-ease((distance_transform_edt(~contains_xy(footprint,x,z))-8)/27.))
     # The changes to the two connecting approaches are local.
     region=np.maximum(region,(1-ease((np.abs(z+462)-120.)/26.))*ease((x-31.)/14.)*(1.-ease((x-143.)/15.)))
+    # The short lane parallel to Hope Road is level with the western
+    # stair lights in the before photographs. Do not let the coarse DSM
+    # read a false two-metre bank into the south gable of 12.
+    hope=roads[657768291].segmentize(.41)
+    hope_samples=cKDTree(np.array(hope.coords))
+    distance_to_hope=hope_samples.query(p)[0]
+    to_ring=cKDTree(np.array(roads[657768308].segmentize(.41).coords)).query(p)[0]
+    western=ease((z+438.)/14.)*(1-ease((z+338.)/12.))
+    region=np.maximum(region,(1.-ease((to_ring-5.66)/8.))*western*ease((distance_to_hope-4.88)/4.6))
     old=roads[1262432757]
     from shapely.ops import substring
     tail=substring(old,old.length-96.,old.length)
@@ -69,6 +83,8 @@ def bake(h,xx,zz):
             if a>76:continue
             inherited=h[round(b)+1100,round(a)+800]
             t=ease((a-(38 if entry=='ramp' else 37))/(17 if entry=='ramp' else 38))
+            if entry=='ring' and b>-430.:
+                t=ease((hope_samples.query((a,b))[0]-4.88)/6.04)
             elevation[j]=inherited*(1.-t)+elevation[j]*t
     # A gradual transition from the old north-bound road to the new junction.
     px,pz=tail.coords[0]
@@ -101,6 +117,11 @@ def bake(h,xx,zz):
         unified=summed/np.maximum(den,1.e-8)
         blurred=gaussian_filter(unified,2.18)/np.maximum(gaussian_filter(mask.astype(float),2.18),1.e-7)
         level[mask]=blurred[mask]*.88+.12*unified[mask]
+        # The two roads behind 12 run parallel on opposite sides of
+        # a bank. Plane blur across a five-metre drop tilted the edge
+        # of the upper lane. Only the verge may interpolate between them.
+        bank=ease((x-98)/9)*ease((142-x)/12)*ease((z+421)/19)*ease((-z-338)/20)
+        level[mask]+=.914*bank[mask]*(unified[mask]-level[mask])
         locked[mask]=True
         return mask,level.copy(),den
     road_locked,heights,strength=roadcast()
@@ -113,6 +134,12 @@ def bake(h,xx,zz):
     for i,polygon in plan.FOOT.items():
         patch(polygon.buffer(1.46,join_style=2),plan.DATUM[i][0]-.072)
         patch(polygon.buffer(.52),plan.DATUM[i][0])
+    # Both utility floors on the far side of 13B carry the 40.53 mark.
+    # Avoid a metre-high bank through the rear shutters. The bordering
+    # traffic lane still takes priority where the two apron masks meet.
+    for polygon in plan.UTILITY13:
+        patch(polygon.buffer(1.36,join_style=2),plan.DATUM[1302][0]-.09)
+        patch(polygon.buffer(.47),plan.DATUM[1302][0])
     for i,poly in plan.DECKS.items():
         patch(poly.buffer(.77),plan.DATUM[i][0]-.072)
     # Climbing connection from A to B and the nearly level deck toward C.
@@ -138,6 +165,36 @@ def bake(h,xx,zz):
                      [1.99,2.05,2.52,3.76,2.,.87])
         level[mask]=y+adj*gain
         locked[mask]=True
+    # Twelve is a paved courtyard with a long, narrow planted island
+    # (dorm-repair, dorm-lifts NE). The old distance fill from the four
+    # road corners ran diagonally into the arcade, burying its bottom row.
+    # Use one longitudinal profile, then meet the surveyed street controls
+    # below. These are interpolated levels, not floor survey marks.
+    x0,z0=plan.D12_ORIGIN
+    ca,sa=np.cos(plan.D12_ANGLE),np.sin(plan.D12_ANGLE)
+    u=(x-x0)*ca+(z-z0)*sa
+    v=-(x-x0)*sa+(z-z0)*ca
+    inside=contains_xy(B[plan.TWELVE].buffer(1.41),x,z)
+    court=(u>10.)&(u<65.91)&(v>plan.D12_WIDTH-1.)&(v<plan.D12_SPAN-plan.D12_WIDTH+1.)
+    patch12=inside|court
+    along=PchipInterpolator([-.5,5.,18.,27.,45.,54.,62.,68.],
+                            [33.61,33.56,33.70,33.873,34.20,34.37,34.562,34.73])
+    rise=along(np.clip(u[patch12],-.5,68.))
+    fall=.008*ease((u[patch12]-26.)/33.)*(v[patch12]-plan.D12_SPAN/2.)
+    level[patch12]=rise-fall
+    locked[patch12]=True
+    # Small level aprons under the doors, with each slope resuming before
+    # its junction. Leave the actual carriageway levels untouched.
+    for i,at in ((plan.TWELVE,33.857),(plan.TIANYA,33.92)):
+        j,t=plan.LOWER_DOORS[i]
+        a,b=np.asarray(B[i].exterior.coords)[j:j+2]
+        direction=(b-a)/np.linalg.norm(b-a)
+        ox,oz=a+(b-a)*t
+        across=(x-ox)*direction[0]+(z-oz)*direction[1]
+        depth=(x-ox)*direction[1]-(z-oz)*direction[0]
+        at_door=(abs(across)<4.26)&(depth>-.84)&(depth<3.97)
+        level[at_door]=at-.024*np.maximum(0.,depth[at_door])
+        locked[at_door]=True
     level[road_locked]=heights[road_locked]
     # Diffusion only fills gaps between control lines; projected heights stay
     # invariant on all roads, treads and building foundations.
@@ -161,10 +218,16 @@ def bake(h,xx,zz):
     # Keep a smooth transition through its outermost verge.
     core=ease((strength-.08)/.205)*region
     output+=core*(heights-output)
+    # Leave the asphalt and its crossfall untouched. Dissolve the last
+    # 10–17 cm of difference over the narrow pedestrian apron.
+    road=plan.EXTRA['east13'][0].segmentize(.23)
+    distance_east=cKDTree(np.asarray(road.coords)).query(p)[0]
+    for polygon in plan.UTILITY13:
+        mask=contains_xy(polygon.buffer(.67,join_style=2),x,z)
+        back=ease((distance_east[mask]-3.05)/1.08)
+        output[mask]+=back*(plan.DATUM[1302][0]-output[mask])
     # The lower tree-lined artery and its shoulder retain their earlier
     # grade. Blend in only beyond the edge, clear of the crossing.
-    hope=roads[657768291].segmentize(.41)
-    distance_to_hope=cKDTree(np.array(hope.coords)).query(p)[0]
     blend=ease((distance_to_hope-4.88)/5.25)
     output=base+(output-base)*blend
     # Set the grade cut back beneath the podium, otherwise the 1 m DTM
@@ -234,6 +297,19 @@ def bake(h,xx,zz):
         if k==1402:
             exact&=~contains_xy(plan.FLIGHTS[1].polygon(.1),x,z)
         output[exact]=plan.DATUM[k][0]-.072
+    # One 1 m terrain triangle can span both sides of C's west wall.
+    # Lower the full cell diagonal at the cheek so a high vertex cannot
+    # poke through the last few treads. The upper walk remains level on
+    # its own stone cap, generated in ridge_halls.walls().
+    stairs=plan.FLIGHTS[2]
+    u=x-stairs.u;v=z-stairs.v
+    side=stairs.tangent[0]*u+stairs.tangent[1]*v
+    along=stairs.normal[0]*u+stairs.normal[1]*v
+    inner=(side>-.58)&(side<stairs.width*.5+1.51)&(along>-.12)&(along<stairs.run+1.56)
+    t=along[inner]
+    # Keep the first pavement beyond the last nosing level with the
+    # lower edge. The cut is needed behind the stair, not in the aisle.
+    output[inner]=stairs.sample(t)-.116*ease((t+.22)/.53)*ease((stairs.run+.08-t)/.56)
     # The pavement passes directly below the west retaining wall. Do not
     # interpolate across both floor levels in the same one-metre cell. The
     # upper narrow gallery uses its own walking slab to the stair head.
@@ -252,4 +328,26 @@ def bake(h,xx,zz):
     edge=ease((u+37.25)/4.95)
     reach*=np.maximum(near,edge)*ease((-v+19.87)/5.76)*(1.-ease(strength/.11))
     output+=reach*(lower-output)
+    # Match the last tread across the full threshold width. The revised
+    # west gables leave about 9.6 m to the Hope Road kerb from Tianya.
+    # Stop the transition at the road edge, including the angled flanks.
+    for i in (plan.TWELVE,plan.TIANYA):
+        j,t=plan.LOWER_DOORS[i]
+        a,b=np.asarray(B[i].exterior.coords)[j:j+2]
+        direction=(b-a)/np.linalg.norm(b-a)
+        ox,oz=a+(b-a)*t
+        side=(x-ox)*direction[0]+(z-oz)*direction[1]
+        depth=(x-ox)*direction[1]-(z-oz)*direction[0]
+        if i==plan.TWELVE:
+            grade=33.848-.012*depth
+            blend=ease((depth+1.55)/1.66)*(1.-ease((depth-4.25)/1.11))
+            blend*=1.-ease((abs(side)-3.164)/1.369)
+        else:
+            line=PchipInterpolator([0.,1.13,2.89,3.95,6.84,9.46],
+                                   [33.92,33.505,32.826,32.42,31.659,31.048])
+            grade=line(np.clip(depth,0.,9.46))
+            blend=ease((depth+1.2)/1.5)*ease((distance_to_hope-3.56)/1.86)
+            blend*=1.-ease((depth-9.83)/1.44)
+            blend*=1.-ease((abs(side)-3.28)/1.98)
+        output+=blend*(grade-output)
     h[s]=output

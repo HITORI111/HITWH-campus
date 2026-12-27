@@ -93,10 +93,37 @@ def _room(s):
         box(x,.417,z,w+.225,.862,w+.19,SAND,rot=slope*s)
         solid(x,2.387,z,w,5.4,w,slope*s)
         if i==6:box(x,5.556,z,2.686,.28,3.67,IVORY,rot=slope*s)
-    # The garden wall stays continuous behind the open colonnade.
+    # The flight at 1.2 s shows daylight behind the thin columns on both
+    # flanks. Retain a physical gallery edge even where one can see through.
     x,z=cx+.469,cz-1.046
-    box(x*s,2.348,z,length+.48,5.09,.277,WALL,rot=slope*s)
-    solid(x*s,2.348,z,length+.48,5.09,.287,slope*s)
+    a=slope*s
+    def v(u,y):return x*s+u*cos(a),y,z+u*sin(a)
+    box(x*s,.378,z,length+.48,.863,.414,SAND,12,a)
+    box(x*s,.834,z,length+.52,.134,.492,IVORY,12,a)
+    for y in (.968,2.316,2.641):
+        box(x*s,y,z,length+.23,.079,.094,INK,12,a)
+    for k in range(123):
+        u=(k/122-.5)*length
+        h=1.924 if k%4==0 else 1.713
+        box(*v(u,.918+h*.5),.039,h,.049,INK,12,a)
+        if k%4==0:cyl(*v(u,2.876),.057,.149,SLATE,6,.012,12)
+    solid(x*s,1.347,z,length+.38,2.758,.263,a)
+    # Return bay visible next to the arch. Use a simple inset reveal
+    # where the shot is too shallow to determine the actual opening.
+    for z in (-1.893,1.457):
+        box(s*13.937,3.227,z,.112,1.788,1.341,INK,12)
+        box(s*13.872,3.205,z,.071,1.619,1.207,'365460',37)
+        for z0 in (-.64,.0,.64):
+            box(s*13.804,3.217,z+z0,.11,1.863,.067,IVORY,12)
+        box(s*13.811,3.574,z,.11,.073,1.292,IVORY,12)
+        box(s*13.803,2.261,z,.233,.178,1.607,IVORY,12)
+    # Shallow arched cap over the inner window on the outside of each wing.
+    u=windows[0]
+    for k in range(19):
+        phi=k*pi/18.
+        q=(s*u+.72*cos(phi),4.203+.49*sin(phi),4.676)
+        if k:beam(p,q,.038,IVORY,5)
+        p=q
 
 def _arch(center,span,peak,edge_y,front,spring,n=28):
     # The spring line is a roof slab, with an unbroken reveal below.
@@ -174,7 +201,7 @@ def build(order,pillar):
         # The lateral arches run all the way from street to campus.
         _arch(s*9.994,3.115,PEAK,5.386,DEPTH-1.11,7.213,22)
         for h,r,w,d,c in [(6.98,.294,8.482,10.451,IVORY),(7.206,.149,8.694,10.681,CHALK),
-                          (7.396,.184,8.458,10.38,'ebddc8'),(9.745,4.521,7.673,9.754,WALL)]:
+                          (7.396,.184,8.458,10.38,'ebddc8'),(9.013,3.057,7.673,9.754,WALL)]:
             box(s*9.962,h,0,w,r,d,c)
         for e in (-1.,1.):
             for dx in (-1.42,0.,1.42):
@@ -187,7 +214,10 @@ def build(order,pillar):
                         box(x+d*.356,yc,e*5.031,.044,h-.057,.067,CHALK)
                     box(x,yc-h*.5+.059,e*5.024,.773,.117,.074,CHALK)
             for x in (6.31,13.223):pillar(s*x,e*4.982,7.451,4.611,.364,CHALK,14)
-    box(0,11.031,0,27.373,2.133,9.747,WALL)
+    box(0,10.328,0,27.373,.723,9.747,WALL)
+    for s in (-1,1):
+        box(0,11.238,s*4.742,27.373,1.787,.268,WALL)
+        box(s*13.514,11.247,0,.358,1.763,9.547,WALL)
     _arch(0.,6.199,ARCH,7.126,4.883,10.068)
     for e in (-1,1):
         # Width relative to the cornice is ~0.325 in both views.
@@ -195,16 +225,45 @@ def build(order,pillar):
         box(0,10.374,e*5.18,PANEL+.113,.099,.356,IVORY)
         for j in (-1,1):box(j*(PANEL-.054)*.5,11.199,e*5.313,.108,1.659,.063,'e4dcd0')
     lettering.build(0.,11.233,5.302,8.185,1.067,.055,'534436','392f27')
+    # The centre is a sunken service roof. Only the perimeter has the
+    # full cornice profile. A solid slab here used to hide the entire well.
+    level=10.866
+    box(0,level-.174,0,27.21,.352,9.731,'a3a29a',12)
+    rec['deck_top']=level
+    rec['rim_top']=CREST
+    for j in range(-5,6):box(j*2.332,level+.013,0,.055,.019,9.38,'838681',12)
     for y,w,d,h,tone in [(12.088,27.493,10.,.217,IVORY),(12.317,27.77,10.36,.245,GOLD),
                           (12.492,28.249,11.021,.201,IVORY),(12.649,28.014,10.909,.117,'dfc9a0')]:
-        box(0,y,0,w,h,d,tone)
-    # Recessed deck and four uninterrupted copings, including rear returns.
-    box(0,12.728,0,27.19, .121,10.903,'a3a29a')
-    for j in range(-5,6):box(j*2.332,12.793,0,.055,.019,10.327,'838681')
+        for side in (-1.,1.):
+            rw=(w-26.478)/2;rd=(d-9.172)/2
+            box(0,y,side*(d-rd)/2,w,h,rd,tone)
+            box(side*(w-rw)/2,y,0.,rw,h,9.217,tone)
+    # Thin rods stand at the back of the eave, visible above the coping
+    # in both front-on views. Fit only the silhouette.
+    for i in range(-5,6):
+        x=i*2.46
+        h=4.427 if i else 5.632
+        cyl(x,10.984+h*.5,3.883,.031,h,'848580',7,.022,12)
+        cyl(x,11.073,3.883,.084,.362,'626664',8,kind=12)
+    for side in (-1,1):
+        box(0,12.448,side*4.719,27.204,.895,.317,WALL)
+        box(side*13.461,12.443,0.,.342,.893,9.359,WALL)
     for side in (-1,1):
         box(0,12.933,side*5.37,27.762,.53,.422,IVORY)
         box(0,CREST-.081,side*(DEPTH-.277),WIDTH,.162,.554,CHALK)
         box(13.672*side,12.926,0,.456,.541,10.886,IVORY)
         box((WIDTH/2-.274)*side,CREST-.081,0,.548,.162,DEPTH*2,CHALK)
     _arch_screen()
+    # The small lane guides sit beside the pedestrian centreline. All
+    # three through routes remain open at player-capsule height.
+    for s in (-1.,1.):
+        for x in (8.045,9.327,10.681,11.958):
+            box(s*x,.558,1.966,.187,1.138,1.346,'8d9595',12)
+            box(s*x,.614,2.639,.179,.774,.029,'436e8a',12)
+            box(s*x,1.149,1.969,.206,.091,1.384,'4d5965',12)
+            solid(s*x,.582,1.966,.207,1.169,1.381)
+        for y in (5.144,6.736):
+            box(s*17.746,y,4.713,7.318,.098,.171,IVORY,12)
+        for t in [-1,1]:
+            box(s*21.007,4.284,4.376*t,.248,7.583,.20,'d4c5ac',12)
     return rec

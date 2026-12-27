@@ -43,10 +43,18 @@ func check_route(path,verbose:bool):
 	var problem:=Vector2.ZERO
 	var start:Vector2=path.start
 	var steep:=Vector2.ZERO
+	# Drive the same approach sensor that operates during real NPC walks.
+	var active_doors:=false
+	for door in w.doors.pairs:
+		var p:Vector3=door.frame.global_position
+		if path.bounds.grow(5.).has_point(Vector2(p.x,p.z)):active_doors=true
 	for k in steps+1:
 		var s:Vector2=path.sample(path.length*k/maxi(steps,1))
 		var terrain:=ground(s)
 		mat[terrain]=mat.get(terrain,0)+1
+		if active_doors:
+			w.doors.observe(Vector3(s.x,w.terrain_y(s.x,s.y),s.y))
+			w.doors.tick(Vector3.ZERO,density/1.6,false,true)
 		var reason:=contact(s)
 		if terrain==4:reason="water"
 		if not m._inside_boundary(Vector3(s.x,0,s.y)):reason="perimeter"

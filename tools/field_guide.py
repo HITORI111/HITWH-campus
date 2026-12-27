@@ -26,11 +26,15 @@ BASE={
  'h16':G+'016.jpg','h21':G+'021.jpg','g081':G+'081.jpg','g000':G+'000.jpg',
  'g225':B+'g-225p52.jpg','m222':B+'m-222p38.jpg',
  'j255':B+'255p533.jpg','j258':B+'258.jpg','j259':B+'259p533.jpg',
+ 'y343':B+'343p8.jpg','y349':B+'349p82.jpg',
  'y338':B+'yanxue-338p5.jpg','y340':B+'yanxue-340p5.jpg','y230':B+'yanxue-230.jpg',
  'ly217':B+'liuyuan-217p25.jpg','ly222':B+'liuyuan-222p75.jpg',
+ 'n234':B+'234p96.jpg','n233a':B+'233p16.jpg',
  'n233':B+'233p9.jpg','n236':B+'236p9.jpg','a230':B+'230p9.jpg','a232':B+'232p4.jpg',
  'lib151':B+'library-151.jpg','lib156':B+'156.jpg','b138':B+'138.jpg',
- 'tao':C+'007p5.jpg','front14':D+'dorm14.png','14done':'survey/14-review.jpg','13done':'survey/13-asbuilt.jpg',
+ 'g50':G+'050p54.jpg','g46':G+'045p96.jpg','h56':B+'056p4.jpg','h50':B+'050p6.jpg','h47':B+'047p9.jpg',
+ 'g25':G+'025p13.jpg','h224':B+'224p13.jpg','h223':B+'223p6.jpg','h144':B+'144.jpg','h142':B+'142p86.jpg',
+ 'track218':B+'218-50.jpg','tao':C+'007p5.jpg','front14':D+'dorm14.png','14done':'survey/14-review.jpg','13done':'survey/13-asbuilt.jpg',
  'repair':'survey/dorm-repair.jpg','before':'survey/dorm-before.jpg','lifts':'survey/dorm-lifts.jpg'}
 DIRECTIONS={'E':(1.,0.),'W':(-1.,0.),'S':(0.,1.),'N':(0.,-1.)}
 def src(key):
@@ -52,7 +56,7 @@ def coverage():
         assert key not in rows and len(ratings)==4 and set(ratings)<=set('0123') and why
         assert g in ('0','1','2','3','4') and (g=='1')==(ratings=='0000')
         rows[key]=dict(grade=int(g),coverage=list(map(int,ratings)),why=why)
-    assert len(rows)==84
+    assert set(rows)=={'%02d'%n for n in range(1,86)}
     return rows
 def read_table():
     rows=[]

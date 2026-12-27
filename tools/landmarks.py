@@ -123,7 +123,7 @@ def _row(x, z, length, angle, y, levels, pitch=3.7, spacing=3.1, glass=GLASS,
                     quad(point(t0,0),point(t0,.16),point(t1,.16),point(t1,0),WHITE)
 
 
-def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True):
+def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True,rear=True):
     from hall import row
     box(x,foot+h/2,z,width,h,depth,IVORY,17)
     box(x,foot+h-.14,z,width+.88,.42,depth+.88,WHITE)
@@ -131,6 +131,7 @@ def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True):
     box(x,foot+h+.04,z,width-.66,.3,depth-.66,'a4a39b')
     pitch=(h-.92)/levels
     for d in range(0 if front else 1,4):
+        if d==2 and not rear:continue
         row(x-sin(d*pi/2)*width*.5,z+cos(d*pi/2)*depth*.5,
              (depth if d%2 else width)-.5, d*pi/2,foot+.25,levels,pitch,spacing)
     if foot==0:
@@ -312,22 +313,8 @@ def _museum():
 
 
 def _study():
-    node('dome','研学楼穹顶',156,348)
-    cyl(0,35,0,16,3,IVORY,32)
-    for i in range(2):
-        cyl(0,38.5+4*i,0,13.88,4,GLASS[2],32,kind=1)
-        cyl(0,40.51+4*i,0,15.04,.76,WHITE,32)
-    for j in range(28):
-        a=j*pi/14
-        _pillar(sin(a)*14.29,cos(a)*14.29,36.45,8.2,.55)
-    _cupola(0,0,44.81,13.81,IVORY)
-    # Thin open lantern and central mast silhouette in 358853967 @ 03:30.
-    cyl(0,58.72,0,1.39,.34,HAZE,16)
-    for j in range(6):
-        t=j*pi/3
-        cyl(.89*sin(t),60.22,.89*cos(t),.094,2.79,SLATE,6)
-    cyl(0,61.69,0,1.19,.38,SLATE,16,.77)
-    cyl(0,63.34,0,.094,3.12,INK,8,.037)
+    import research_crown
+    return research_crown.build()
 
 
 def build():

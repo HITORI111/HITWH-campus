@@ -23,8 +23,10 @@ def pane(f,u,y,w,h,z,glass,room=True):
     p=f.pt
     l,r=u-w*.5,u+w*.5
     a,b=y-h*.5,y+h*.5
-    triangle(p(l,a,z),p(r,a,z),p(r,b,z),glass,16 if room else 19,(0,0),(1,0),(1,1))
-    triangle(p(l,a,z),p(r,b,z),p(l,b,z),glass,16 if room else 19,(0,0),(1,1),(0,1))
+    # Local +u runs left as seen from outside. Use the same outward
+    # normal and UV convention as the other detailed campus glazing.
+    triangle(p(r,a,z),p(l,a,z),p(l,b,z),glass,16 if room else 19,(0,0),(1,0),(1,1))
+    triangle(p(r,a,z),p(l,b,z),p(r,b,z),glass,16 if room else 19,(0,0),(1,1),(0,1))
 def band(f,u,y,w,h,out,shade,front=FILLET):
     # A U-profile with a lit front arris and darker internal cheeks.
     l,r=u-w/2,u+w/2
@@ -115,19 +117,36 @@ def side14(i,w,j,H,rng):
     base=3*dy if dark else -.617
     far=rp.DATUM[i][2]
     if dark:
-        for k in range(6):
-            u=(k+.5)*L/6
-            band(w,u,dy*1.5,L/6-.019,dy*3,.263,'3b4453',DARK)
-            for q in (0,1,2):bay(w,u,(q+.56)*dy,L/6*.617,dy*.538,rng.choice(GLASS),True,.264,False)
-        w.slab(L*.5,base-.10,L+.586,.32,1.0,IVORY,.20)
-    band(w,U(L*.744),(base+far)/2,L*.512,far-base,.314,'aaafac','e7e6e1')
-    for k in range(5):
-        u=U(1.585+1.919*k)
-        band(w,u,(base+far)/2,1.947,far-base,.32,'919da0',WARM if k in (1,3) else '4c5765')
-        if k==4 or k==0:
-            for level in range(3 if dark else 0,13):
-                bay(w,u,(level+.5)*dy,1.366,2.658,rng.choice(GLASS),False,.317)
-        w.slab(U(.661+k*1.919),(base+far)/2,.445,far-base,.515,FILLET,.509)
+        pitch=L/7
+        for k in range(7):
+            u=(k+.5)*pitch
+            band(w,u,dy*1.5,pitch-.019,dy*3,.263,'3b4453',DARK)
+            for q in (0,1,2):
+                if k:
+                    bay(w,u,(q+.56)*dy,pitch*.588,dy*.528,rng.choice(GLASS),True,.264,False)
+                else:
+                    # The end lights fold round the dark corner.
+                    pane(w,.946,(q+.54)*dy,2.017,dy*.532,.393,'253e50',False)
+                    w.face(.834,(q+.54)*dy,.069,dy*.539,'37454e',.411)
+                    w.face(.949,(q+.71)*dy,2.116,.065,'424f58',.417)
+            w.face(u,dy*1.5,.046,dy*3,'383f4a',.279)
+        for k in range(9):
+            w.face(L*.5,(k+.42)*dy/3,L,.043,'383f4a',.279)
+        w.slab(L*.5,base-.1,L+.796,.367,1.252,IVORY,.306)
+    mid=(base+far)/2
+    band(w,U(L*.75),mid,L*.5,far-base,.314,'aaafac','e7e6e1')
+    # Three paired narrow metal inserts and one stair-light stack. Both
+    # the SW photograph and the snow frame show a single glazed slit.
+    for k in range(3):
+        start=.829+k*2.576
+        band(w,U(start+.671),mid,1.365,far-base,.327,'919da0','57616e')
+        band(w,U(start+1.693),mid,.726,far-base,.359,'9a927f','b19b7b')
+        w.slab(U(start+2.305),mid,.511,far-base,.539,FILLET,.491)
+    u=U(9.465)
+    band(w,u,mid,1.874,far-base,.202,'919da0','49525d')
+    for level in range(3 if dark else 0,13):
+        bay(w,u,(level+.52)*dy,1.478,2.454,rng.choice(GLASS),False,.231)
+    w.slab(U(10.62),mid,.481,far-base,.539,FILLET,.491)
     for k in (3,6,9,12):
         w.slab(L*.5,k*dy,L+.392,.338,.412,FILLET,.467)
         w.face(U(.179*L),k*dy-.24,L*.358,.09,FRAME,.634)
@@ -135,39 +154,135 @@ def side14(i,w,j,H,rng):
     for end in (.384,L-.384):w.slab(end,(base+far)/2,.787,far-base,.945,FILLET,.386)
 
 def skin13(i,w,j,H,rng):
-    # 2023 permit view: a lighter full-height body, small horizontal
-    # windows punctuating the pilasters; narrow faces have tall slit glazing.
+    """The two long façades do not wrap the narrow stair cores.
+
+    See aerials 16/21 and the two west ends in snow-mov/09. The gold
+    recess and the solid grey screens are visible on the original images.
+    Infill hidden behind the wall returns follows the 2023 elevations.
+    """
     length=w.length
     dy=H/13.
     roof=rp.DATUM[i][2]
+    head=2*dy
     if j in (0,4):
-        count=15
-        step=length/count
+        # Six bays either side of a narrow ochre vertical strip.
+        count=13
+        step=(length-.62)/count
+        axis=rp.ENTRIES[i][1]*length
         for k in range(count):
-            u=(k+.5)*step
-            is_door=j==4 and abs((k+.5)/count-rp.ENTRIES[i][1])*length<3.52
+            u=.31+(k+.5)*step
+            warm=k==6
+            blind=j==0 and k in (0,12)
+            is_door=j==4 and abs(u-axis)<3.41
+            base=head if is_door else -.31
+            if warm:
+                band(w,u,(base+H)*.5,step,H-base,.197,'947b62','ae8e70')
+            else:
+                w.face(u,(base+H)*.5,step,H-base,'d8d5cc',.051,17)
+            for row in range(2 if is_door else 0,13):
+                h=(row+.5)*dy
+                if blind:
+                    w.face(u,h+1.163,step,.062,'949a99',.11)
+                    w.face(u,h-.975,step,.043,'b1b1a9',.11)
+                    continue
+                narrow=j==0 and k in (1,2,10,11)
+                width=step*(.489 if narrow else .748 if warm else .68)
+                bay(w,u,h+.077,width,dy*(.56 if row<2 else .499),
+                    rng.choice(GLASS),warm,.193 if warm else .059)
+                if not warm:
+                    w.face(u,h-1.314,step,.049,'acaca8',.082)
+                    w.face(u,h+1.308,step,.034,'b7b7af',.081)
+            if not k:continue
+            post=.31+k*step
+            lower=head if j==4 and abs(post-axis)<3.537 else -.31
+            width=.475 if k in (6,7) else .377
+            band(w,post,(roof+lower)/2,width,roof-lower,.582,'b2b0a7',FILLET)
+            # Slatted screens on alternate column edges, below the cap.
+            if k%3==2:
+                w.face(post+.076,head+.5*(H-head),.118,H-head,'bbbbb2',.596,17)
+    else:
+        # Width fraction, infill, colour. j=5..7 is the three-part west
+        # end, viewed from the snow camera. j=1..3 faces the ring lane.
+        layouts={
+            7:[(.35,True,'606978'),(.65,False,'727a86')],
+            6:[(1.,True,'a78062')],
+            5:[(.341,False,'707886'),(.319,False,'727b88'),(.34,False,'6e7884')],
+            1:[(.476,True,'636d78'),(.524,False,'a78b70')],
+            2:[(1.,True,'a78062')],
+            3:[(.149,False,'707987'),(.182,True,'596376'),(.178,False,'727b88'),
+               (.181,False,'6e7884'),(.31,False,'707886')]}
+        # The narrow returns sit *behind* the wider end piers.
+        line=.38 if j not in (2,6) else .03
+        for k,(frac,window,tone) in enumerate(layouts[j]):
+            width=(length-2*(.38 if j not in (2,6) else .03))*frac
+            u=line+width/2
+            inset=j in (2,6)
+            face=.052 if inset else .122
+            w.face(u,H*.5,width,H,tone,face,17)
             for row in range(13):
-                height=(row+.5)*dy
-                if is_door and row==0:continue
-                bay(w,u,height+.175,step*.697,dy*.577,rng.choice(GLASS))
-                band(w,u,height-1.335,step,.91,.29,'b7b8b6','d5d3c8')
-            if k:
-                band(w,k*step,H*.5,.312,H,.592,'b6b3a9',FILLET)
-        for level in (2,6,10,13):
-            w.slab(length*.5,level*dy,length+.12,.228,.864,FILLET,.267)
-    elif length>3.49:
-        # Narrow and recessed end walls have a different vertical rhythm.
-        n=max(2,round(length/2.08))
-        for k in range(n):
-            u=(k+.5)*length/n
-            w.face(u,H*.5,length/n,H,'737e86',.107)
-            if k%3==1 or j in (1,3,5,7):
-                for row in range(13):bay(w,u,(row+.5)*dy,length/n*.558,dy*.717,rng.choice(GLASS),False,.11)
-            band(w,u-length/n/2,roof*.5,.412,roof,.62,'a89f90',IVORY)
-    for x in (.127,length-.127):band(w,x,roof*.5,.481,roof,.746,'c4c1b7',FILLET)
-    w.slab(length*.5,2*dy,length+.16,.594,.79,LIME,.267)
-    w.slab(length*.5,roof-.56,length+.272,1.227,.653,IVORY,.160)
-LIME='f0efe9'
+                if window and row<12:
+                    bay(w,u,(row+.48)*dy,min(1.65,width*.69),dy*(.41 if inset else .49),
+                        rng.choice(GLASS),True,face+.002)
+                w.face(u,(row+.92)*dy,width,.051,'909495',face+.022)
+            if k:band(w,line,roof*.5,.392,roof,.588,'aaa99e',FILLET)
+            line+=width
+    for x in (.155,length-.155):
+        band(w,x,roof*.5,.521,roof,.661,'c4c1b7',FILLET)
+    w.slab(length*.5,head,length+.161,.585,.79,'f0efe9',.267)
+    w.slab(length*.5,(H+roof)*.5,length+.282,roof-H+.121,.755,IVORY,.178)
+    w.slab(length*.5,roof-.051,length+.372,.128,.814,'babdb9',.178)
+
+def _roof_rooms(i,x,z,h):
+    """Use the staggered service outlines, not a repeated pair of boxes.
+    Heights and roof finishes are estimated below the top of the screen.
+    The two rectangles making up each L share a flush internal edge.
+    """
+    a=rp.basis(i)[1]
+    dim=(rp.DATUM[i][2]-h)
+    def at(u,v,y):
+        X,Z=rp.frame(i,u,v)
+        return X-x,h+y,Z-z
+    if i<1400:
+        # Thirteenth: three masses on the *north* half, screened rows
+        # on the other, visible looking back into the campus in aerial 21.
+        parts=[(-16.25,-4.17,7.52,8.255,2.99),
+               (9.08,-4.39,5.78,8.11,3.174),(17.135,-4.48,4.325,7.68,2.73)]
+        for k in range(12):
+            # Paired rails around each tilted panel row. The individual
+            # collector count cannot be read from the aerial.
+            u=-19.98+3.535*k
+            for v in (1.65,4.19,6.73):
+                for q in (-1.,1.):
+                    box(*at(u+q*1.353,v,.529),.093,1.058,.38,'858c91',12,a)
+                for y,color in [(1.046,'8e959b'),(1.16,'596b78')]:
+                    vv=v-1.036
+                    ww=v+1.036
+                    t=1.736 if y<1.1 else 1.641
+                    quad(at(u-t,vv,y+.297),at(u-t,ww,y-.297),
+                         at(u+t,ww,y-.297),at(u+t,vv,y+.297),color,12)
+        for v in (1.65,4.19,6.73):
+            solid(*at(-.537,v,.622),42.427,1.424,2.138,a)
+    else:
+        # The review drawing marks two slender west projections and one
+        # L-shaped return on the east on each of A/B/C, all marked 砼14.
+        half=.5*hypot(*np.subtract(*rp.FOOT[i].exterior.coords[:2]))
+        lo=-half+.58
+        hi=half-.58
+        parts=[(lo+5.213,-5.221,2.833,8.937,dim-.822),
+               (lo+11.06,-5.105,3.851,9.128,dim-.744),
+               (hi-2.61,-4.901,5.22,9.631,dim-.696),
+               (hi-6.24,-7.194,2.04,5.045,dim-.696)]
+    for j,(u,v,w,d,height) in enumerate(parts):
+        tone='d6d5cf' if i>=1400 else ('b79576' if j==1 else 'bdbdb9')
+        box(*at(u,v,height*.5),w,height,d,tone,17,a)
+        lip=.147 if i<1400 or j<2 else .001
+        box(*at(u,v,height+.077),w+lip,.163,d+.19,'efeee9',12,a)
+        solid(*at(u,v,height*.5),w,height+.213,d,a)
+        if i>=1400 and j==3:continue
+        for k in range(4):
+            box(*at(u,v+d*.5+.034,height*.57+k*.134),w*.758,.064,.132,'778186',12,a)
+    return parts
+
 def tower(o,i,p,x,z,H):
     # Continuous sealed shell and cap have already been built by blocks.py.
     # Upper façade components are visual only; the prism is the primary solid.
@@ -184,15 +299,8 @@ def tower(o,i,p,x,z,H):
         w.slab(w.length*.5,-2.037,w.length+.057,4.273,.468,'858985',.031)
         # Gate the exposed roof edge even when above the decorative grid.
         solid(*w.pt(w.length*.5,H+.456,.0),w.length+.085,1.039,.43,w.angle)
-    theta=rp.basis(i)[1]
-    for k in (-1,1):
-        cx,cz=rp.frame(i,k*(16.64 if i>1400 else 18.1),-6.5)
-        h0=3.43 if i>1400 else 1.584
-        box(cx-x,H+h0*.5,cz-z,4.877,h0,5.03,'dbd9d3',rot=theta)
-        box(cx-x,H+h0,cz-z,5.08,.216,5.196,'f5f5ef',rot=theta)
-        for j in range(5):
-            box(cx-x,H+h0*.63+.124*(j-2),cz-z,4.98,.061,5.095,'8f9390',rot=theta)
-        solid(cx-x,H+h0/2,cz-z,5.,h0,5.09,theta)
+    o['roof_rooms']=_roof_rooms(i,x,z,H)
+    o['principal_bays']=13 if i!=1403 else 12
     o['decor_end']=len(o['verts'])
     import entries
     entries.decorate(o,i,p,x,z,H,13)
@@ -208,7 +316,7 @@ def door(i,f,width):
     # landing at 13B is lower than the one on the A side.
     count=4 if i==1302 else 3 if i==1301 else 2
     run=.323 if i==1302 else .365
-    drop=(.589 if i==1302 else .364 if i==1301 else .127)
+    drop=f.Y+f.y+.125-ground(*f.plan(0.,1.329+count*run)) if i<1400 else .127
     for j in range(count):
         f.slab(0,-.139-drop*j/count,1.324+(j+.5)*run,width+.161,.52,run+.012,'b6afa2',12)
         f.slab(0,.124-drop*j/count,1.294+(j+1)*run,width+.229,.022,.059,'ebe4db',12)
@@ -225,9 +333,44 @@ def door(i,f,width):
     f.slab(0,3.455,1.759,width+1.026,.183,2.936,'304752',1)
     f.slab(0,3.606,1.782,width+1.077,.131,3.079,FRAME)
     for j in range(9):f.slab((j-4)*width/8,3.518,1.773,.051,.098,2.996,'909c9f')
-    f.slab(0,3.998,1.027,4.53,.778,.152,tone)
+    if i<1400:
+        # Two-storey stone portal on 13. The upper glazing remains behind
+        # the frame, distinct from the six lower panes and their canopy.
+        head=rp.DATUM[i][1]*2./13.
+        f.slab(0,(head+3.57)*.5,.104,width+.978,head-3.41,.317,IVORY,17)
+        for k in (-1.,1.):
+            dx=k*(width*.5+.294)
+            f.slab(dx,head*.5,.617,.643,head+.217,1.429,FILLET,17,True)
+            f.slab(dx,head*.5,1.34,.368,head-.281,.136,IVORY,17)
+            f.slab(dx,head*.5,1.431,.062,head-.333,.067,TRIM,12)
+            f.slab(dx,.113,.66,.798,.687,1.56,'85847f',12)
+        f.slab(0,head,.75,width+1.244,.668,1.615,FILLET,17)
+        f.slab(0,head-.343,.742,width-.021,.128,1.586,TRIM,17)
+        for k in range(4):
+            f.slab((k-1.5)*1.34,5.57,.277,1.282,2.575,.106,GLASS[k],16)
+            f.slab((k-1.5)*1.34,6.151,.362,1.329,.062,.084,DULL,12)
+    else:
+        # The canopy in dorm14.png continues round the SW corner. Its
+        # length on the unseen side is fitted, as are B and C.
+        pts=rp.FOOT[i].exterior.coords
+        corner=hypot(f.X-pts[3][0],f.Z-pts[3][1])
+        stop=-(width+1.077)*.5
+        start=-corner-2.175
+        center=.5*(start+stop)
+        for y,h,tone0 in [(3.448,.169,'304752'),(3.592,.136,FRAME)]:
+            f.slab(center,y,1.785,stop-start+.071,h,3.062,tone0)
+            f.slab(-corner-.984,y,-1.734,2.374,h,4.006,tone0)
+        for u in np.arange(start+.153,stop-.051,.863):
+            f.slab(u,3.337,1.741,.071,.136,2.952,'3b484f')
+        for v in np.arange(-3.54,.19,.852):
+            f.slab(-corner-.958,3.337,v,2.379,.136,.074,'3b484f')
+    # Keep the number on the fascia of the rain canopy. With the plaque
+    # against the wall, the canopy hid it at all five arrival viewpoints.
+    f.slab(0,3.623,3.348,4.57,.743,.148,tone)
+    f.slab(0,3.989,3.335,4.665,.061,.201,TRIM)
+    f.slab(0,3.262,3.331,4.665,.058,.205,TRIM)
     title=('十四公寓' if i>=1400 else '十三公寓')
-    f.label(' '.join(title),0,4.0,1.132,.477,'f5f6f0')
+    f.label(' '.join(title),0,3.621,3.454,.464,'f5f6f0')
 
 def stair_model(flight,order):
     # The floor heights in the plan do not specify individual risers.
@@ -259,7 +402,9 @@ def stair_model(flight,order):
                 quad(edge(y-drop,a,v),edge(y+.34,a,v),edge(y1+.34,b,v),edge(y1-drop,b,v),'d7d5cf',12)
             quad(edge(y+.34,a,-.117),edge(y1+.34,b,-.117),edge(y1+.34,b,.151),edge(y+.34,a,.151),'efece1',12)
             if j%3==0 or b-a>.9:rail.append(edge(y+.945,a))
-            if b-a>.9 or j==flight.count-1:rail.append(edge(y1+.945,b))
+            # count excludes landings. The old test ended a full tread
+            # early on every flight, and up to three on the south run.
+            if b-a>.9 or j==len(flight.steps)-1:rail.append(edge(y1+.945,b))
         points=[]
         for pt in rail:
             if not points or hypot(*np.subtract(points[-1],pt))>.1:points.append(pt)
@@ -280,6 +425,15 @@ def stair_model(flight,order):
     for a,b,h,h1 in flight.steps:
         q['walk_surfaces'].append(dict(center=flight.xy(0,(a+b)*.5),span=[2*flight.half((a+b)*.5)+.18,b-a+.001],
             yaw=angle,y=(h+h1)*.5,slope=(h1-h)/(b-a)))
+    if order!=3:
+        # A one-metre elevation grid cannot break at a diagonal edge.
+        # Seat the last tread on a full-width landing, flush with both
+        # the walk support and the high side of the retaining wall.
+        depth=1.34
+        mid=-depth*.5
+        box(*p(0,flight.top-.164,mid),flight.width+.054,.353,depth+.018,'c3bdb4',12,angle)
+        q['walk_surfaces'].append(dict(center=flight.xy(0,mid),
+          span=[flight.width+.078,depth+.001],yaw=angle,y=flight.top))
     if order==3:
         centre=p(0,flight.top-.562,-1.59)
         box(*centre,flight.width+1.03,1.124,3.21,'c6c1ba',12,angle)
@@ -358,6 +512,16 @@ def walls(i,poly):
                 allrails.append([l,r])
     obj.update(rail_runs=allrails)
     if i==1401:glazed_corner(obj)
+    if i==1403:
+        # Continue the upper walk over the heightfield cut into the
+        # inside of the west retaining wall. The stair and the cap lie
+        # at separate heights, meeting only at the stair head.
+        l,r,a,b=-26.14,-22.916,10.42,25.619
+        y=rp.DATUM[i][0]-.072
+        mid=rp.frame(i,(l+r)*.5,(a+b)*.5)
+        yaw=rp.basis(i)[1]
+        obj['walk_surfaces']=[dict(center=mid,y=y,yaw=yaw,span=[r-l,b-a])]
+        box(*loc(mid,y-.208),r-l,.436,b-a,'bebbb5',12,yaw)
 
 def glazed_corner(obj):
     """Opaque returns, shaded curtain wall and the walkable roof of the low wing."""
@@ -485,14 +649,43 @@ def site(place,paint,path):
     # Resting apron from the public driveway to the southwest flight.
     for centre in [(157.28,-494.76),(151.0,-529.2),(142.07,-563.05),(149.49,-475.13)]:
         if rp.WORKS.distance(Point(centre))>1.76 and asphalt.distance(Point(centre))>1.38:place('avenue_light',*centre,1.04,2.93)
-    # 13B utility buildings on the overlap of the two public plans.
-    for j,(pt,wid,dep,ht) in enumerate([((952,126),17.26,5.,3.08),((1099,263),17.28,6.21,4.27)]):
+    # 13B: preserve the measured equipment rooms, not a matching row of
+    # residential windows. Widths/heights are labelled on the as-built
+    # drawing. The louvres and maintenance door are only provisional.
+    for j,(pt,wid,dep,ht) in enumerate(rp.SERVICES13):
         a,b=rp.xy13(pt)
+        shade='84939d' if not j else '85909b'
+        title='十三公寓 · '+('热水机房' if j==0 else '给水机房')
+        rec=node('service13-'+str(j),title,a,b,'landmark')
+        rec.update(outline=list(rp.UTILITY13[j].exterior.coords),height=ht)
+        def at(u,y,v):
+            return (u*cos(angle)-v*sin(angle),y,u*sin(angle)+v*cos(angle))
         angle=rp.basis(1302)[1]
-        rec=node('service13-'+str(j),'十三公寓 · 配套用房',a,b,'landmark')
-        box(0,ht/2-.375,0,wid,ht+.75,dep,'d6d6cf',17,angle)
-        box(0,ht+.11,0,wid+.21,.265,dep+.25,'828a83',12,angle)
-        solid(0,ht*.5-.11,0,wid,ht+.7,dep,angle)
+        pad=rp.UTILITY13[j].buffer(1.325,join_style=2).difference(asphalt)
+        paint(pad,17)
+        box(0,ht/2-.47,0,wid,ht+.94,dep,'d6d6cf',17,angle)
+        box(0,ht-.067,0,wid+.262,.199,dep+.24,shade,12,angle)
+        box(0,ht-.288,0,wid+.14,.111,dep+.131,'b9bcc0',12,angle)
+        box(0,-.069,0,wid+.138,.724,dep+.157,'918f8c',12,angle)
+        solid(0,ht*.5-.394,0,wid+.089,ht+.854,dep+.089,angle)
+        v=dep*.5
         for k in range(-2,3):
-            u=k*3.26;v=dep*.5
-            box(u*cos(angle)-v*sin(angle),ht*.52,v*cos(angle)+u*sin(angle),1.75,1.783,.221,'426274',1,angle)
+            u=k*3.263
+            if k==(-1 if j else 1):
+                box(*at(u,1.227,v+.104),2.342,2.551,.211,'405361',12,angle)
+                for t in (-1,1):
+                    box(*at(u+t*.548,1.198,v+.221),1.049,2.383,.048,shade,12,angle)
+                    box(*at(u+t*.11,1.083,v+.292),.053,.468,.114,'4a5559',12,angle)
+                box(*at(u,2.58,v+.214),2.748,.118,.554,TRIM,12,angle)
+            else:
+                top=ht-.751
+                box(*at(u,top-.582,v+.056),1.871,1.188,.112,'43515d',12,angle)
+                for t in range(7):
+                    box(*at(u,top-.099-t*.154,v+.146),1.773,.061,.115,FRAME,12,angle)
+                box(*at(u,top-1.241,v+.143),2.056,.137,.312,'b3b3aa',12,angle)
+
+    # Central plot between the two 4 m lanes. The surface remains level
+    # with its thin edge and there is no unobserved crossing path.
+    paint(rp.GREEN13.buffer(.763),17)
+    paint(rp.GREEN13.buffer(.228),9)
+    paint(rp.GREEN13,0)

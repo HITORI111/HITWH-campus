@@ -149,10 +149,14 @@ def build():
                 _panel(2.881,v,-pi/2,0.,4.122,1.112,1.16,True)
         for y in ([.746,3.171,5.835,8.375,8.564] if s>0 else []):
             box(TX,y,TZ,2*T+.228,.173,2*T+.228,TRIM,12)
-        for y in (1.548,4.349,7.365):
-            for k in (-1.,1.):
-                if s>0 and y<6.0:continue
-                _panel(TX+s*T,TZ,-s*pi/2,k*.597,y,.504,1.14,False)
+        # The drum end has a single long vertical light on the side.
+        # The circle is on the gable faces; do not repeat a grid here.
+        _panel(TX+s*T,TZ,-s*pi/2,0.,7.139,.761,1.607,False)
+        if s<0:
+            for y in (1.803,4.514):
+                _panel(TX-T,TZ,pi/2,-.214,y,.731,1.308,False)
+    for y in (1.837,4.511):
+        _panel(TX,TZ+T,0,0.,y,.803,1.292,False)
     box(TX,8.694,TZ,3.935,.17,3.934,'705c55',12)
     # Twin arches face the short spur from the loop, with a shallow balcony
     # on top and the dark entrance set back underneath the arches.
@@ -178,4 +182,96 @@ def build():
     for j in range(12):box(-4.139,3.842,-3.142+j*.379,.069,.511,.089,TRIM)
     box(-4.136,4.121,-1.042,.129,.082,4.38,TRIM)
     _roof()
+    # The early close-ups show a deep dormer interrupting the eave,
+    # paired projecting window heads and a splayed base at the tower.
+    _small_scale(rec)
     return rec
+
+def _small_scale(rec):
+    # Retain the three-point roof fit. Dark plinth and fine brick
+    # courses change direction at each corner rather than being a decal.
+    for face in (MAIN,TOWER):
+        xmin,zmin,xmax,zmax=face.bounds
+        for k in range(3):
+            y=-.081+k*.151
+            for z in (zmin-.056,zmax+.056):
+                box((xmin+xmax)/2,y,z,xmax-xmin+.136,.014,.034,'585651',12)
+            for x in (xmin-.056,xmax+.056):
+                box(x,y,(zmin+zmax)/2,.034,.014,zmax-zmin+.125,'585651',12)
+    # Red horizontal tile courses turn over the lower side of both hips.
+    for z in (-4.593,4.424):
+        for s in (-1.,1.):
+            beam((.0,8.874,z),(3.2*s,5.682,z),.083,'8d433b',6)
+            beam((.0,8.746,z),(3.2*s,5.53,z),.064,TRIM,6)
+            for k in range(1,16):
+                t=k/16
+                beam((3.204*s*t,8.933-3.214*t,z-.121),(3.204*s*t,8.933-3.214*t,z+.127),.026,'a6463b',5)
+    # A course of stepped eaves, ribbed coping and two front quoin strips.
+    for push,h,dx in [(1.231,8.488,.071),(1.452,8.649,.064),(1.659,8.717,.059)]:
+        box(TX,h,TZ,T*2+push*.253,dx,T*2+push*.253,'e2dccf',12)
+    for s in (-1.,1.):
+        for side in (-1.,1.):
+            for y in (.614,3.241,5.962):
+                span=1.907 if y>4. else 2.173
+                x=TX+s*(T-.06);z=TZ+side*(T-.085)
+                box(x,y+span*.5,z,.216,span,.236,'ede7d7',17)
+        for x in (TX-.874,TX+.874):
+            box(x,7.814,TZ+s*1.809,.08,.375,.083,'d3cfc6',12)
+        for k in range(10):
+            box(TX-1.657+.368*k,8.232,TZ+s*1.859,.124,.136,.161,TRIM,12)
+        # Low arched dormer on each gable is protected by a sloping lip.
+        z=-4.361 if s<0 else 4.246
+        for side in (-1.,1.):
+            beam((-.601*side,7.081,z+s*.201),(-.19*side,7.592,z+s*.201),.062,TRIM,6)
+    # Two small cross-gables on the lake side, visible above the high
+    # windows in the snow flight. Keep their ridge under the main ridge.
+    for z in (-2.184,1.402):
+        x0=1.254;x1=3.004
+        a=(x1,5.47,z-1.138);b=(x1,5.47,z+1.138);tip=(x1,6.794,z)
+        tri(a,tip,b,WHITE,17)
+        for side in (-1.,1.):
+            q=(x1+.119,5.47,z+side*1.159)
+            u=(x1+.119,6.857,z)
+            v=(x0,6.857,z);r=(x0,5.47,z+side*1.159)
+            quad(*((q,u,v,r)if side>0 else(r,v,u,q)),'a6463a',17)
+            beam(q,u,.062,TRIM,6)
+            for j in range(9):
+                t=j/9.
+                beam((x1+.117,6.861-1.367*t,z+side*1.159*t),
+                     (x0,6.861-1.367*t,z+side*1.159*t),.024,'994638',5)
+        box(x1+.031,5.809,z,.085,.491,.411,STONE,12)
+        for k in range(4):box(x1+.078,5.667+.091*k,z,.061,.038,.377,'4d565d',12)
+    # Inset leaves and bronze push bars under the west arcade.
+    for z in (-1.989,-.047):
+        for side in (-1.,1.):
+            box(-3.023,1.247,z+side*.652,.129,2.224,.091,'654d3c',12)
+            box(-3.033,.618,z+.311*side,.092,.664,.486,'59473a',12)
+            box(-3.099,1.151,z+.107*side,.087,.517,.047,'a18e68',12)
+        box(-3.056,1.348,z,.074,2.13,.061,'604a38',12)
+        box(-3.051,2.153,z,.093,.061,1.218,'916c50',12)
+    # A small gutter leading down the gable wall.
+    x,z=2.988,-3.762
+    beam((x,.231,z),(x,5.41,z),.062,'757874',8)
+    beam((x,5.41,z),(3.172,5.57,z),.062,'777b76',8)
+    for y in (.91,2.371,3.932,5.246):box(x,y,z,.222,.074,.169,STONE,12)
+    beam((3.176,5.551,-4.64),(3.176,5.551,4.509),.078,'8d7e77',8)
+    rec['arcade']=dict(pos=[X-4.041,Z-1.017],normal=[-1.,0.],open_bays=2,source='2002 facade and early winter close-ups')
+
+def garden(instances):
+    # Retain the perimeter willows and tall conifers visible in the flights.
+    # Keep the path from the pool to the two arches free of accidental
+    # trunk placement. No wholesale clearing of the surrounding grove.
+    line=LineString([(-92.21,133.139),(-91.13,139.474),(-90.8,145.754),(-91.16,150.33)])
+    spur=LineString([(-91.1,151.3),(-95.35,151.666)])
+    for k in ['tree','pine','blossom','willow','goldleaf']:
+        if k not in instances:continue
+        rows=[]
+        for p in instances[k]:
+            x,z=p[0],p[2]
+            if abs(x-X)<17 and abs(z-Z)<22:
+                dist=min(line.distance(Point(x,z)),spur.distance(Point(x,z)))
+                if dist<1.42:continue
+                if dist<3.4 or (139.<z<145 and -88.23<x< -83.9):
+                    p[3]=min(p[3],.563)
+            rows.append(p)
+        instances[k]=rows

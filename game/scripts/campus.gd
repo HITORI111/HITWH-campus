@@ -173,13 +173,17 @@ func _notification(what:int):
 		Engine.max_fps=60
 		if meter!=null and meter.is_inside_tree():meter.reset()
 
-func _place(x:float,z:float,angle:float,tilt:float):
+func floor_for(x:float,z:float,feet:float)->float:
+	return world.decks.accessible(x,z,world.lakes.wet_floor(x,z),feet)
+
+func _place(x:float,z:float,angle:float,tilt:float,from_height:float=-INF):
 	last_spot=-1
 	clear_interaction()
 	if framing:
 		cam.fov=68.
 		framing=false
-	walker.position=Vector3(x,world.lakes.wet_floor(x,z),z)
+	walker.position=Vector3(x,floor_for(x,z,from_height),z)
+	world.doors.tick(walker.position,0.,true)
 	walker.velocity=Vector3.ZERO
 	yaw=angle
 	pitch=tilt
@@ -200,7 +204,7 @@ func travel(index:int):
 func visit(index:int):
 	var spot:Dictionary=world.data.tour[index]
 	if guide.opened:guide.toggle()
-	_place(spot.x,spot.z,spot.yaw,spot.pitch)
+	_place(spot.x,spot.z,spot.yaw,spot.pitch,spot.get("landing_y",-INF))
 	last_spot=index
 	frame_lens(spot)
 	if spot.has("height"):
@@ -272,7 +276,7 @@ func _try_ground():
 	if not _allowed(p):
 		hud.notify("南门外取景区仅限飞行，向校门前进后再落地")
 		return
-	p.y=world.lakes.wet_floor(p.x,p.z)
+	p.y=floor_for(p.x,p.z,walker.position.y)
 	if walker.position.y>p.y+.08 and walker.test_move(walker.global_transform,p-walker.position):
 		hud.notify("下方有建筑或设施，请移至空地后降落")
 		return
@@ -283,7 +287,7 @@ func _try_ground():
 	if not _allowed(p) or world.inside_building(p) or not get_world_3d().direct_space_state.intersect_shape(shape,1).is_empty():
 		hud.notify("下方有障碍，请移至空地再降落")
 		return
-	_place(p.x,p.z,yaw,0)
+	_place(p.x,p.z,yaw,0,p.y)
 
 func service_travel(i:int):
 	if hud.map_open:hud.toggle_map()
@@ -499,7 +503,10 @@ func inspect():
 		object_inspected.emit(hit)
 
 func _physics_process(dt):
-	if not captured or hud.map_open or guide.opened or wardrobe.opened or evidence.visible or testing:return
+	if testing:return
+	if not captured or hud.map_open or guide.opened or wardrobe.opened or evidence.visible:
+		world.doors.tick(walker.position,dt,false,flying)
+		return
 	if inspection_pending:
 		inspect()
 		if wardrobe.opened:return
@@ -521,6 +528,7 @@ func _sweep(delta:Vector3):
 		if normal.y<-.5:jump_speed=minf(0,jump_speed)
 
 func _step(axis:Vector3,fast:bool,dt:float):
+	world.doors.tick(walker.position,dt,false,flying)
 	var old:=walker.position
 	if framing and axis.length_squared()>.0:
 		cam.fov=move_toward(cam.fov,68.,dt*16.)
@@ -538,7 +546,7 @@ func _step(axis:Vector3,fast:bool,dt:float):
 		jump_speed-=17.*dt
 		rise=maxf(0,rise+jump_speed*dt)
 		if rise==0:jump_speed=0
-		dest.y=world.lakes.wet_floor(dest.x,dest.z)+rise
+		dest.y=floor_for(dest.x,dest.z,old.y)+rise
 	_sweep(dest-old)
 	var actual:=walker.position
 	if not _inside_boundary(actual):
@@ -549,7 +557,7 @@ func _step(axis:Vector3,fast:bool,dt:float):
 				_sweep(v-old)
 				if _inside_boundary(walker.position) and (flying or _allowed(walker.position)):break
 				walker.position=old
-	var floor_y:=world.lakes.wet_floor(walker.position.x,walker.position.z)
+	var floor_y:=floor_for(walker.position.x,walker.position.z,walker.position.y)
 	if walker.position.y<floor_y-.001:_sweep(Vector3.UP*(floor_y-walker.position.y))
 	_sync_water(fast)
 	avatar.tick(walker.position,walker.position-old,dt,rise,immersion,flying)

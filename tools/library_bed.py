@@ -80,6 +80,16 @@ def add(site,paint):
     boulder(site,cx+1.86,cz)
     solid(*site.q(cx+1.94,cz,1.1),2.53,2.37,5.8)
     site.rec['stone_bed']=[cx,cz,r]
+    # The side and winter angles show a fine protective rail over the
+    # curved coping. Leave the face towards Xuezi open to the stone.
+    for j in range(22):
+        def edge(k,h):
+            t=(k/22.-.5)*pi
+            return site.q(cx+(r-.132)*cos(t),cz+(r-.132)*sin(t),h)
+        beam(edge(j,.504),edge(j,1.031),.021,'52665f',5)
+        for h in (.564,.78,1.036):
+            beam(edge(j,h),edge(j+1,h),.014 if h<.9 else .021,'52665f',4)
+    beam(edge(22,.504),edge(22,1.031),.021,'52665f',5)
     # Seasonal mass planting, progressively higher towards the centre.
     for i in range(680):
         x,z=cx+.25+rng.random()*(r-.5),cz+rng.uniform(-r,r)

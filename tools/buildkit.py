@@ -71,8 +71,11 @@ def ground(x,z):
 
 nodes=[]
 current=None
+_bake_stream=None
 def node(id,name,x,z,kind='building'):
     global current
+    if _bake_stream is not None and current is not None:
+        write_mesh(_bake_stream,current)
     current=dict(id=str(id),name=name,kind=kind,pos=[x,ground(x,z) if kind!='prototype' else 0,z],verts=[],solids=[],signs=[])
     nodes.append(current)
     return current
@@ -132,14 +135,43 @@ def serialize(stream,o,array):
     o['count']=len(array)
     for part in (array[:,0:3],array[:,3:6],array[:,6:10],array[:,10:12]):
         stream.write(np.ascontiguousarray(part,dtype='<f4').tobytes())
+def write_mesh(stream,rec):
+    verts=rec.pop('verts')
+    points=np.asarray(verts,dtype='<f4').reshape(-1,12)
+    assert len(points)>0 and np.isfinite(points).all(),rec['id']
+    serialize(stream,rec,points)
+
+def stream_bake():
+    """Enable only for end-to-end bakes. The next node seals this one's
+    vertices. Non-bake callers (e.g. mesh audits) retain mutable lists.
+    """
+    global _bake_stream
+    import atexit,tempfile
+    assert _bake_stream is None and not nodes
+    temp=tempfile.NamedTemporaryFile(mode='wb',prefix='geometry-',suffix='.tmp',dir=OUT,delete=False)
+    _bake_stream=temp
+    def discard():
+        if not temp.closed:temp.close()
+        Path(temp.name).unlink(missing_ok=True)
+    atexit.register(discard)
+
 def save(data):
+    global _bake_stream
     assert len({q['id'] for q in nodes})==len(nodes)
-    with (OUT/'geometry.bin').open('wb') as stream:
-        for o in nodes:
-            v=o.pop('verts')
-            a=np.asarray(v,dtype='f').reshape(-1,12)
-            assert len(a)>0 and np.isfinite(a).all(), o['id']
-            serialize(stream,o,a)
+    if _bake_stream is None:
+        with (OUT/'geometry.bin').open('wb') as stream:
+            for o in nodes:write_mesh(stream,o)
+    else:
+        write_mesh(_bake_stream,current)
+        # The last node and every independently movable host must be
+        # present before this becomes the source geometry for the engine.
+        assert all('offset' in o and 'verts' not in o for o in nodes)
+        assert _bake_stream.tell()==sum(o['count'] for o in nodes)*48
+        _bake_stream.close()
+        src=Path(_bake_stream.name)
+        src.chmod(0o644)
+        src.replace(OUT/'geometry.bin')
+        _bake_stream=None
     data['nodes']=nodes
     def compact(v):
         if isinstance(v,dict):return {k:compact(val) for k,val in v.items()}

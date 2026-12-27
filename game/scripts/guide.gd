@@ -4,7 +4,7 @@ extends Control
 signal changed(open: bool)
 signal visit(index: int)
 
-const TITLES := ["北区生活", "花园水岸", "校门", "宿舍", "实景核对", "校园漫游", "影像机位"]
+const TITLES := ["北区生活", "花园水岸", "校门", "宿舍", "实景核对", "校园漫游", "影像机位", "教学区"]
 const INK := Color("143f40")
 const PAPER := Color("fffaf0")
 const DIM := Color("526f69")
@@ -23,7 +23,7 @@ const NORTH := Vector2(-0.43837, -0.89879)
 var opened := false
 var links:Dictionary={}
 var _tour: Array = []
-var _buckets := [[], [], [], [], [], [], []]
+var _buckets := []
 var _current := 0
 var _index := 0
 var _hover := -1
@@ -58,8 +58,8 @@ func _layout() -> void:
 func setup(data: Dictionary) -> void:
 	_source = data.map
 	_tour = data.get("tour",[])
-	for bucket in _buckets:
-		bucket.clear()
+	_buckets.clear()
+	for g in TITLES.size():_buckets.append([])
 	for i in range(_tour.size()):
 		var g := int(_tour[i].group)
 		if g>=0 and g<TITLES.size():
@@ -129,7 +129,8 @@ func _accept() -> void:
 	visit.emit(id)
 
 func _tab(index: int) -> Rect2:
-	return Rect2(650+index*96.5,159,90,50)
+	var interval:=675.0/TITLES.size()
+	return Rect2(650+index*interval,159,interval-5,50)
 
 func _card(i: int) -> Rect2:
 	return Rect2(650+(i%_cols)*339,224+floorf(float(i)/_cols)*_pitch,669 if _cols==1 else 330,_pitch-5)
@@ -156,7 +157,7 @@ func _input(event: InputEvent) -> void:
 		var total := _count()
 		var step := 0
 		match event.keycode:
-			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7:select_group(event.keycode-KEY_1)
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8:select_group(event.keycode-KEY_1)
 			KEY_TAB:select_group(_current+(-1 if event.shift_pressed else 1))
 			KEY_PAGEUP: select_group(_current-1)
 			KEY_PAGEDOWN: select_group(_current+1)
@@ -316,8 +317,8 @@ func _draw() -> void:
 		var here := i==_current
 		var tint := PAPER if here else INK
 		_panel(tab,INK if here else (Color("dce7d8") if _hover==-4-i else PALE))
-		_text(str(i+1),tab.position+Vector2(3,30),14,GOLD if here else DIM,true,16,HORIZONTAL_ALIGNMENT_CENTER)
-		_text(TITLES[i],tab.position+Vector2(20,31),15,tint,true,64,HORIZONTAL_ALIGNMENT_CENTER)
+		_text(str(i+1),tab.position+Vector2(1,30),13,GOLD if here else DIM,true,15,HORIZONTAL_ALIGNMENT_CENTER)
+		_text(TITLES[i],tab.position+Vector2(15,30),14,tint,true,tab.size.x-17,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in _count():
 		var rect := _card(i)
 		var at := rect.position
@@ -347,4 +348,4 @@ func _draw() -> void:
 		_text(_entry(_index).hint,Vector2(666,755),16,DIM,false,490)
 		_panel(GO,BURNT if _hover==-3 else INK,8)
 		_text("前往  ↗",GO.position+Vector2(0,31),19,PAPER,true,137,HORIZONTAL_ALIGNMENT_CENTER)
-	_text("方向键   选择       回车   前往       1–7 / Tab   切换分类       B / Esc   返回",Vector2(651,816),16,DIM)
+	_text("方向键   选择       回车   前往       1–8 / Tab   切换分类       B / Esc   返回",Vector2(651,816),16,DIM)

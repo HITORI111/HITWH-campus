@@ -282,14 +282,17 @@ def main():
     rec=node('main','主楼 · H 楼',sh.HX,0)
     rec.update(levels=7,central_levels=15,height_m=sh.TALL,body_span_m=160.,
                evidence='814528380 @ 16,21 / 39456868193 @ 02,19 / 2020 campus history; plan tied to OSM H')
-    _body(0,11.,116.,18.,0.,31.78,7,front=False)
-    _body(.5,-22.5,23.,49.,0.,22.64,6)
+    import hall_courts
+    _body(0,11.,116.,18.,0.,31.78,7,front=False,rear=False)
+    hall_courts.rear(rec)
+    _body(.5,-22.5,23.,49.,0.,22.64,6,front=False,rear=False)
     for s in [-1,1]:
         width=22.
         x=69.*s
         start=-41. if s<0 else 3.
         end=37. if s<0 else 40.
-        _body(x,(start+end)/2,width,end-start,0,22.59,5,front=False)
+        _body(x,(start+end)/2,width,end-start,0,22.59,5,front=False,rear=False)
+        hall_courts.north_end(rec,x,start,22.59,s)
         row(x,end,width-.64,0,.27,5,4.318,3.619,width=.548)
         _gable(x,22.701,end+1.033,17.682,2.327)
         for a in (-7.72,-2.58,2.58,7.72):
@@ -305,5 +308,7 @@ def main():
     tower()
     # Collider triangles are used for the upper portico. The outdoor
     # steps have a continuous terrain surface and solid cheek walls.
+    import rear_link
+    rear_link.bridge(rec)
     rec['contact_end']=len(rec['verts'])
     forecourt()

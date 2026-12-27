@@ -9,6 +9,7 @@ import ridge_plan,ridge_halls,ridge_sites,liuyuan,dormsites,training,lighting,mo
 import blocks,life,landmarks,streets,gardens,courts,perimeter,stadium,services
 import hydro,songhai,planting,tour,history,seagarden,north_sites,pavement,entries,gates,waterfront,squares
 
+stream_bake()
 rng=random.Random(1985)
 lake=hydro.LAKES
 widths={'path':2.5,'steps':3,'footway':3,'pedestrian':4,'service':7,'residential':6,'raceway':3,'secondary':14,'unclassified':8}
@@ -83,11 +84,34 @@ quarter_links.arrival(place,paint,ways)
 import residential
 residential.arrivals(place,paint)
 blocks.elevations.surroundings(place,paint,path_between)
+import academy_dining
+academy_dining.court(ways,paint,place)
+import housing_relief
+housing_relief.court(place,paint,ways)
+import east_wings
+east_wings.court(ways,paint,place)
+import east_academic
+east_academic.grounds(ways,paint,place)
+import east_labs
+east_labs.grounds(ways,paint,place)
+import east_service
+east_service.grounds(ways,paint,place)
 dormsites.build(place,paint,path_between)
 history.site(place,paint,path_between)
+import rear_grade
+rear_grade.pavers(paint,ways)
+import rear_link
+rear_link.site(place,paint)
+import hall_courts
+hall_courts.site(ways,paint,place)
 north_sites.build(place,paint,path_between)
 yanxue.build(place,paint,path_between)
+import research_court
+research_court.grounds(ways,paint,place)
 academic.sites(place,paint)
+import terrace_sites
+terrace_sites.build(place,paint,ways)
+blocks.west_school.grounds(ways,paint,place)
 liuyuan.build(place,paint,path_between)
 squares.build(place,paint,path_between)
 gates.build(place,paint,path_between)
@@ -115,7 +139,7 @@ mapinfo['withheld']=list(map(str,OMITTED))
 # Map colour denotes the strongest visible evidence, not a claim that a
 # detailed facade is geodetically registered. Unlabelled buildings whose
 # style alone is inferred must remain in the massing category.
-traced=blocks.hero|{174337608,174334433,657768297,174336170,174332835,
+traced=blocks.hero|east_labs.IDS|{174337191,174337192,423328452,174337032,287735950,287735548,287735661,85001,174337608,174334433,657768297,174336170,174332835,
     174335473,636443696,425467441,425467442,424022301,425467438,657768305,657768306,
     1301,1302,1401,1402,1403}
 mapinfo['survey']=[1 if i in (services.STATION,services.CAINIAO) else 2 if i in traced else 1 if names[i] else 0 for i in B]
@@ -213,6 +237,17 @@ planting.prune(mat,lake,instances)
 import parterres
 parterres.plant_lines(mat)
 parterres.place_gardens(mat,instances,place)
+rear_link.prune(instances)
+history.prune(instances)
+lakeside.garden(instances)
+hall_courts.prune(instances)
+research_court.prune(instances)
+north_sites.prune(instances)
+housing_relief.prune(instances)
+east_wings.prune(instances)
+east_academic.prune(instances)
+east_labs.prune(instances)
+blocks.west_school.prune(instances)
 print('vegetation & props', {k:len(v) for k,v in instances.items()})
 blocks.build()
 for o in list(nodes):

@@ -44,6 +44,7 @@ var high_view:=false
 var lamp_positions: Array[Vector3] = []
 var lights: Array[OmniLight3D] = []
 var decks:=preload("res://scripts/walk_surfaces.gd").new()
+var doors:=preload("res://scripts/vestibule.gd").new()
 var event_deck:=StaticBody3D.new()
 var deck:={}
 var rooms:=preload("res://scripts/visibility.gd").new()
@@ -606,6 +607,7 @@ func _ready():
 		_draw(stream,rec,render.draws[rec.id])
 	stream.close()
 	decks.setup(self)
+	doors.setup(self)
 	_canopy()
 	# Parent the architectural crown so pose / visibility follow its ground building.
 	registry.dome.reparent(registry["174335473"],true)

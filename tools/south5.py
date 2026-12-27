@@ -128,7 +128,7 @@ def _paving(paint):
     for side in (-1,1):
         def panel(a,b,u,v,mat=6):
             paint(rect(min(side*a,side*b),u,max(side*a,side*b),v),mat)
-        for z0,z1 in ((306.,364.95),(373.55,383.7),(398.1,454)):
+        for z0,z1 in ((306.,364.95),(373.55,383.7),(384.01,397.691),(398.1,454)):
             panel(.09,.233,z0,z1,5)
         # The four marked lanes sit inside the shoulders. Offsets fit the
         # vertical 39456868193 frame and the inner shot at 03:59.

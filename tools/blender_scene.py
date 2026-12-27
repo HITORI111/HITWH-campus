@@ -26,10 +26,12 @@ color=tree.nodes.new("ShaderNodeVertexColor")
 color.layer_name='Color'
 tree.links.new(color.outputs['Color'],tree.nodes.get("Principled BSDF").inputs['Base Color'])
 objects={}
+keys={id:'B%02d'%(j+1) for j,id in enumerate(info['map']['ids'])}
 for o in info['nodes']:
     shared=o['kind']=='prototype'
-    if shared and not (o['id'] in info['fixtures'] or o['id']=='bench' or o['id'].startswith('north')):continue
-    name=o['name']+'  ·  '+o['id']
+    if shared and (o['id'] not in info['instances'] or not (o['id'] in info['fixtures'] or o['id']=='bench' or o['id'].startswith('north'))):continue
+    tag=keys.get(o['id'],keys.get(o.get('parent_id')))
+    name=((tag+'  ') if tag else '')+o['name']+'  ·  '+o['id']
     n=o['count']
     at=o['offset']//4
     loc=raw[at:at+n*3].reshape(n,3)[:,[0,2,1]].copy()
@@ -58,12 +60,77 @@ for o in info['nodes']:
         continue
     obj=bpy.data.objects.new(name,mesh)
     obj['campus_id']=o['id']
+    if tag:obj["survey_code"]=tag
+    for attr in ('levels','fidelity','height_source'):
+        if attr in o:obj[attr]=o[attr]
+    for attr in ('entrances','vestibule','unit_faces'):
+        if attr in o:obj['campus_'+attr]=json.dumps(o[attr],ensure_ascii=False)
     if o["signs"]:obj["campus_signs_json"]=json.dumps(o["signs"],ensure_ascii=False)
     x,y,z=o['pos']
     obj.location=(x,-z,y)
     objects[o['id']]=obj
-    coll({'building':'建筑','landmark':'场地与设施','detail':'临街细部','event':'活动 · '+o['name']}[o['kind']]).objects.link(obj)
+    coll({'building':'建筑','landmark':'场地与设施','detail':'临街细部','event':'活动 · '+o['name'],'liquid':'水面','backdrop':'校外轮廓','landscape':'校外轮廓'}[o['kind']]).objects.link(obj)
     if o['kind']=='event':obj.hide_viewport=True
+coll('校外轮廓').hide_viewport=True
+def lobby_doors():
+    # The moving pieces live in the runtime, outside geometry.bin.
+    # Give each an independent transform and store its usable travel.
+    from math import sin,cos
+    metal=bpy.data.materials.new('门框 · 深灰铝材')
+    metal.diffuse_color=(.057,.086,.109,1)
+    glass=bpy.data.materials.new('中厅 · 浅蓝玻璃')
+    glass.use_nodes=True
+    glass.diffuse_color=(.154,.284,.338,.35)
+    bs=glass.node_tree.nodes.get("Principled BSDF")
+    bs.inputs['Base Color'].default_value=(.23,.455,.537,1.)
+    bs.inputs['Roughness'].default_value=.16
+    bs.inputs['Alpha'].default_value=.34
+    bs.inputs['Transmission Weight'].default_value=.31
+    count=0
+    for r in info['nodes']:
+        if 'vestibule' not in r:continue
+        spec=r['vestibule']
+        theta=spec['yaw'];h=spec['height'];w=spec['opening']*.5
+        for j,(x,y,z) in enumerate(spec['doors']):
+            for index,side in enumerate([-1,1]):
+                verts=[];faces=[]
+                def cube(px,py,pz,b,d,g):
+                    a=len(verts)
+                    for corner in range(8):
+                        verts.append((px+(b*.5 if corner&1 else -b*.5),
+                                      py+(d*.5 if corner&2 else -d*.5),
+                                      pz+(g*.5 if corner&4 else -g*.5)))
+                    for seq in ((0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)):
+                        faces.append(tuple(a+k for k in seq))
+                cube(0,0,h*.5+.032,w-.076,.023,h-.164)
+                cube(0,0,.0585,w,.079,.117)
+                cube(0,0,h-.033,w,.079,.066)
+                cube(0,0,1.132,w-.092,.027,.066)
+                for k in (-1.,1.):
+                    cube(k*(w-.047)*.5,0,h*.5,.047,.074,h)
+                    cube(-side*(w*.5-.13),k*.068,1.142,.032,.035,.615)
+                name=('六公寓 · '+('路侧' if not j else '内院侧')+('左扇' if side<0 else '右扇'))
+                mesh=bpy.data.meshes.new(name)
+                mesh.from_pydata(verts,[],faces)
+                mesh.materials.append(glass);mesh.materials.append(metal)
+                for poly in mesh.polygons:poly.material_index=int(poly.index>=6)
+                mesh.update()
+                obj=bpy.data.objects.new(name,mesh)
+                coll('建筑 · 独立门扇').objects.link(obj)
+                obj.parent=objects[r['id']]
+                obj.rotation_euler.z=-theta
+                off=side*w*.5
+                obj.location=(x+off*cos(theta),-z-off*sin(theta),y)
+                key=r['id']+'.door.%s.%s'%(j,index)
+                obj['campus_id']=key
+                obj['slide_m']=side*(w+.012)
+                obj['source_note']='玻璃门与中厅有现场说明，门扇和开启方式暂拟。'
+                objects[key]=obj
+                count+=1
+    return count
+
+num_glass=lobby_doors()
+
 def graphic(name,rgba):
     tex=bpy.data.images.new(name,rgba.shape[1],rgba.shape[0],alpha=True)
     tex.pixels.foreach_set(np.ascontiguousarray(rgba,dtype='f').ravel())
@@ -226,4 +293,9 @@ print("Ground triangles",terrain_faces,"fixtures",len(bpy.data.collections["路�
 assert bpy.data.images["校训石 · 正面题字"].packed_file
 assert bpy.data.images["夏季枝叶"].packed_file
 assert len(bpy.data.collections["写实行道树 · 材质预览"].objects)==2*n_trees
-assert len(bpy.data.collections["临街细部"].objects)==11
+details=bpy.data.collections["临街细部"].objects
+assert len(details)==sum(1 for o in info['nodes'] if o['kind']=='detail')
+assert all(o.parent is not None for o in details)
+assert len(bpy.data.collections['建筑 · 独立门扇'].objects)==num_glass==4
+assert len({o.get('survey_code') for o in bpy.data.collections['建筑'].objects if o.get('survey_code')})==len(keys)==85
+print("Verified",len(keys),"addresses and",len(details),"detail groups,",num_glass,"sliding leaves")

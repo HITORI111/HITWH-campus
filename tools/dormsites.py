@@ -16,7 +16,12 @@ CX,CZ=-199.6128019313034,-330.38788170787484
 ANG=.29320823049368143
 C,S=cos(ANG),sin(ANG)
 COVER=4.56
-WIDTH=8.4
+DEPTH=14.59
+MID=DEPTH*.5
+NECK=4.36
+HALF=2.46
+ROOM=3.19
+GAP=2.08
 PIT=9.26
 SIX_THRESHOLD=17.76
 ICE='ede9df'
@@ -29,7 +34,7 @@ TERRACOTTA='874b3f'
 
 
 def plan(u,v):
-    """U goes east along dorm 6, V through the arch from the road to the yard."""
+    """U goes east along dorm 6, V through the glazed lobby from the road to the yard."""
     return CX+C*u-S*v,CZ+S*u+C*v
 
 
@@ -73,19 +78,21 @@ def building_six(poly):
     o=node(SIX,'六公寓',x,z)
     soffit=SIX_THRESHOLD+COVER-ref
     h=soffit+5*3.14
-    portal=footprint(-WIDTH/2,-.74,WIDTH/2,16.11)
+    portal=unary_union([footprint(-HALF,-.74,HALF,16.11),
+                        footprint(-ROOM,NECK,ROOM,DEPTH-NECK)])
     o.update(evidence='OSM 174336462 + user correction, dimensions estimated',
-             levels=6,height_source='estimate',fidelity='through passage',
+             levels=6,height_source='estimate',fidelity='glazed through lobby',
              base_y=soffit,cap_y=h,passage=list(portal.exterior.coords)[:-1])
     def layer(q,lo,hi,levels,base):
         caps=roofs.faces(q)
         for face in caps:tri(*[(u-x,hi,v-z) for u,v in reversed(face)],'938d83')
         for face in caps:tri(*[(u-x,lo,v-z) for u,v in face],'d4cbbc')
-        for (a,b),(e,f) in zip(q.exterior.coords,list(q.exterior.coords)[1:]):
+        for edge,((a,b),(e,f)) in enumerate(zip(q.exterior.coords,list(q.exterior.coords)[1:])):
             l=hypot(e-a,f-b)
             cells=max(1,round(l/3.27))
             c0='c7bdae' if base else 'eaddc4'
-            k=0 if base or l<3.1 else 6
+            # The courtyard uses a real framed wall above the through path.
+            k=0 if base or l<3.1 else (17 if edge in (0,10) else 6)
             v0=(e-x,lo,f-z);v1=(a-x,lo,b-z)
             v2=(a-x,hi,b-z);v3=(e-x,hi,f-z)
             triangle(v0,v1,v2,c0,k,(0,0),(cells,0),(cells,levels))
@@ -113,6 +120,7 @@ def building_six(poly):
             for k in range(n):
                 frac=(k+.5)/n
                 xx=a+(e-a)*frac;zz=b+(f-b)*frac
+                if abs((xx-CX)*C+(zz-CZ)*S)<5.59:continue
                 y0=ground(xx,zz)-ref+1.86
                 ux=xx-x+.127*sin(ang);vz=zz-z-.127*cos(ang)
                 box(ux,y0,vz,1.82,1.86,.232,TEAL,1,ang)
@@ -137,32 +145,10 @@ def building_six(poly):
                 xx=a+(e-a)*(j+1)/n-x
                 zz=b+(f-b)*(j+1)/n-z
                 box(xx,h-7.82,zz,.37,15.7,.68,ICE,0,ang)
-    # Portal cross sections and soffit lights. All head beams stay above 4 m.
     def loc(u,y,v):
         xx,zz=plan(u,v)
         return xx-x,SIX_THRESHOLD+y-ref,zz-z
-    for d in (.05,14.59):
-        for side in [-1,1]:
-            box(*loc(4.46*side,1.97,d),.76,4.59,.95,SLATE,rot=ANG)
-            box(*loc(4.46*side,.34,d),.87,.72,1.03,SHADE,rot=ANG)
-            for j in range(8):
-                box(*loc(4.46*side,.84+.393*j,d),.77,.029,.968,FRAME,rot=ANG)
-        box(*loc(0,4.41,d),9.83,.565,.98,SLATE,rot=ANG)
-        box(*loc(0,4.77,d),10.09,.17,1.53,ICE,rot=ANG)
-        # Keep both name plates above the clear height.
-        outward=1 if d>10 else -1
-        box(*loc(0,4.59,d+outward*.525),4.19,.873,.161,'315460',rot=ANG)
-        from buildkit import sign
-        sign('六 公 寓',*loc(0,4.57,d+outward*.645),.479,'fff6dd',ANG if outward>0 else ANG+pi)
-    for j in range(5):
-        d=1.43+2.97*j
-        box(*loc(0,4.49,d),8.26,.151,.438,'cbbfa9',rot=ANG)
-        box(*loc(0,4.389,d),4.34,.066,.215,'ffebc6',2,ANG)
-    for side in [-1,1]:
-        for j in range(12):
-            v=(j+.5)*1.188
-            for y0,tone in [(.51,'736153'),(1.56,'a5907f'),(2.61,'bbab99')]:
-                box(*loc(side*4.09,y0,v),.115,1.022,1.163,tone,rot=ANG)
+    _lobby(o,loc)
     # The municipal plan shows the rounded junction at the west return.
     # Keep the narrow wrapped face above the entrance and clear of the road.
     wx,wz=plan(-66.08,8.64)
@@ -184,6 +170,83 @@ def building_six(poly):
     return o
 
 
+def _lobby(o,loc):
+    """Local, metre-scale fit. Through access and glass are documented.
+    The interior finishes, clearances and sliding action are provisional.
+    Moving glass is instantiated by Godot in the building's local frame.
+    """
+    from buildkit import box,solid,sign
+    dark='334650'
+    trim='d6d2c6'
+    def part(u,y,v,w,h,d,tone,k=12,block=False):
+        pos=loc(u,y,v)
+        box(*pos,w,h,d,tone,k,ANG)
+        if block:solid(*pos,w,h,d,ANG)
+    # A continuous ceiling across a narrower entrance and a square lobby.
+    part(0,3.97,MID,6.37,1.32,DEPTH,'dedbd0',17,True)
+    for side in (-1,1):
+        for a,b,t in ((0.,NECK,HALF),(NECK,DEPTH-NECK,ROOM),(DEPTH-NECK,DEPTH,HALF)):
+            v=(a+b)*.5
+            part(side*(t-.16),1.665,v,.087,3.33,b-a,'e2dbcd',17)
+            part(side*(t-.223),.159,v,.062,.326,b-a,'797469')
+            part(side*(t-.22),.99,v,.052,.075,b-a,'b7a992')
+            part(side*(t-.216),3.191,v,.105,.152,b-a,'f0eee6')
+            # Vertical joints on the lower stone facing.
+            n=round((b-a)/.84)
+            for k in range(n):
+                part(side*(t-.207),.626,a+(k+.5)*(b-a)/n,.035,.62,(b-a)/n-.014,'c6b9a5',17)
+        # The lobby is wider than the two doorways. A deep interior reveal
+        # and glazed screen distinguish it without guessing internal rooms.
+        for i in range(4):
+            v=MID+(i-1.5)*1.048
+            part(side*(ROOM-.241),1.819,v,.075,1.604,1.03,dark)
+            part(side*(ROOM-.286),1.82,v,.036,1.483,.954,'43606a',16)
+            part(side*(ROOM-.316),2.195,v,.038,.054,1.029,FRAME)
+        part(side*(ROOM-.322),1.026,MID,.209,.073,4.351,ICE)
+        part(side*(ROOM-.33),2.701,MID,.267,.127,4.513,trim)
+        for v in (NECK,DEPTH-NECK):
+            part(side*(HALF-.157),1.65,v,.198,3.352,.417,'b6aa95',17)
+    for v in (1.683,3.564,5.43,MID,DEPTH-5.43,DEPTH-3.564,DEPTH-1.683):
+        for s in (-1,1):
+            part(s*1.13,3.275,v,.684,.071,.292,'958e7f')
+            part(s*1.13,3.229,v,.61,.024,.218,'ffedcc',2)
+    # Fixed sidelights, narrower through opening and a glazed transom.
+    # Back plates are on the *outside* of the moving leaf track.
+    doors=[]
+    for outward in (-1,1):
+        edge=0. if outward<0 else DEPTH
+        v=edge-outward*.83
+        doors.append(list(loc(0.,0.,v)))
+        part(0,3.862,edge,6.816,1.019,1.536,'d5caba',17)
+        part(0,4.218,edge+.929*outward,7.96,.237,1.371,ICE,17)
+        part(0,4.036,edge+.937*outward,7.572,.143,1.236,'9b9b94')
+        part(0,3.72,edge+outward*.799,3.452,.614,.149,'324c55')
+        sign('六 公 寓',*loc(0,3.716,edge+outward*.887),.367,'fff3d4',ANG if outward>0 else ANG+pi)
+        for side in (-1,1):
+            # Recess the glazing between two shallow masonry returns.
+            part(side*3.211,1.635,edge,1.804,3.485,.482,'c5bcae',17,True)
+            part(side*3.211,.211,edge,1.848,.458,.584,'807b73')
+            part(side*2.441,1.919,edge,.286,3.833,.893,ICE,17)
+            for j in range(5):
+                part(side*3.205,.731+j*.554,edge+outward*.245,1.218,.013,.027,'9e9486')
+            for u in (1.082,2.117):
+                part(side*u,1.662,v+.139*outward,.085,3.327,.131,dark)
+            # Fixed pane and a threshold guard extending into the wall.
+            start=GAP*.5+.045
+            end=HALF-.163
+            part(side*(start+end)*.5,1.182,v+.133*outward,end-start,2.36,.053,'365263',16,True)
+            part(side*1.626,1.132,v+.14*outward,1.067,.073,.086,'d4dacb')
+            part(side*1.628,.071,v+.14*outward,1.102,.142,.093,FRAME)
+        part(0,2.443,v,4.372,.152,.328,dark,12,True)
+        part(0,2.562,v,4.381,.084,.313,trim)
+        for j in (-1.5,-.5,.5,1.5):
+            part(j*1.078,2.938,v+.05*outward,1.071,.677,.087,'395964',37)
+            part(j*1.078-.526,2.938,v+.05*outward,.062,.711,.107,dark)
+        part(0,3.297,v,4.412,.085,.243,dark)
+    o['vestibule']=dict(doors=doors,yaw=ANG,opening=GAP,height=2.351,
+                         basis='glass doors and through lobby confirmed; subdivision and action inferred')
+
+
 def _six(place,paint,path):
     from north_sites import Site
     from buildkit import solid,beam,box
@@ -194,7 +257,12 @@ def _six(place,paint,path):
     paint(footprint(-57,14.6,57,19.35),17)
     paint(footprint(-4.11,-8.58,4.11,18.16),15)
     for side in (-1,1):
-        path([plan(side*3.32,-7.55),plan(side*3.32,17.38)],.31,17)
+        for a,b in ((-7.55,.1),(14.5,17.38)):
+            path([plan(side*3.32,a),plan(side*3.32,b)],.31,17)
+    paint(footprint(-2.267,.73,2.267,13.86),11)
+    paint(footprint(-2.988,4.46,2.988,10.13),11)
+    for a in (1.017,12.27):
+        paint(footprint(-1.415,a,1.415,a+1.302),16)
     # Keep a broad approach to the single documented passage free.
     for j,u in enumerate((-39,-24,-13,13,24,39)):
         group=7 if j not in [0,5] else 9
@@ -310,15 +378,19 @@ def verify():
                 for ident,shape,lo,hi in obstacles:
                     assert shape.distance(route)>.39,(ident,shape.centroid.wkt)
     for ident,p,lo,hi in obstacles:
-        if lo<21.15:assert footprint(-3.4,-8,3.4,35).disjoint(p),(ident,p.centroid.wkt)
+        if lo<20.04 and hi>17.86:
+            assert footprint(-.985,-8,.985,35).disjoint(p),(ident,p.centroid.wkt)
     raw=np.asarray(six['verts'])[:,:3]+six['pos']
     uv=np.column_stack([(raw[:,0]-CX)*C+(raw[:,2]-CZ)*S,raw[:,1],-(raw[:,0]-CX)*S+(raw[:,2]-CZ)*C])
     q=uv.reshape(-1,3,3)
-    hits=((q.min(1)<[3.4,21.55,17.5])&(q.max(1)>[-3.4,17.5,-2.34])).all(1)
-    if hits.any():
-        for triangle in q[hits]:
-            assert not Polygon(triangle[:,[0,2]]).intersects(rect(-3.4,-2.34,3.4,17.5))
-    print('Sixth clear width >=6.8 m, clear height >=3.79 m, bikes',nodes[-2]['parked'])
+    def clear(a,r,b):
+        hit=((q.min(1)<[r,SIX_THRESHOLD+2.3,b]) & (q.max(1)>[-r,SIX_THRESHOLD+.03,a])).all(1)
+        for triangle in q[hit]:
+            assert not Polygon(triangle[:,[0,2]]).intersects(rect(-r,a,r,b)),triangle
+    clear(-2.34,1.,17.5)
+    clear(NECK+.29,2.688,DEPTH-NECK-.29)
+    assert six['entrances'][0]['through_glass'] and len(six['vestibule']['doors'])==2
+    print('Sixth: static clearance >=2 m by 2.30 m; central lobby >5.37 m wide, bikes',nodes[-2]['parked'])
 
 
 if __name__=='__main__':

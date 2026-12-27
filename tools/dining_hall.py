@@ -14,7 +14,9 @@ AGO='9c5546'
 def glass(o,f,tower=False,detail=False):
     w=f.length;cap=o['cap_y']
     if tower:
-        n=2 if f.j==15 else 4
+        # 04:18.83: three narrow panes on the return, six on the long
+        # face. The sill and white bands must survive the low setting.
+        n=3 if f.j==15 else 6
         q=.215
         span=w/(n-.088)
         bounds=PICK[4:]-o['pos'][1]
@@ -51,6 +53,13 @@ def glass(o,f,tower=False,detail=False):
                 f.slab(x+span/2,c,.057,h-.221,.082,'8a8d8d',q+.037,12)
                 f.pane(x,c,span-.057,h-.387,q+.018,('193045','1d3445','23384b','163245')[(idx//2+k)%4],39)
             elif k:f.slab(x-span*.5,c,.054,h,.078,'67747d',q+.032,12)
+        if tower and not detail:
+            for r in (.197,.682):
+                f.slab(middle,low+h*r,right-left,.062,.084,'6f787c',q+.043,12)
+            if f.j==16:
+                f.slab(.026,c,.126,h,.157,TRIM,q+.056,12)
+            if f.j==16 and idx==1:
+                f.slab(middle,low+.479,right-left,.761,.063,'65707b',q+.049,12)
     if not detail:
         f.slab(middle,bounds[-1],right-left+.11,.418,.338,TRIM,q+.051,17)
         for j in range(5):
@@ -60,6 +69,63 @@ def glass(o,f,tower=False,detail=False):
             for x in (.124,w-.124):
                 f.slab(x,cap*.5,.282,cap+.512,.954,TRIM,.437,17)
     return n
+
+def north_bay(o,f):
+    """The north return seen at 04:17–19.5 has glazing above a second
+    short rise. It does not locate another signed entrance or displace
+    the central axis. Treads and landing share the movable host.
+    """
+    width=4.033
+    center=2.604
+    height=float(PICK[4])-o['pos'][1]
+    base=.292
+    run=3.17
+    ledge=1.423
+    reach=run+ledge+base
+    toe=np.array(f.pt(center,0.,reach))[::2]+np.array(o['pos'])[::2]
+    low=ground(*toe)-o['pos'][1]
+    stair(o,*toe,width,run,height-low,9,f.angle,'c6bbae',ledge,low)
+    # Sloping low stone walls terminate at the red plinth on the other
+    # side of the glazed stair corner. Deck planes carry the walk, while
+    # these two raised copings retain their own collision.
+    for side in (-1.,1.):
+        u=center+side*(width*.5+.102)
+        for d0,d1,h0,h1 in ((reach,reach-run,low,height),(reach-run,base,height,height)):
+            def corners(k):
+                return (f.pt(u+k,low-.136,d0),f.pt(u+k,h0+.344,d0),
+                        f.pt(u+k,h1+.344,d1),f.pt(u+k,low-.136,d1))
+            aa,bb=corners(-.112),corners(.112)
+            quad(*aa,'b4aa9d',12)
+            quad(*bb[::-1],'b4aa9d',12)
+            quad(aa[1],bb[1],bb[2],aa[2],'e8dfd5',12)
+            quad(aa[0],bb[0],bb[1],aa[1],'b4aa9d',12)
+            for k in (-.092,.092):
+                beam(f.pt(u+k,h0+.367,d0),f.pt(u+k,h1+.367,d1),.041,TRIM,6)
+            n=6 if h0!=h1 else 1
+            for j in range(n):
+                top=h0+(h1-h0)*(j+.5)/n+.36
+                solid(*f.pt(u,(low+top)*.5,d0+(d1-d0)*(j+.5)/n),
+                      .215,top-low+.03,(d0-d1)/n+.006,f.angle)
+    # Blue warning strip and transom on the glass in the return. Five
+    # narrow sections can be separated in the unobstructed video frames.
+    n=5
+    left=center-width/2
+    right=left+width
+    step=width/n
+    panes(f,left,right,height+.036,height+2.368,n,1,.406,16,METAL,.049)
+    panes(f,left,right,height+2.383,height+2.723,n,1,.406,16,METAL,.049)
+    for j in range(n+1):
+        f.slab(left+j*step,height+1.376,.071,2.742,.098,'64717a',.444,12)
+    for r in (.056,2.363,2.714):
+        f.slab(center,height+r,width+.065,.098,.128,'617279',.45,12)
+    for j in range(n):
+        x=left+step*(j+.5)
+        f.slab(x,height+1.035,step-.055,.147,.045,'1f487b',.509,12)
+        for k in (-1,0,1):
+            f.slab(x+k*.142,height+1.039,.071,.046,.014,'e3e1d8',.537,12)
+    o['north_glazing']=dict(toe=toe.tolist(),run=run,landing=ledge,
+         direction=[-f.dz,f.dx],width=width,rise=height-low,count=9,
+         source='358853967 257-259.533, return width and tread count inferred')
 
 def roof(o,fs):
     # 22 shows a cool strip, wavy in the long direction. Its far end
@@ -115,6 +181,7 @@ def outside(o,f,detail):
         if not detail:
             f.slab(f.c,h*.475,w+.144,h*1.107,.739,'e4d6b8',.303,17)
             for y in (4.926,14.402):
+                panes(f,.177,w-.178,y+.086,y+3.134,3,1,.695,39)
                 f.slab(f.c,y,w+.417,.251,1.122,TRIM,.677,12)
                 for k in range(10):f.slab(.143+k*(w-.282)/9.,y+.576,.04,1.093,.067,METAL,1.199,12)
                 f.slab(f.c,y+1.082,w+.375,.087,.102,IRON,1.197,12)
@@ -130,10 +197,11 @@ def outside(o,f,detail):
             if j==14:
                 # The narrow steel balcony and lower lobby by the corner
                 # are visible in the last frame. No second address marker.
-                panes(f,1.421,w-.027,1.058,4.122,4,2,.39,16)
+                north_bay(o,f)
                 for r in (6.029,14.272):
+                    panes(f,.713,w-.44,r+.102,r+3.161,4,1,.373,39)
                     f.slab(f.c+.223,r,w-.36,.277,1.238,TRIM,.83,12)
-                    for y in (r+.322,r+1.054):
+                    for y in np.linspace(r+.25,r+1.054,5):
                         f.slab(f.c+.22,y,w-.369,.049,.104,METAL,1.439,12)
                     for k in range(10):
                         f.slab(.45+k*(w-.475)/9,r+.594,.033,.961,.057,METAL,1.447,12)

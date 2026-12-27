@@ -76,6 +76,7 @@ def garage(place,paint):
     return occupied,avoid
 
 def plant(place,paint,path):
+    _lower_courts(place,paint)
     # In dorm14.png the grassy inner bank reaches a grey street kerb.
     # Reserve the continuous red sidewalk for the opposite side.
     region=Polygon([(155.,-464.3),(184.,-452.55),(183.,-446.9),(156.3,-454.8)])
@@ -123,6 +124,22 @@ def plant(place,paint,path):
             paint(area.difference(area.buffer(-.53)),17)
 
 def front_corner(instances,place):
+    _clear_lower(instances,place)
+    # Aerial 21 shows the grass rectangle between the two east-facing
+    # gables entirely open. Remove the automatic roadside trees *only*
+    # on the island and on the two measured utility blocks.
+    clear13=prep(unary_union([rp.GREEN13.buffer(.81)]+
+                             [p.buffer(.59) for p in rp.UTILITY13]))
+    for k in ('tree','pine','blossom','bush','avenue_light','gardenlamp'):
+        instances[k]=[v for v in instances[k] if
+            v[0]<118. or v[0]>220. or v[2]<-439. or v[2]>-320.
+            or not clear13.contains(Point(v[0],v[2]))]
+    # The as-built plan has small planting symbols clustered at the far
+    # corner by the bank. Use only low shrubs to retain the view through.
+    for j,(u,v) in enumerate(((-28.61,-22.8),(-27.203,-24.7),(-27.616,-27.21),
+                               (-28.11,-30.28),(-26.32,-33.11))):
+        q=rp.frame(1301,u,v)
+        if rp.GREEN13.contains(Point(q)):place('bush',*q,.482+.059*sin(j*7.),j*1.78)
     # The 14A approach is a low grass bank with new staked trees, not
     # a mature avenue. Clear the old procedural road/parking understory.
     for k in ('tree','pine','blossom','bush','avenue_light'):
@@ -172,3 +189,130 @@ def paint_hope(paint,path):
         for j in range(8):
             x=a.x-(j-3.5)*.845*sin(ang);z=a.y+(j-3.5)*.845*cos(ang)
             paint(rotate(rect(x-1.62,z-.226,x+1.62,z+.226),ang,use_radians=True),6)
+
+# Aerials 16, 18 and 21, snow frame 09, and the existing-condition
+# northeast view of 12 in the public lift sheet. All coordinates below
+# follow the *building* basis, not the image axes or map-cardinal axes.
+def _patch12(a,b,c,d):
+    return Polygon([rp.xy12(u,v) for u,v in ((a,b),(c,b),(c,d),(a,d))])
+D12_BED=_patch12(31.42,26.08,55.27,34.99)
+D12_PAVING=_patch12(11.63,17.25,69.55,43.77)
+D12_BIKES=_patch12(7.62,61.835,37.86,64.85)
+
+def _approach(i):
+    from entries import Local,frame_at
+    return Local(*frame_at(i,*rp.LOWER_DOORS[i]),0.,0.,0.)
+
+def _front_aisle():
+    from facades import Wall
+    v=list(B[rp.TIANYA].exterior.coords)
+    f=Wall(v[13],v[14],0.,0.)
+    return Polygon([f.pt(u,0.,d)[::2] for u,d in
+                    ((-.13,-.03),(f.length+.13,-.03),(f.length+.13,5.53),(-.13,5.53))])
+
+def _gateway(i):
+    f=_approach(i)
+    road=roads[657768308 if i==rp.TWELVE else 657768291]
+    p=Point(*f.plan(0.,4.37))
+    end=road.interpolate(road.project(p))
+    main=Polygon([f.plan(u,v) for u,v in ((-4.95,-.1),(4.95,-.1),(4.95,5.16),(-4.95,5.16))])
+    path=LineString([f.plan(0,4.16),end.coords[0]])
+    return main.union(path.buffer(2.33,cap_style=2)).difference(road.buffer(3.5))
+
+def _stone_tables(site):
+    # Opposing rows of small concrete reading tables and benches. The aerial
+    # shows the grouping but the furniture dimensions are not annotated.
+    angle=rp.D12_ANGLE
+    def part(u,v,y,w,h,d,tone,block=False):
+        site.part(*rp.xy12(u,v),y,w,h,d,tone,angle,block)
+    for sign in (-1,1):
+        v=(26.08-1.195 if sign<0 else 34.99+1.195)
+        for k in range(5):
+            u=33.484+4.905*k
+            part(u,v,.747,.744,.103,1.83,'d0cbbf')
+            part(u,v,.362,.354,.755,.99,'acaba6',True)
+            for side in (-1,1):
+                delta=u+side*.887
+                part(delta,v,.425,.381,.091,1.733,'c2beb0')
+                for e in (-1,1):
+                    part(delta,v+e*.546,.168,.264,.467,.201,'aaa8a0')
+                solid(*site.q(*rp.xy12(delta,v),.209),.389,.454,1.719,angle)
+
+def _lower_courts(place,paint):
+    cx,cz=rp.xy12(32.,30.5)
+    site=Site('hope-lower-courts','十二公寓与天雅苑 · 门前及内院',cx,cz,place,paint)
+    site.rec.update(category='hope_court',evidence='dorm-repair plan, dorm-lifts NE photo, snow-mov/09')
+    # Both paths finish square against the kerb. Never overpaint the 7 m
+    # access lane, even where the shorter, southern wing ends first.
+    roads_here=unary_union([roads[key].buffer(3.5) for key in (657768291,657768307,657768308)])
+    for i in (rp.TIANYA,rp.TWELVE):
+        entry=_gateway(i).difference(roads_here)
+        paint(entry,17)
+        f=_approach(i)
+        paint(Polygon([f.plan(u,v) for u,v in
+                       ((-3.53,.0),(3.53,.0),(3.53,4.96),(-3.53,4.96))]).difference(roads_here),15)
+    walk=_front_aisle()
+    paint(walk,15)
+    # Low arcade of Tianya: retain the front route below the upper wall.
+    v=list(B[rp.TIANYA].exterior.coords)
+    from facades import Wall
+    f=Wall(v[13],v[14],0.,0.)
+    middle=f.pt(f.length*.5,0,4.83)[::2]
+    end=roads[657768291].interpolate(roads[657768291].project(Point(middle)))
+    cut=LineString([middle,end.coords[0]]).buffer(1.855,cap_style=2)
+    paint(cut.difference(roads_here),17)
+    # The paved loop around the planted bed is visible between the wings.
+    # Keep the clear passage to the stepped rear entrance.
+    court=D12_PAVING.difference(B[rp.TWELVE]).difference(roads_here)
+    paint(court,3)
+    edge=court.difference(court.buffer(-.749,join_style=2))
+    paint(edge,17)
+    paint(_patch12(18.25,26.15,23.05,34.88),15)
+    paint(D12_BED.buffer(.686,join_style=2),17)
+    paint(D12_BED.buffer(.222,join_style=2),9)
+    paint(D12_BED,0)
+    for v in (26.08,34.99):
+        for u in np.linspace(32.015,54.663,20):
+            site.part(*rp.xy12(u,v),.031,1.19,.143,.161,'b4afa2',rp.D12_ANGLE)
+    for u in (31.42,55.27):
+        for v in np.linspace(26.573,34.497,9):
+            site.part(*rp.xy12(u,v),.035,.168,.159,.989,'b4afa2',rp.D12_ANGLE)
+    _stone_tables(site)
+    # Paving at the east end includes a short transverse strip of inlays.
+    # They end on the court, never in the asphalt.
+    for j in range(10):
+        v=26.799+j*.822
+        paint(_patch12(55.65,v,58.76,v+.356).intersection(court),15)
+    # Parked cycles visible along the south wall in the snow recording.
+    # Their presence is illustrative, not a claim about current numbers.
+    paint(D12_BIKES.difference(roads_here),14)
+    for start,count,electric in ((9.43,5,True),(17.,4,False),(25.47,6,True),(34.02,3,False)):
+        site.bike_row(*rp.xy12(start,63.21),count,rp.D12_ANGLE-pi/2,electric)
+    site.report()
+
+def _clear_lower(instances,place):
+    # Clear only the photographed pavements and doorway axes. Keep the
+    # older avenue on either side, and the planting in front of the hill.
+    clear=prep(unary_union([D12_PAVING.buffer(.429),D12_BIKES.buffer(.568),
+       _gateway(rp.TIANYA).buffer(.794),_gateway(rp.TWELVE).buffer(.81),
+       _front_aisle().buffer(.565),B[rp.TIANYA].buffer(1.466),B[rp.TWELVE].buffer(1.377)]))
+    for key in ('tree','pine','blossom','bush','avenue_light'):
+        instances[key]=[q for q in instances[key] if q[0]<22. or q[0]>127. or
+                        q[2]<-568. or q[2]>-335. or not clear.contains(Point(q[0],q[2]))]
+    # Keep these relatively small so the rear door remains visible from
+    # either side of the rectangular bed. Tree species and height are fitted.
+    for k,(u,v,s) in enumerate(((34.26,30.28,.48),(40.31,30.84,.56),
+                                (46.81,30.08,.53),(52.65,30.62,.46))):
+        place('tree',*rp.xy12(u,v),s,k*1.712)
+    for u in np.arange(32.49,54.68,1.789):
+        for v in (27.384,33.658):
+            place('bush',*rp.xy12(u,v),.429+.069*sin(u),u%6.28)
+    # The entrance remains visible between two dark, low groups in
+    # snow-mov/09. Keep both steps and the kerb clear.
+    door=_approach(rp.TWELVE)
+    for side in (-1.,1.):
+        for u,d,h in ((4.977,1.328,.964),(6.135,1.546,1.176),(7.624,1.319,.845),
+                      (5.756,2.414,.597),(7.006,2.433,.715),(8.453,1.915,.601)):
+            x,z=door.plan(u*side,d)
+            if roads[657768308].distance(Point(x,z))>4.764:
+                place('bush',x,z,h,u)

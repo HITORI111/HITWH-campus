@@ -1,8 +1,8 @@
-"""Stepped halls and planned lift bays in the accommodation district.
+"""Original stair bays and stepped halls in the accommodation district.
 
 Floor counts from the public map; end walls, crowns, paired glazed stairs
 and curved links from the elevation montage dated 2025-07-22 (5666105).
-Lift dimensions are configurable approximations, not manufacturer data.
+Only the pre-construction images are evidence for the existing façades.
 """
 from math import sin,cos,atan2,pi,hypot
 import numpy as np
@@ -16,7 +16,7 @@ import entries,seven,roofs
 FOUR,FIVE,SIX=174336461,155225090,174336462
 SEVEN,EIGHT,NINE,TEN,ELEVEN,TWELVE=636443696,425467441,425467442,424022301,425467438,657768306
 LINKED=(SEVEN,EIGHT,NINE,TEN,ELEVEN)
-LIFTS=(FOUR,FIVE,SIX,*LINKED,TWELVE)
+ORIGINAL_HALLS=(155225091,174336463,174336460,FOUR,FIVE,SIX,*LINKED,TWELVE)
 WARM='e3d4ad'
 WHITE='f1eedf'
 BEIGE='e4dcc8'
@@ -27,6 +27,37 @@ PANEL='a3a9a3'
 SAND='baad94'
 BASE='888379'
 TINT={SEVEN:'e0d2ae',EIGHT:'e2d2ac',NINE:'e4d4ac',TEN:'cc735f',ELEVEN:'b55550'}
+# Rectified dorm-repair.jpg roof outlines. Eight to eleven share the
+# same room module, not an identical traced footprint. The sheet is a
+# proposal, and its whole west block is shifted relative to the road map.
+# Use local lengths only, retaining the source entrance edge as the datum.
+# ID       wing run, depth, court gap, rear of the 2F link behind threshold
+PAIRED={
+    EIGHT: (51.5,17.2,21.4,17.1),
+    NINE:  (51.7,17.3,21.8,18.5),
+    TEN:   (51.9,17.0,21.7,16.8),
+    ELEVEN:(50.4,17.0,21.9,16.4),
+}
+
+def fit():
+    from geo import pts
+    for key,(run,width,gap,back) in PAIRED.items():
+        old=list(orient(Polygon(pts(key)).simplify(.35),1).exterior.coords)
+        a,b=map(np.asarray,old[5:7])
+        gate=(a+b)*.5
+        lateral=(a-b)/np.linalg.norm(a-b)
+        inward=np.array([lateral[1],-lateral[0]])
+        d=gap*.5
+        front=5.5     # 1.49 m apex to traced 6.9–7.2 m wing setback
+        def at(u,v):
+            return tuple(gate+u*lateral+v*inward)
+        def wing(s):
+            return [at(s*u,v) for u,v in ((d,back),(d,front+run),
+                    (d+width,front+run),(d+width,front),(d,front))]
+        outline=Polygon(wing(1)+old[5:7]+wing(-1)[::-1])
+        assert outline.is_valid and outline.exterior.is_ccw
+        B[key]=outline
+
 def envelope(o,p,x,z,bottom,top,layer=0,levels=4):
     # The same triangle rings provide both the render caps and the prisms.
     p=orient(p,1)
@@ -60,8 +91,8 @@ def upper(i,p):
         h=list(p.interiors[0].coords)
         # Two separated circulation cores in the north wing, with a
         # covered ground passage and two upper gallery levels in between.
-        a=Polygon(v[:4]+[v[4],h[11],h[0]]+v[38:43])
-        b=Polygon(v[5:15]+[h[7],h[8]])
+        a=Polygon(v[:4]+[seven.local(511,446),h[10],h[11],h[0]]+v[38:43])
+        b=Polygon(v[6:15]+[h[7],seven.local(544,463)])
         c=Polygon(v[20:33]+h[1:7])
         for q in (a,b,c):assert q.is_valid and q.area>220,q
         out=[]
@@ -74,8 +105,8 @@ def upper(i,p):
     return [orient(Polygon(q),1)for q in [v[:5],v[7:12]]]
 
 def lane7():
-    # Two planned lift walls frame this covered cross route. It is
-    # independent of the single signed entrance facing geographic east.
+    # Open passage under the original north link, separate from the
+    # sole signed entrance on the east plaza.
     return Polygon([seven.local(a,b)for a,b in [(516,311),(539,311),(539,487),(516,487)]])
 
 def _roof(p,x,z,h):
@@ -91,161 +122,156 @@ def _roof(p,x,z,h):
         for j in range(n+1):
             w.slab(.217+j*(w.length-.434)/n,h+.935,.196,1.065,.294,WHITE,-.324)
 
-def tower(o,w,u,span,projection,shade,facing,style=0):
-    """A real solid lap-jointed with the host wall. One call produces
-    the landing windows, shafts, head house and one box contact volume."""
-    height=o.get('roofline',o['cap_y'])
-    level=o['levels']
-    x,y,z=o['pos']
-    dx,_,dz=w.pt(u,0,projection)
-    base=min(-.822,ground(x+dx,z+dz)-y-.531)
-    crown=height+1.439
-    forward=projection
-    point=w.pt(u,0,forward)
-    o.setdefault('lifts',[]).append(dict(local=point,axis=w.angle,width=span,extent=projection,side=facing))
-    w.slab(u,(crown+base)/2,span,crown-base,projection+.28,shade,(projection-.28)/2,17)
-    solid(*w.pt(u,(crown+base)/2,(projection-.19)/2),span,crown-base,projection+.19,w.angle)
-    w.slab(u,crown+.095,span+.184,.221,projection+.396,'cac9ba',projection/2-.137,12)
-    w.slab(u,crown+.206,span+.292,.079,projection+.415,'8c9189',projection/2-.144)
-    for j in range(1,level+1):
-        pitch=height/level
-        if style==3:
-            # The window strip is on a return face, not on the broad end.
-            edge=w.pt
-            for direction in [-1.,1.]:
-                a=u+direction*(span*.5+.017)
-                low=(j-.49)*pitch-.909;high=low+1.829
-                q=forward-.536;r=q-1.039
-                quad(edge(a,low,r),edge(a,high,r),edge(a,high,q),edge(a,low,q),'3b515e',19)
-                w.slab(a,low,.217,.08,1.234,'babcad',r+.497)
-        elif style!=2:
-            along=u+(span*.145 if style==1 else 0)
-            color='324c59' if j%3 else '3a5862'
-            w.slab(along,(j-.455)*pitch,1.073,1.831,.047,'c8c7bf',forward+.016,12)
-            w.face(along,(j-.455)*pitch,.922,1.717,color,forward+.059,19)
-            w.face(along,(j-.378)*pitch,.949,.059,'838f8d',forward+.083)
-            w.slab(along,(j-.455)*pitch-.913,1.113,.082,.25,'a9aca0',forward+.098,12)
-        w.slab(u,j*pitch-.082,span+.123,.133 if style else .046,projection+.279,
-               WHITE if style else 'd6cebb',projection/2-.022,17)
-    w.slab(u,base*.5+.133,span+.113,-base+.379,projection+.216,BASE,(projection-.136)/2)
-    for k in [-1.,1.]:
-        w.face(u+k*(span/2-.056),height*.517,.048,height*1.04,'f4f1e8',forward+.029,17)
+def entrance_stairs(f,width,top):
+    """Meet the existing cross-slope at the bottom of a six-step flight.
+    Houses 10 and 11 face one another across a sloping lane, so a single
+    hard-coded rise leaves the lower step hanging on one side of it.
+    """
+    import buildkit
+    rec=buildkit.current
+    first=len(rec['verts'])
+    start,end=1.54,3.559
+    rise=top+f.Y+f.y-min(ground(*f.plan(u,end)) for u in np.linspace(-width*.5,width*.5,9))
+    step=(end-start)/6.
+    for j in range(6):
+        d=start+(j+.5)*step
+        h=top-j*rise/6.
+        f.slab(0,h-.605,d,width+.18,1.21,step+.006,'baafa1')
+        f.slab(0,h+.008,d+step*.409,width+.16,.041,.067,'e5dcd0')
+    f.slab(0,top-.59,.805,width+.1,1.18,1.475,'cbc5bb')
+    entries.top_planes(f,width+.073,first,top,start,end,rise)
+    for side in (-1.,1.):
+        u=side*(width*.5-.16)
+        far=top-rise*(2.94-start)/(end-start)
+        beam(f.p(u,top+.89,1.36),f.p(u,far+.89,2.94),.042,'273942',6)
+        for d,h in ((1.36,top),(2.94,far)):
+            beam(f.p(u,h,d),f.p(u,h+.89,d),.037,'273942',6)
 
-def add_lifts(o,i):
-    if i not in LIFTS:return
-    x,y,z=o['pos']
-    pp=orient(B[i].simplify(.35),1)
-    v=list(pp.exterior.coords)
-    o['lift_source']='dorm-lifts.jpg; design decision, current completion unconfirmed'
-    if i in (FOUR,FIVE,SIX):
-        # Labelled directions from the first column of the public sheet.
-        for edge,fraction,depth,facing in {
-            FOUR:[(0,.402,2.641,'东端')],
-            FIVE:[(4,.581,2.683,'北端')],
-            SIX:[(9,.611,2.693,'东端'),(1,.531,2.472,'南端')]
-        }[i]:
-            w=Wall(v[edge],v[edge+1],x,z)
-            tower(o,w,w.length*fraction,3.12,depth,'ebe3c9',facing)
-    elif i==TWELVE:
-        from hope_halls import wings
-        for k,wing in enumerate(wings(i,pp)):
-            coords=list(wing.exterior.coords)
-            for j in [0,2]:
-                w=Wall(coords[j],coords[j+1],x,z)
-                tower(o,w,w.length*.5,3.047,2.707,'e6dcc7',str(k+1)+'号翼楼端墙')
-    else:
-        if i==SEVEN:
-            # Four lift projection marks at the bows, plus the two facing
-            # cores on either side of the courtyard passage.
-            for a,b,facing in [(10,13,'东北'),(20,23,'东南'),(28,31,'西南'),(39,42,'西北')]:
-                e=Wall(v[a],v[b],x,z)
-                tower(o,e,e.length*.5,min(3.144,e.length+.19),3.289,WARM,facing,3)
-            for start in [2,6]:
-                e=Wall(v[start],v[start+1],x,z)
-                tower(o,e,e.length*.5,min(2.82,e.length),1.047,WARM,'北侧中央',2)
-        else:
-            for j in [1,3,7,9]:
-                w=Wall(v[j],v[j+1],x,z)
-                f={1:.398,3:.623,7:.329,9:.551}[j]
-                tone=TINT[i]
-                tower(o,w,w.length*f,3.012,2.772,tone,'端墙 '+str(j),3 if j in (3,7) else 1 if i in(TEN,ELEVEN) else 0)
-
-def arch(f,colour,h):
-    # White paired columns and canopy across a *single* central lobby.
-    from entries import landing,_doors
-    landing(f,6.829,'777771',.369)
-    _doors(f,5.51,'344248',.374,6)
-    for s in [-1.,1.]:
+def arch(o,f,colour,depth):
+    # The pre-work photographs show a continuous round lintel above the
+    # door. Keep the number plate tangent to that arc and below the glass.
+    from entries import _doors
+    entrance_stairs(f,6.829,.626)
+    _doors(f,5.51,'344248',.631,6)
+    for s in (-1.,1.):
         for t in (3.109,4.321):
-            f.slab(s*t,2.128,.861,.609,4.36,1.729,colour,17,True)
-            f.slab(s*t,3.937,.88,.864,.398,1.803,WHITE,17)
-            f.slab(s*t,.424,.9,.74,.807,1.815,'a09990',12)
-    f.slab(0,3.763,1.028,6.91,.604,2.907,colour,17)
-    f.slab(0,4.1,1.126,7.13,.15,3.148,WHITE,12)
-    f.slab(0,3.751,2.566,5.58,.802,.208,'e3d9be')
-    f.slab(0,3.741,2.716,5.479,.663,.097,'f5efde',12)
-    for u in (-1.9,0.,1.9):f.slab(u,3.422,2.389,.259,.065,.147,'faebc0',2)
+            q=depth(t)
+            f.slab(s*t,1.933,q-.49,.582,4.16,1.18,colour,17,True)
+            f.slab(s*t,3.931,q-.474,.648,.197,1.213,colour,17)
+            f.slab(s*t,.318,q-.48,.685,.724,1.265,'a09990',12)
+        f.slab(s*3.69,1.984,.107,.789,4.067,.356,colour,17,True)
+        f.slab(s*4.321,2.682,depth(4.321)+.126,.213,.416,.107,'495555',12)
+        f.slab(s*4.321,2.682,depth(4.321)+.191,.129,.314,.068,'faebc0',2)
+    f.slab(0,3.764,.723,5.903,.473,1.413,colour,17)
+    f.slab(0,3.766,1.463,3.758,.482,.217,'e9e4d6',12)
+    for u in (-1.6,0.,1.6):f.slab(u,3.538,1.191,.261,.033,.136,'faebc0',2)
+    f.label(' '.join(o['name']),0,3.768,1.602,.384,'7d4230')
+    o['entry_fascia']=dict(depth=1.463+.217*.5,span=3.758)
 
 def bow(o,i,f,cap,entrance=True):
-    # The arc forms only the low corridor. Its outer rim and open radial
-    # rafters are independent of the six-storey wings behind it.
+    # Two-storey bow visible between the tall stair windows. Its top
+    # pergola has two continuous curved rims joined by square rafters.
     shade=TINT[i]
     high=cap-f.y
-    half=12.6
-    def depth(u):return 1.49-.0436*u*u
+    half=12.914 if i==SEVEN else PAIRED[i][2]*.5+.272
+    end=4.82 if i==SEVEN and entrance else 3.286 if i==SEVEN else 4.47
+    def depth(u):return 1.49-(1.49+end)*(u/half)**2
     def point(u,y,q=.0):return f.p(u,y,depth(u)+q)
     def run(a,b,y0,y1,c,q,k=17):
         quad(point(a,y0,q),point(b,y0,q),point(b,y1,q),point(a,y1,q),c,k)
     def ribbon(a,b,y,left,right,col):
         quad(point(a,y,left),point(a,y,right),point(b,y,right),point(b,y,left),col,12)
-    for k in range(32):
-        a=-half+2*half*k/32;b=-half+2*half*(k+1)/32
-        c=(a+b)*.5;d=depth(c);ang=f.rot+atan2(depth(b)-depth(a),b-a)
+    def course(a,b,lo,hi,inside,outside,col):
+        run(a,b,lo,hi,col,outside)
+        run(b,a,lo,hi,col,inside)
+        ribbon(a,b,hi,inside,outside,col)
+        ribbon(b,a,lo,inside,outside,col)
+    def rail(a,b,h,q,col,thickness=.04):
+        mid=(a+b)*.5
+        span=hypot(b-a,depth(b)-depth(a))
+        ang=f.rot+atan2(depth(b)-depth(a),b-a)
+        box(*point(mid,h,q),span+.042,thickness,.077,col,12,ang)
+    count=32
+    # Keep the glass ribbon narrow even where the two wing bases differ
+    # slightly in elevation relative to the entrance apron.
+    glass=4.286+(high-4.286)*.466
+    height=min(1.386,(high-4.29)*.472)
+    bottom,top=glass-height*.5,glass+height*.5
+    for k in range(count):
+        a=half*(2*k/count-1);b=half*(2*(k+1)/count-1)
+        c=(a+b)*.5
+        ang=f.rot+atan2(depth(b)-depth(a),b-a)
         length=hypot(b-a,depth(b)-depth(a))
         if abs(c)>4.57 or not entrance:
-            run(a,b,-1.618,4.41,shade,-.114)
-            if abs(c)>4.89 and k%6 not in (0,5):run(a,b,.972,3.219,'2e484d',.02,19)
-            if k%3==0:
-                box(*point(a,2.031,.124),.358,4.682,.449,WHITE,17,ang)
-            solid(*point(c,1.92,-.28),length+.067,5.21,.714,ang)
-        run(a,b,4.007,high+.36,shade,.0)
-        solid(*point(c,(4.+high)/2,-.064),length+.033,high-3.71,.189,ang)
-        for y0,y1,col,q in [(4.007,4.3,WHITE,.162),(4.33,4.77,shade,.038),
-                (4.79,high-.964,'1c3341',.044),(high-.959,high-.696,WHITE,.162),
-                (high-.689,high+.06,shade,.01),(high+.06,high+.35,WHITE,.162)]:
-            run(a,b,y0,y1,col,q,19 if col=='1c3341' else 17)
-        for y in (4.06,high-.713,high+.356):
-            ribbon(a,b,y,-.458,.246,WHITE)
-        run(a,b,5.686,5.747,'66797b',.088)
-        beam(point(a,4.785,.069),point(a,high-.95,.069),.031,'8e9e9e',5)
-        ribbon(a,b,high+.094,-6.045,.021,'939797')
-        run(a,b,high+1.343,high+1.595,WHITE,.074)
-        ribbon(a,b,high+1.569,-.329,.149,WHITE)
-        if k%2==0:
-            beam(point(a,high+1.44,-.08),point(a*.85,high+1.41,-5.903),.147,WHITE,6)
-            beam(point(a,high+.19),point(a,high+1.49),.115,WHITE,6)
-    for k in [-1,1]:
-        # Dark vertical glazed stair bay immediately beside each end of the arc.
-        u=k*13.502
-        for j in range(6):
-            y=(j+.501)*o['roofline']/6-f.y
-            f.slab(u,y,-5.027,3.016,o['roofline']/6,.554,'253e4b',19)
-            f.slab(u,y+o['roofline']/12,-4.707,3.219,.137,.257,WHITE)
-            f.slab(u,y,-4.763,.056,o['roofline']/6,.084,'778684')
-        for s in (-1,1):
-            f.slab(u+1.52*s,o['roofline']*.5-f.y,-5.287,.16,o['roofline']+.56,1.35,shade,17)
-        f.slab(u,o['roofline']+.28-f.y,-5.27,3.335,.626,1.42,shade,17)
-        f.slab(u,o['roofline']*.5-f.y,-6.34,3.169,o['roofline'],1.478,shade,17,True)
+            run(a,b,-1.684,4.221,shade,-.421)
+            if abs(c)>(6.32 if i in PAIRED else 4.89) or not entrance:
+                run(a,b,.684,3.147,'2e484d',-.345,19)
+                rail(a,b,1.036,-.277,'8e9e9e')
+                if k%2==0:box(*point(a,1.914,-.261),.108,2.558,.141,WHITE,12,ang)
+            if k in (2,6,9,22,25,29):
+                box(*point(c,1.817,-.051),.576,4.691,.937,shade,17,ang)
+                box(*point(c,.309,-.014),.668,.681,1.023,'ada798',12,ang)
+                box(*point(c,3.724,-.038),.673,.219,1.051,shade,17,ang)
+            solid(*point(c,1.92,-.299),length+.067,5.21,.631,ang)
+        solid(*point(c,(4.+high)/2,-.064),length+.033,high-3.65,.189,ang)
+        # The shadow line under the lintel, pale lower sill and red/cream
+        # parapet are separate from the slightly recessed strip of glass.
+        ribbon(b,a,3.991,-1.362,.088,shade)
+        run(a,b,3.988,bottom,shade,.056)
+        course(a,b,bottom-.229,bottom+.024,-.119,.174,WHITE)
+        run(a,b,bottom,top,'1c3341',.017,19)
+        rail(a,b,glass+.116,.063,'66797b',.058)
+        box(*point(a,glass,.067),.056,height,.086,'8e9e9e',12,ang)
+        run(a,b,top,high+.29,shade,.056)
+        course(a,b,top-.016,top+.169,-.123,.171,WHITE)
+        course(a,b,high+.064,high+.349,-.371,.226,WHITE)
+        ribbon(a,b,high+.078,-6.051,.012,'939797')
+        course(a,b,high+1.329,high+1.606,-.342,.147,WHITE)
+        course(a*.814,b*.814,high+1.327,high+1.606,-3.687,-3.337,WHITE)
+    for j in range(17):
+        a=half*(j/8.-1)
+        u=a*.814
+        start=depth(a)-.103
+        back=depth(u)-3.529
+        ang=f.rot+atan2(start-back,a-u)
+        length=hypot(start-back,a-u)
+        box(*f.p((u+a)*.5,high+1.49,(start+back)*.5),length+.16,.274,.268,WHITE,17,ang)
+        if j%2==0:
+            f.slab(a,high+.881,start,.214,1.201,.267,WHITE,17)
+            f.slab(u,high+.771,back,.209,1.451,.259,WHITE,17)
     if entrance:
-        arch(f,shade,cap)
-        f.label(' '.join(names[i]),0,3.754,2.787,.518,'7d4230')
+        arch(o,f,shade,depth)
+        if i in PAIRED:
+            # The original doorway chord meets the angled return behind
+            # the bow. Clad the small portions that emerge through the
+            # recess, especially visible as pale slivers on the red halls.
+            half_gate=LineString(B[i].exterior.coords[5:7]).length*.5
+            for side in (-1.,1.):
+                def plinth(u,y):
+                    q=.042-5.5*max(0.,u-half_gate)/(PAIRED[i][2]*.5-half_gate)
+                    return f.p(u*side,y,q)
+                for u,v in ((4.12,half_gate),(half_gate,6.453)):
+                    pts=(plinth(u,-.861),plinth(v,-.861),plinth(v,3.998),plinth(u,3.998))
+                    quad(*(pts if side>0 else pts[::-1]),shade,17)
+        # The two returns share the entrance landing. Short side treads
+        # stop between the planted strips, without a second labelled door.
+        for side in (-1.,1.):
+            from entries import top_planes
+            u=side*(6.94 if i==SEVEN else 7.018)
+            a=atan2(depth(u+.01)-depth(u-.01),.02)
+            frame=entries.Local(*f.plan(u,depth(u)-.493),f.rot+a,*o['pos'])
+            first=len(o['verts'])
+            for step in range(4):
+                frame.slab(0,.019-step*.107,.531+step*.328,3.546,.821,.339,'baafa1',12)
+            top_planes(frame,3.536,first,.429,.537,1.705,.432)
+
 
 def build(o,i,p,x,z,H):
     cap=7.866
     corners=list(p.exterior.coords)
     base=min(ground(*v)-o['pos'][1]for v in corners)-2.8
-    o.update(roofline=H,evidence='2025-07-22 dorm repair and lift drawings + aerial 24',
-             fidelity='separate upper wings / deep two-storey circular link')
+    o.update(roofline=H,evidence='dorm-lifts.jpg pre-works photos, dorm-repair.jpg plan, aerial 24/31; no lifts confirmed on site',
+             fidelity='paired wings, original landing stacks, open loggias and two-storey curved link')
     start=base
     if i==SEVEN:
         o['court']=list(p.interiors[0].coords)[:-1]
@@ -275,16 +301,16 @@ def build(o,i,p,x,z,H):
     for wing in upper(i,p):
         envelope(o,wing,x,z,cap-.042,H,layer=1)
         _roof(wing,x,z,H)
-    # The base and ground wings read as a single building at street level.
-    edges=(0,1,2,3,7,8,9,10)if i!=SEVEN else (0,8,9,10,11,12,13,20,21,22,23,26,27,28,29,30,31,38,39,40,41,42)
+    # The gable windows and external landings vary by residence. Keep the
+    # original solid stair cores, without the additional lift structures.
+    import dorm_returns
+    dorm_returns.build(o,i,p)
+    edges=(0,2,8,10) if i!=SEVEN else (0,8,23,26)
     for j in edges:
         w=Wall(corners[j],corners[j+1],x,z)
         l=w.length
         w.slab(l*.5,.33,l+.188,1.539,.723,'ada798',-.119,12)
-        if j in (3,7) or (i==SEVEN and j not in (0,8,23,26)):
-            w.slab(l*.5,H*.5,l+.026,H,.504,TINT[i],.094,17)
-            for level in range(1,7):w.slab(l*.5,H*level/6,l+.32,.164,.731,WHITE,.147,12)
-        elif l>13:
+        if l>13:
             for level in range(2):
                 for k in range(round(l/3.263)):
                     u=(k+.5)*l/round(l/3.263)
@@ -322,7 +348,6 @@ def build(o,i,p,x,z,H):
     residence_skin.roof(o,i,p)
     if i==SEVEN:residence_skin.upper_link(o)
     o['decor_end']=len(o['verts'])
-    add_lifts(o,i)
     return o
 
 def arrivals(place,paint):
@@ -343,11 +368,14 @@ def arrivals(place,paint):
         site=Site('forecourt-'+str(k),names[k]+' · 门前铺地',x,z,place,paint)
         frame=entries.Local(x,z,r,x,site.y,z)
         def lot(points):return Polygon([frame.plan(*q)for q in points]).difference(drive)
-        site.rec.update(category='dormitory',source='dorm-lifts / local aerial 24')
+        site.rec.update(category='dormitory',source='dorm-lifts pre-works photos / local aerial 24')
         square=lot([(-23.,-4.3),(-22.,4.83),(-12.1,6.3),(-12.,11.15),(12.,11.15),
                     (12.,6.3),(22.,4.83),(23.,-4.3),(13.8,-4.78),(0.,-1.9),(-12.5,-5.09)])
+        if k in (TEN,ELEVEN):
+            square=lot([(-28.55,-5.817),(-28.55,10.78),(28.55,10.78),(28.55,-5.817)])
         paint(square,15)
         paint(square.boundary.buffer(.162).intersection(square),17)
+        _courtyard(k,site,frame,lot,footprints)
         if k==EIGHT:
             for zt in range(-514,37,7):
                 if not z-24.<zt<z+24. or any(abs(zt-g)<5. for g in (-364.,-268.)):continue
@@ -358,14 +386,19 @@ def arrivals(place,paint):
             bed=lot([(side*u,v) for u,v in [(4.86,1.4),(5.73,1.32),(5.73,4.813),(4.86,4.83)]])
             paint(bed.buffer(.079),9)
             paint(bed,13)
-            for t in np.arange(1.67,4.71,.604):
-                u,v=frame.plan(side*5.319,t)
-                place('bush',u,v,.524,.532*t)
+            planter(site,frame,side*5.307,3.03,.948,3.513)
+            planter(site,frame,side*10.37,.313,.978,3.425)
             for t in [1.,4.21]:
                 u,v=frame.plan(side*4.47,t)
                 site.part(u,v,.288,.151,.711,.154,'495555',r,True)
                 site.part(u,v,.618,.158,.102,.159,'f1e9c1',r)
-            for m in ([] if k==NINE else [2.8,5.41]):
+            if k in (TEN,ELEVEN):
+                for m in (5.9,14.52,23.18):
+                    # Original low beds on the two sides of the shared lane.
+                    u,v=frame.plan(side*m,6.797)
+                    if drive.distance(Point(u,v))<1.41:continue
+                    planter(site,frame,side*m,6.797,2.855,1.087)
+            for m in ([3.61,5.68] if k==EIGHT else []):
                 u,v=frame.plan(side*10.23,m)
                 if drive.distance(Point(u,v))>1.1 and footprints.distance(Point(u,v))>1.3:
                     paint(Point(u,v).buffer(.88),13)
@@ -383,3 +416,54 @@ def arrivals(place,paint):
                 if j%7 in (1,6):continue
                 site.bike_row(u,v,1,r+.141+(pi if side<0 else 0),electric=(j%3!=0))
         site.report()
+
+def planter(site,frame,u,v,w,d):
+    """Low stone rims on the approach. Keep the portal centre unobstructed."""
+    from parterres import _surfaces
+    x,z=frame.plan(u,v)
+    site.part(x,z,.068,w,.39,d,'b7b0a0',frame.rot)
+    site.part(x,z,.265,w+.103,.095,d+.102,'e6e0d5',frame.rot)
+    site.part(x,z,.315,w-.123,.046,d-.123,'716756',frame.rot)
+    solid(*site.q(x,z,.29),w,.847,d,frame.rot)
+    # Generic bushes are rooted at ground level and are culled from
+    # hardscape. Build a continuous crown rooted in this bed instead.
+    t=max(w,d)*.5-.108
+    span=min(w,d)-.188
+    line=LineString([frame.plan(u+s if w>d else u,v if w>d else v+s) for s in (-t,t)])
+    origin=(site.x,site.y-.308,site.z)
+    _surfaces(line,span,.456,origin,lambda p:np.full(len(p),span),round(abs(u)))
+
+def _courtyard(i,site,frame,lot,footprints):
+    """D8/9/10 have a planted centre in the plan. The west block of
+    Eleven instead shows bicycle strips between the wings in the photo.
+    """
+    run,width,gap,back=PAIRED[i]
+    a,b=-run-6.311,-back+.433
+    w=gap*.5+.175
+    def pad(half,left,right):
+        return lot([(-half,left),(half,left),(half,right),(-half,right)])
+    paved=pad(w,a,b)
+    site.paint(paved,16)
+    if i==ELEVEN:
+        for side in (-1.,1.):
+            lane=lot([(side*u,v)for u,v in ((3.34,a+5.39),(6.18,a+5.39),
+                       (6.18,b-5.48),(3.34,b-5.48))])
+            site.paint(lane,12)
+            for k in range(16):
+                if k in (2,5,11):continue
+                x,z=frame.plan(side*4.83,a+8.1+1.411*k)
+                if lane.contains(Point(x,z)) and Point(x,z).distance(footprints)>1.501:
+                    site.bike_row(x,z,1,frame.rot+(pi if side<0 else 0),electric=k%5!=0)
+        site.rec['inner_court']='bike rows, count estimated from west gable photo'
+        return
+    # Round the planting strip inwards, preserving a paving return round
+    # all four sides. Do not project pavement into the service lane.
+    bed=pad(w-3.06,a+.919,b-2.714).buffer(-2.282).buffer(2.282)
+    site.paint(bed.buffer(.219),17)
+    site.paint(bed,0)
+    for j,t in enumerate((.148,.401,.636,.859)):
+        u=(1 if j%2 else -1)*3.46
+        x,z=frame.plan(u,a+(b-a)*t)
+        if not bed.buffer(-1.27).contains(Point(x,z)):continue
+        site.tree(x,z,.824+j*.021,False)
+    site.rec['inner_court']='planted strip from dorm-repair.jpg, individual trees estimated'

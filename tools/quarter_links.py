@@ -19,7 +19,9 @@ def cover():
         passage=list(p.exterior.coords)[:-1],roofline=3.908)
     shell(o,p,3.381,3.908,'847e70','a39f97',True)
     f=sides(o)[0];other=sides(o)[2]
+    rows=[]
     for v in (f,other):
+        caps=[]
         for j in range(9):
             x0=.788+(v.length-1.576)*j/8.
             u,_,w=v.pt(x0,0,-.826)
@@ -28,16 +30,26 @@ def cover():
             jamb(o,v,x0,(lo+3.423)*.5,.286,3.423-lo,.328,-.826,col)
             v.slab(x0,lo+.336,.501,.652,.52,'b2b0a5',-.826,12)
             v.slab(x0,3.211,.712,.433,.551,'767976',-.826,12)
+            caps.append(v.pt(x0,3.268,-.826))
             for d in (-1.,1.):
-                beam(v.pt(x0,2.357,-.826),v.pt(x0+d*.9,3.38,-.826),.087,'69685f',5)
+                if not (j==0 and d<0 or j==8 and d>0):
+                    beam(v.pt(x0,2.357,-.826),v.pt(x0+d*.94,3.231,-.826),.069,'69685f',6)
+        rows.append(caps)
         v.slab(v.c,3.444,v.length+.045,.556,.328,'65584f',-.846,12)
         v.slab(v.c,3.81,v.length+.109,.28,.304,'837466',.045,12)
+    # The two long boundaries in the map are skew. Place a single joist
+    # between each measured pair, never two unconnected half-joists.
+    for a,b in zip(rows[0],reversed(rows[1])):
+        dx,dz=b[0]-a[0],b[2]-a[2]
+        box((a[0]+b[0])*.5,3.283,(a[2]+b[2])*.5,hypot(dx,dz)+.118,
+            .247,.231,'776462',12,atan2(dz,dx))
     for k in range(4):
         a=sides(o)[k]
         a.slab(a.c,3.925,a.length+.126,.11,.387,'9d9b90',.04,12)
     # The longitudinal centreline deliberately remains traversable.
     a=np.asarray(p.exterior.coords[:4])
     o['test_span']=[((a[0]+a[3])/2.).tolist(),((a[1]+a[2])/2.).tolist()]
+    o['support_pairs']=len(rows[0])
     return o
 def cover_detail(o):
     rec=layer(o,'三元亭 · 棚架暂拟，柱脚及穿行位置待现场确认')
@@ -46,13 +58,159 @@ def cover_detail(o):
         for j in range(8):
             x0=.788+(v.length-1.576)*(j+.5)/8.
             v.slab(x0,3.309,2.486,.048,.32,'f3eacb',-1.248,12)
-            v.slab(x0,3.339,.125,.16,4.216,'776462',-2.913,12)
         for y in (3.42,3.57,3.72):
             v.slab(v.c,y,v.length,.046,.044,'544638',.067,12)
-        for k in range(39):
-            v.slab(k*v.length/39,3.929,.057,.036,4.423,'837b72',-2.115,12)
         rec['walls'].append(v.j)
+    for k in range(1,39):
+        d=k/39.
+        a,b=walls[0].pt(d*walls[0].length,3.925,0),walls[2].pt((1.-d)*walls[2].length,3.925,0)
+        dx,dz=b[0]-a[0],b[2]-a[2]
+        box((a[0]+b[0])*.5,3.923,(a[2]+b[2])*.5,hypot(dx,dz),.039,.048,'837b72',12,atan2(dz,dx))
     return rec
+
+def _through_ends(o,f):
+    """Two short changes of level around a shared, unobstructed landing.
+    The repair plan only constrains the pads. The east end must stay short
+    of the registered road, the inside return is inferred from snow/20.
+    """
+    west=f.j==0
+    reach=4.463 if west else 2.766
+    width=6.973
+    def at(q,u=.0):
+        x,_,z=f.pt(f.c+u,0.,q)
+        return x+o['pos'][0],z+o['pos'][2]
+    def base(q):
+        return min(ground(*at(q,u))-o['pos'][1] for u in np.linspace(-width*.5,width*.5,7))
+    inside=LineString(B[CENTRE].interiors[0]).distance(Point(at(0)))
+    top=.224
+    first,last=base(reach),base(-inside-1.415)
+    run=.89
+    stair(o,*at(reach),width,run,top-first,2,f.angle,'c2b7a8',reach-run+inside,first)
+    stair(o,*at(-inside-1.415),width,.809,top-last,2,f.angle+pi,'c2b7a8',.607,last)
+    for s in (-1.,1.):
+        u=f.c+s*(width*.5+.152)
+        for j in range(2):
+            d=reach-(j+.5)*run/2.
+            h=first+(top-first)*(j+1)*.5+.125
+            f.slab(u,h-.251,.284,.502,run*.5+.022,'a79c91',d,12)
+        f.slab(u,.119,.286,.458,reach-run+.036,'aaa094',(reach-run)*.5,12)
+        f.slab(u,.354,.325,.061,reach-run+.052,'ded1c2',(reach-run)*.5,12)
+        solid(*f.pt(u,.121,reach*.5),.28,.464,reach,f.angle)
+    o.setdefault('court_landings',[]).append(dict(end='west' if west else 'east',
+          exterior=at(reach),interior=at(-inside-1.415),deck_height=top,width=width))
+
+def _gallery(o,f,detail=False):
+    """B76 courtyard hypothesis, after the two-storey court in snow/20.
+    Full-width lower opening through both short sides. Keep the two
+    balconies at the ends joined to both long sides without crossing the sky.
+    """
+    short=f.length<26.
+    edge=1.764
+    inset=edge if short else 0.
+    lo,hi=inset,f.length-inset
+    W=hi-lo
+    start,stop=edge,f.length-edge
+    n=4 if short else 16
+    step=(stop-start)/n
+    if detail:
+        # The fine iron bars are the only part of the railing that can
+        # disappear in the distant setting. Both handrails stay continuous.
+        count=round((stop-start)/.136)
+        for j in range(count):
+            u=start+(j+.5)*(stop-start)/count
+            f.panel(u,4.481,.036,.857,'38434a',edge+.011,12)
+        for k in range(n+1):
+            u=start+k*step
+            f.slab(u,7.247,.219,.264,1.824,'ebe2d0',.854,17)
+            if k%2==0:
+                f.slab(u+.455,7.281,.481,.042,.426,'fff8de',.98,2)
+                f.slab(u+.455,3.479,.432,.042,.396,'fff8de',.967,2)
+        return
+    for top in (3.831,7.557):
+        f.slab(f.c,top,W+.035,.449,edge+.114,'e3dbc9',edge*.5,17)
+        f.slab(f.c,top-.247,W+.016,.054,.196,'ad9e84',edge-.041,12)
+        f.slab(f.c,top+.23,W+.042,.062,edge+.191,'d3c9b9',edge*.5,12)
+    f.slab(f.c,4.991,stop-start+.09,.068,.086,IRON,edge,12)
+    f.slab(f.c,4.877,stop-start+.064,.035,.054,IRON,edge,12)
+    f.slab(f.c,4.117,stop-start+.064,.055,.078,IRON,edge,12)
+    for j in range(n*2+1):
+        u=start+j*step*.5
+        f.slab(u,4.541,.061,.974,.069,IRON,edge,12)
+    for j in range(n):
+        u=start+(j+.5)*step
+        if j%4==1 or short and j==3:
+            doors(f,u,4.077,1.271,2.382,1,.103)
+        else:
+            sash(f,u,5.547,1.617,1.55,.269,2)
+        if j%2==0:
+            f.slab(u-step*.5,5.827,.258,3.539,.309,'e1d7c0',.109,17)
+        if short:continue
+        f.slab(u-step*.5,1.817,.334,3.711,.477,'e5dcc6',.189,17)
+        f.slab(u-step*.5,.394,.395,.571,.504,'a9a094',.202,12)
+        if (j+f.j)%5 in (0,2):
+            doors(f,u-.451,.226,1.277,2.458,2,.123)
+            sash(f,u+.816,1.906,.838,1.247,.254,1)
+        elif (j+f.j)%5==3:
+            doors(f,u,.226,step-.438,2.651,3,.097)
+            # No readable shop names have been identified in the frame.
+            f.slab(u,3.124,step-.285,.404,.488,'4c6159',.179,12)
+        else:
+            sash(f,u,2.104,1.872,1.427,.278,2)
+            f.slab(u,.831,1.868,1.043,.089,'615e57',.072,12)
+            f.panel(u,.836,1.728,.926,('778079','6b858a','707884')[j%3],.128,12)
+    if short:
+        for side in (-1.,1.):
+            u=f.c+side*5.31
+            sash(f,u,2.081,1.416,1.436,.23,2)
+        return
+    # Edge of the raised pavement, clear of the main walking line. Its
+    # support follows the host even when the service building is moved.
+    run=.584
+    ledge=1.128
+    foot=edge+.137
+    mid=f.pt(f.c,0,foot)
+    xx,zz=mid[0]+o['pos'][0],mid[2]+o['pos'][2]
+    base=min(ground(a+o['pos'][0],b+o['pos'][2])-o['pos'][1]
+             for a,_,b in (f.pt(u,.0,foot) for u in (1.,f.c,f.length-1.)))
+    stair(o,xx,zz,f.length-.36,run,.224-base,2,f.angle,'bcae9d',ledge,base)
+    for u in (1.22,f.length-1.22):
+        pipe(f,u,.241,7.367,.348)
+    # Leave the west-east line unfurnished, even if future imagery moves
+    # the benches to the opposite side of the court.
+    if f.j==0:
+        for u in (8.51,21.271,34.17,46.923):
+            q=3.487
+            x,_,z=f.pt(u,0,q)
+            y=ground(x+o['pos'][0],z+o['pos'][2])-o['pos'][1]
+            cyl(x,y+1.5,z,.054,3.11,IRON,8)
+            cyl(x,y+.319,z,.092,.676,IRON,8,.075)
+            solid(x,y+1.538,z,.177,3.154,.177)
+            for side in (-1.,1.):
+                dest=f.pt(u,y+3.127,q+.458*side)
+                beam(f.pt(u,y+2.968,q),dest,.04,IRON,6)
+                beam(dest,f.pt(u,y+3.013,q+.496*side),.041,IRON,6)
+                cx,cy,cz=f.pt(u,y+2.913,q+.496*side)
+                cyl(cx,cy,cz,.149,.192,'fff0d0',10,.134,2)
+                cyl(cx,cy-.134,cz,.056,.083,'fff0d0',10,.151,2)
+    else:
+        for u in (17.791,21.152):
+            q=3.844
+            x,_,z=f.pt(u,0,q)
+            y=ground(x+o['pos'][0],z+o['pos'][2])-o['pos'][1]
+            wood='8f4031'
+            for k in range(7):
+                f.slab(u,y+.75,1.912,.058,.112,wood,q+(k-3)*.119,28)
+            for side in (-1.,1.):
+                seat=q+side*.873
+                for k in range(4):f.slab(u,y+.416,1.793,.056,.103,wood,seat+(k-1.5)*.109,28)
+                for t in (-.775,.775):
+                    f.slab(u+t,y+.332,.093,.789,.095,wood,q+side*.307,28)
+                    f.slab(u+t,y+.203,.085,.481,.433,wood,seat,28)
+                for k in range(13):
+                    f.slab(u+(k-6)*.139,y+.692,.069,.511,.056,wood,seat+side*.193,28)
+                f.slab(u,y+.936,1.794,.072,.079,wood,seat+side*.193,28)
+                solid(*f.pt(u,y+.445,seat),1.806,.996,.454,f.angle)
+            solid(x,y+.346,z,1.912,.827,.846,f.angle)
 
 def arcade(o):
     """B76. Light rim, stepped end friezes and a continuous open well.
@@ -65,6 +223,7 @@ def arcade(o):
         f.slab(f.c,7.294,f.length+.146,.081,.261,'dfd3b9',.36,12)
         parapet(f,7.63,TRIM,.064,.541)
         if f.j in (0,2):
+            _through_ends(o,f)
             # Four large terminal lights in the east elevation in 09 / 13.
             for u in (.467,f.length-.467):
                 f.slab(u,4.184,.794,8.012,.916,WHITE,.287,17)
@@ -79,7 +238,10 @@ def arcade(o):
                 f.pane(x,5.684,1.924,1.669,.624,GLASS[(k+2)%6],16)
                 archivolt(f,x,6.453,.954,.467,.953,.674,1)
             for s in (-1.,1.):
-                f.slab(f.c+s*4.698,1.844,.918,3.759,1.439,'988e7e',.614,12)
+                x=f.c+s*4.698
+                jamb(o,f,x,1.817,.742,3.882,1.636,.774,'ded7c8')
+                f.slab(x,.146,.861,.726,1.748,'988e7e',.774,12)
+                f.slab(x,3.431,.842,.324,1.837,'eee5d9',.851,17)
         else:
             for s in (.214,.751):
                 u=f.length*s
@@ -87,33 +249,34 @@ def arcade(o):
                 panes(f,u-2.142,u+2.142,4.634,6.907,3,1,.946,16)
                 f.slab(u,8.111,5.447,.175,1.106,TRIM,.446,17)
                 f.slab(u,4.102,5.273,.389,1.523,TRIM,.619,17)
-    # Two long inside faces, visible from the passage and from above.
+            if f.j==3:
+                # The small southern projection is distinct from the
+                # two public portals. A single threshold without a sign.
+                u=f.length-5.374
+                x,_,z=f.pt(u,0.,3.562)
+                x+=o['pos'][0];z+=o['pos'][2]
+                bottom=ground(x,z)-o['pos'][1]
+                stair(o,x,z,5.704,1.191,.224-bottom,3,f.angle,'c4b9a9',2.096,bottom)
+                f.slab(u,1.766,5.756,3.856,.247,'e0d7c4',.331,17)
+                doors(f,u,.224,3.658,2.726,4,.474)
+                f.slab(u,3.297,5.853,.181,2.516,'d7d3c8',1.131,12)
+                for side in (-1.,1.):
+                    xx=u+side*2.678
+                    jamb(o,f,xx,1.712,.281,3.038,.284,2.163,'d7d3c8')
+                    beam(f.pt(xx,.963,2.223),f.pt(xx,bottom+.735,3.531),.041,METAL,6)
+                    f.slab(xx,bottom+.356,.083,.789,.083,METAL,3.531,12)
+    # The two longer sides and two upper returns enclose an open well.
     inner=list(orient(B[CENTRE],1).interiors[0].coords)
     for j in range(4):
-        f=Skin(o,j,inner)
-        if f.length<26.:
-            f.slab(f.c,6.018,f.length+.25,4.113,.536,'dfddcd',.354,17)
-            panes(f,.551,f.length-.555,4.561,6.984,8,1,.647,16)
-            continue
-        n=round(f.length/4.612)
-        step=f.length/n
-        for k in range(n):
-            x=step*(k+.5)
-            col=('764842','4c6159','505965','845f42')[(k//3+j)%4]
-            f.slab(x,3.346,step-.046,.495,.194,col,.207,12)
-            f.slab(x,3.697,step+.013,.168,1.127,'b7aea1',.467,12)
-            f.slab(x,3.612,.851,.037,.221,'ffcda0',.457,2)
-            f.slab(x-step*.5,1.798,.356,3.779,.629,STONE,.324,12)
-            # Frosted lower panels, entrance leaves and separate transoms;
-            # this is a shopfront family, not evidence for a particular shop.
-            doors(f,x,-.047,step-.417,3.124,4,.235)
-        for x in (1.76,f.length-1.76):
-            f.slab(x,5.511,.376,4.376,.669,WHITE,.284,17)
-    o.update(fidelity='2 floors and through street observed. Plan rim traced. Interior shopfronts indicative.',
+        _gallery(o,Skin(o,j,inner))
+    o.update(fidelity='2 floors and through street observed. Plan rim traced. Internal fit provisional.',
+             gallery_basis='Snow 20: courtyard attribution tentative, railing, shop fronts and seating estimated',
              court_size=list(np.round([c[1].length,c[0].length],3)),
              light_well=list(np.round([max(LineString(seg).length for seg in zip(inner,inner[1:])),min(LineString(seg).length for seg in zip(inner,inner[1:]))],3)))
 def extra(o):
     rec=layer(o,'大服 · 内廊、端墙及横向门厅')
+    inner=list(orient(B[CENTRE],1).interiors[0].coords)
+    for j in range(4):_gallery(o,Skin(o,j,inner),True)
     for f in sides(o):
         rec['walls'].append(f.j)
         if f.j in (0,2):
@@ -150,6 +313,19 @@ def returns34(o,i):
             g.slab(a,h+.317,.542,.681,.782,'bcb6ac',-1.89,12)
             g.slab(a,h+.681,.694,.067,.863,'8c8a86',-1.89,12)
     else:
+        # The original east end has six tall stair lights next to a column
+        # of short horizontal ones. Mask the generic wrap on this end.
+        e=fs[0]
+        o['stair_windows']=[[0,.402,6]]
+        e.slab(e.c,(h+e.level-.4)*.5,e.length+.043,h-e.level+.4,.293,'e4d3b2',.124,17)
+        for row in range(6):
+            level=(row+.509)*h/6.
+            e.window(e.length*.402,level,1.23,1.89,.474,row,0,2,16,.149)
+            e.window(e.length*.232,level+.297,1.75,.71,.472,row,1,2,16,.145)
+            if row>0:
+                e.slab(e.c,h*row/6,e.length+.094,.104 if row>1 else .252,.492,WHITE,.189,17)
+        for k in range(19):
+            e.slab((k+.5)*e.length/19,h+.212,.263,.364,.118,'aca99b',.292,12)
         # Cornice steps around the central bay. Conceal the old
         # one-dimensional entry strip with the four openings on the riser.
         f.slab(f.c,10.811,f.length,15.034,.535,'e8d6b7',.601,17)
@@ -182,11 +358,12 @@ def returns34(o,i):
             landing.slab((j-3)*.87,3.492,2.571,.557,.109,.657,WHITE,12)
 
 def six(o):
-    """B13. Two blank end walls and inset light slots from the approved
-    lift sheet, plus a light well in the round corner of the site plan.
-    """
+    """B13. Use only the original end walls, before the proposed works."""
     import dormsites as ds
-    h=o['cap_y'];o['end_layout']='dorm-lifts: E and S returns'
+    h=o['cap_y'];o['end_layout']='dorm-lifts: before photos, east and south landings'
+    import housing_relief
+    for face in sides(o):
+        if face.j in (0,10):housing_relief.gallery(o,face,False)
     for f in sides(o):
         if f.j in (1,9):
             w=f.length
@@ -194,7 +371,14 @@ def six(o):
             # One narrow vertical stair strip on either gable. At the south
             # end two lines of windows return around the corner to the flank.
             f.slab(f.c,h*.484,w+.083,h*1.08,.363,'e4d5b2',.134,17)
-            f.slab(w*s,10.019,3.43,h+.853,.211,'e9e0cd',.352,17)
+            # Vertical reveal in the plaster, dark narrow stair windows.
+            o.setdefault('stair_windows',[]).append([f.j,s,6])
+            f.slab(w*s,(h+f.level)*.5,2.243,h-f.level,.094,'d4cab0',.351,17)
+            for sign0 in (-1,1):
+                f.slab(w*s+1.14*sign0,(h+f.level)*.5,.171,h-f.level,.449,WHITE,.474,17)
+            for j in range(6):
+                yy=o['base_y']+(j-.54)*3.14 if j else f.level+1.84
+                f.window(w*s,yy,1.086,1.893,.631,j,0,2,16,.182)
             for low in (3.711,h-5.131,h-.067):
                 f.slab(f.c,low,w+.238,.233,.794,TRIM,.264,12)
             for side in (-1.,1.):
@@ -271,4 +455,92 @@ def arrival(place,paint,ways):
                 s.outline(LineString([f.plan(x0,d-.921),f.plan(x0,d+.961)]),.063,'efeee4')
             s.outline(LineString([f.plan(u-.43,d+.96),f.plan(u+(n-.5)*.903,d+.96)]),.087,'f1e9d5')
         s.report()
+
+
+def drum(o):
+    """Raised circular edge and central bay seen in the new layout study.
+    No roof or wall below the clearance of the through passage at Six."""
+    import dormsites as ds
+    x0,y0,z0=o['pos'];h=o['cap_y']
+    base=o['base_y']
+    cx,cz=ds.plan(-66.08,8.64)
+    def point(j,d,y):
+        t=tau*j/56.
+        return cx-x0+cos(t)*d,y,cz-z0+sin(t)*d
+    for j in range(56):
+        for y,d in ((1.814,.108),(2.011,.132)):
+            beam(point(j,8.403,h+y),point(j+1,8.403,h+y),d,WHITE,6)
+        if j%4==0:beam(point(j,8.403,h+.438),point(j,8.403,h+1.91),.085,WHITE,6)
+    for end in (False,True):
+        z=14.968 if end else .0
+        def p(u,y,d):
+            x1,z1=ds.plan(u,z+(d if end else -d))
+            return (x1-x0,y,z1-z0)
+        for side in (-1,1):
+            box(*p(side*4.168,(base+h)/2,.746),.498,h-base,.899,WHITE,17,ds.ANG)
+        for j in range(6):
+            left,right=-3.986+j*1.329,-3.986+(j+1)*1.329
+            def d(u):return .953+.866*(1.-(u/4.0)**2)
+            slope=atan2(d(right)-d(left),right-left)*(1 if end else -1)
+            for k in range(5):
+                y=base+3.14*k
+                pts=[p(left,y+.068,d(left)),p(right,y+.068,d(right)),p(right,y+3.161,d(right)),p(left,y+3.161,d(left))]
+                quad(*(pts if end else pts[::-1]),GLASS[(k+j)%6],37)
+                beam(p(left,y+.09,d(left)),p(left,y+3.171,d(left)),.039,'a8a59b',5)
+                box(*p((left+right)/2,y+.143,d((left+right)/2)-.078),1.402,.264,.36,TRIM,12,ds.ANG+slope)
+                beam(p(left,y+2.363,d(left)),p(right,y+2.363,d(right)),.042,'a7adad',4)
+            quad(p(left,h,.0),p(left,h,d(left)),p(right,h,d(right)),p(right,h,.0),STONE,12)
+        for side in (-1.,1.):
+            def top(u):return h+.498+1.046*(1.-abs(u/6.68))
+            tri(p(0,h-.04,1.089),p(0,top(0),1.093),p(6.68*side,h-.041,1.089),WHITE,17)
+            beam(p(.0,top(0),1.122),p(6.68*side,h+.011,1.122),.148,WHITE,7)
+        box(*p(.0,base+.832,1.476),8.618,.216,1.358,TRIM,17,ds.ANG)
+        for j in range(5):
+            p0=(j-2)*1.644
+            box(*p(p0,base+.444,1.978),.177,.774,.195,WHITE,17,ds.ANG)
+    o['central_bay']='Six: bowed circulation bay over the existing through passage'
+
+def laboratory(o):
+    # B39: flat classroom wing, blue return and short raised stack.
+    # The smaller neighbour is kept separate because it is covered in 27.
+    import quarter
+    x,z=o['pos'][::2]
+    H=o['cap_y']
+    def local_uv(u,v,h):
+        a,b=quarter.project(u,v)
+        return a-x,h,b-z
+    def main(u,v,h,w,l,hh,tone,k=17):
+        box(*local_uv(u,v,h),w,hh,l,tone,k,-.477)
+    f=sides(o)
+    horizontal=f[0]
+    for index in (0,1,2,3):
+        field=f[index]
+        field.slab(field.c,H+.376,field.length+.291,.271,.628,'4e8199',.16,12)
+        if index in (1,3):pipe(field,field.length-.942,field.level,H,.464)
+    # Rooftop stair enclosure. Offset and slit spacing use the diagram as
+    # a silhouette cue only; the entry and rear elevation are unverified.
+    main(1133.,832.,H+3.158,6.635,7.416,6.38,'deded7')
+    main(1133.,832.,H+6.433,7.018,7.761,.324,'4d7899',12)
+    for y in (H+1.661,H+4.23):
+        for u,v,a in [(1124.794,832.,pi*.5-.477),(1133.,841.373,-.477)]:
+            box(*local_uv(u,v,y),4.273,1.329,.164,INK,19,a)
+            for k in range(3):
+                k0=(k-1)*1.274
+                d=local_uv(u,v,y)
+                box(d[0]+k0*cos(a),d[1],d[2]+k0*sin(a),.078,1.31,.197,STONE,12,a)
+    x1,h1,z1=local_uv(1133.,832.,H+3.21)
+    solid(x1,h1,z1,6.591,6.57,7.441,-.477)
+    # Long enclosing canopy across the south facade.
+    f=f[2]
+    f.slab(f.c,4.604,f.length-.261,.378,2.043,WHITE,.941,17)
+    f.slab(f.c,4.382,f.length-.314,.152,2.032,'6791a4',.944,12)
+    for k in range(6):
+        u=.816+k*(f.length-1.632)/5
+        if abs(u-f.c)<4.282:continue
+        f.slab(u,2.179,.439,5.212,.732,CREAM,.874,17)
+        f.slab(u,6.458,.266,3.938,.487,'b87059',.353,17)
+    o['roof_profile']='two low courses, raised return and blue capping inferred from 27'
+
+INK='344954'
+CREAM='ebe9dd'
 

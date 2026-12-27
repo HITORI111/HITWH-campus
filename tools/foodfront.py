@@ -310,13 +310,16 @@ def approach(o):
     for k in range(6):
         span=1.647
         w.slab(center+(k-2.5)*span,2.954,span-.05,.321,.054,'213d43',1.542,1)
-    for t in [-3.67,-1.73,0.,1.73,3.67]:
-        beam(w.pt(center+t,4.619,1.08),w.pt(center+t,4.35,4.524),.054,'626962',8)
-        beam(w.pt(center+t,3.39,4.483),w.pt(center+t,4.93,4.483),.046,'747a7e',8)
-    w.slab(center,4.498,9.327,1.127,.157,'e5dbbd',4.64,12)
-    for y in [3.939,5.06]:
-        w.slab(center,y,9.42,.062,.211,'8e8576',4.642)
-    sign('学  子  餐  厅',*w.pt(center,4.496,4.75),.877,'8d241b',w.angle+pi)
+    # 04:18.83 shows pale letters fixed to an open horizontal grille,
+    # suspended by angled ties rather than painted on a filled board.
+    for t in (-4.598,-2.311,0.,2.311,4.598):
+        beam(w.pt(center+t,6.949,1.136),w.pt(center+t,3.99,4.674),.037,'626962',8)
+        beam(w.pt(center+t,height(t)-.047,4.659),w.pt(center+t,5.058,4.659),.044,'747a7e',8)
+    for j in range(10):
+        w.slab(center,3.977+j*.122,9.279,.039,.098,'556167',4.657,12)
+    for y in (3.932,5.12):
+        w.slab(center,y,9.386,.052,.138,'49545b',4.657,12)
+    sign('学  子  餐  厅',*w.pt(center,4.516,4.778),.919,'f4f2e9',w.angle+pi)
     solid(*w.pt(center,1.51,1.37),10.52,5.32,.401,w.angle)
     # Recessed open gallery set forward of the glass, three floors. No
     # fictional interior. The railing occupies the opening in front.

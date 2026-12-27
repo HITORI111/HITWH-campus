@@ -199,6 +199,143 @@ class Site:
         self.rec['parked']={'cars':self.cars,'two_wheelers':self.bikes}
 
 
+def _library_bank(site):
+    """Terrain-side retaining edge. It stays with the road when the
+    library is moved. The lower lane runs outside the building proper.
+    """
+    import civic_grade as grade
+    x0,x1=grade.CX+grade.STEM,grade.CX+grade.TOP_X+.183
+    low=grade.LEVEL-site.y
+    top=grade.REAR_RISE
+    r=grade.REAR_HALF
+    def points(s,start,end,n):
+        return [grade.CZ+s*(start+(end-start)*i/n) for i in range(n+1)]
+    # The central portion sits directly against the underside of the apron.
+    # Outside, the coping descends with the road and the wall fades to grade.
+    for s in (-1.,1.):
+        for inner in (True,False):
+            sequence=points(s,0.,r,11) if inner else points(s,r,grade.BANK_END+1.26,18)
+            def cap(z):
+                if inner:return low+top-.484
+                return low+float(grade.approach(z-grade.CZ))+.157
+            for k,(a,b) in enumerate(zip(sequence,sequence[1:])):
+                h,j=cap(a),cap(b)
+                def vertex(x,y,z):return x-site.x,y,z-site.z
+                def strip(xa,xb,da,db,tone):
+                    p=(vertex(xa,h+da,a),vertex(xa,j+da,b),
+                       vertex(xb,j+db,b),vertex(xb,h+db,a))
+                    quad(*(p if s>0 else p[::-1]),tone,12)
+                v=(vertex(x0,low-.34,a),vertex(x0,low-.34,b),
+                   vertex(x0,j-.155,b),vertex(x0,h-.155,a))
+                quad(*(v if s>0 else v[::-1]),('a7a498','aba599','aea89e')[k%3],12)
+                strip(x0-.086,x0-.086,-.161,.0,'ded9c9')
+                strip(x0-.086,x1,-.001,.0,'c8c3b9')
+                strip(x1,x1,.0,-.195,'aaa598')
+                for h0 in (.686,1.373,2.063,2.746,3.443):
+                    if low+h0+.194>=min(h,j):continue
+                    box(x0-site.x-.003,low+h0,(a+b)/2-site.z,.011,.017,abs(a-b),'888578',12)
+                hi=(j+h)*.5
+                solid((x0+x1)*.5-site.x,(hi+low-.176)*.5,(a+b)/2-site.z,x1-x0,hi-low+.176,abs(a-b))
+            if inner:continue
+            end=sequence[-1]
+            k=cap(end)
+            q=(vertex(x0,low-.11,end),vertex(x1,low-.11,end),vertex(x1,k,end),vertex(x0,k,end))
+            quad(*(q if s>0 else q[::-1]),'b6b1aa',12)
+            # A low edge rail protects the raised shoulder. Stop where
+            # the two ends meet the slope outside the car apron.
+            for i,(a,b) in enumerate(zip(sequence,sequence[1:])):
+                x=x1-.162
+                for height in (.352,.821):
+                    beam(vertex(x,cap(a)+height,a),vertex(x,cap(b)+height,b),.033,IRON,5)
+                for z in ([a,b] if not i else [b]):
+                    box(x-site.x,cap(z)+.394,z-site.z,.057,.854,.062,IRON,12)
+                # Narrow proxy for the rail down to the descending wall.
+                # The paired wall body already guards the low side.
+                # Its footprint remains disjoint from the inner walk.
+                solid(x1+.042-site.x,(cap(a)+cap(b))*.5+.315,(a+b)*.5-site.z,.077,1.011,abs(a-b))
+
+def _library_ring(site):
+    """27 and 30 show the high service apron; the two foreground strips
+    in 29 contain separate parked cars and bicycles on the lower side.
+    """
+    import civic_grade as grade
+    from geo import roads
+    def ellipse(a,b):
+        poly=Polygon([(-229.-a*cos(i*pi/96.),-714.+b*sin(i*pi/96.))for i in range(192)])
+        return rotate(poly,grade.WALK_ANGLE,origin=(grade.CX,grade.CZ),use_radians=True)
+    landscape=ellipse(43.72,63.041).difference(ellipse(30.011,44.124))
+    service=roads[657768294].buffer(3.705).union(rect(-305,-746,-254,-682))
+    site.paint(landscape.difference(service),0)
+    a=grade.WALK_RADIUS; b=grade.WALK_SEMI
+    r=grade.WALK_WIDTH*.5
+    path=ellipse(a+r,b+r).difference(ellipse(a-r,b-r))
+    site.paint(path.buffer(.107).difference(service),9)
+    site.paint(path.difference(service),17)
+    # Short paths interrupt the planted strip on the two long sides.
+    for side in (-1.,1.):
+        for i in range(3):
+            t=side*(1.061+i*.551)+grade.WALK_ANGLE
+            line=LineString([(-229.-u*cos(t),-714.+v*sin(t))
+                for u,v in [(29.212,43.23),(36.72,59.472)]])
+            site.paint(line.buffer(.736),15)
+    site.paint(rect(grade.CX+grade.TOP_X,-734.93,-181.82,-693.07),11)
+    _library_bank(site)
+    # Keep sightlines on the lower windows. In 29 the majority of the
+    # outer planting by the plaza is small clipped crowns, not high trees.
+    rng=Random(29071)
+    for side in (-1.,1.):
+        for j in range(24):
+            t=side*(1.123+j*.0386)
+            x=-229.-37.819*cos(t)
+            z=-714.+53.982*sin(t)
+            if abs(x+229.)<2.12:continue
+            site.place('bush',x,z,.656+.109*cos(j*1.517),j*1.746)
+        for j in range(23):
+            x=rng.uniform(-288.7,-259.4)
+            z=-714.+side*rng.uniform(37.43,52.42)
+            if service.distance(Point(x,z))<1.47 or path.distance(Point(x,z))<2.16:continue
+            site.place('bush',x,z,rng.uniform(.614,.964),rng.uniform(.0,pi))
+    site.rec['east_walk']=[-229.+a,-714.,grade.WALK_WIDTH]
+
+def prune(instances):
+    """Remove only procedural trunks on the new service apron and walks.
+    Keep trees on the outer road and the planted islands beside the stairs.
+    """
+    for kind in ('tree','willow','blossom','pine','goldleaf','bush'):
+        if kind not in instances:continue
+        def keep(p):
+            x,_,z,s,_=p
+            if kind!='bush':
+                # At the annex the diagonal paths in 156 s / 233.16 s
+                # cross a low garden, clear of full-height woodland.
+                if -376.<x<-351. and -668.<z<-635.:
+                    if -374.<x<-361. and -650.<z<-640.:return False
+                    p[3]=min(s,.407+.105*abs(cos(x)))
+                if -351.<x<-337. and -657.<z<-633.:p[3]=min(s,.529)
+                # Photo 232.4 s retains a clear retaining edge, a line
+                # of low crowns and the tree row below by the street.
+                if -214.<x<-157. and -579.<z<-553.:
+                    if s>.732:return False
+                    p[3]=min(s,.403+.069*abs(sin(z)))
+                if -201.<x<-126. and -575.<z<-554. and abs(x+150.7)<8.57:return False
+                if -272.<x<-125. and -568.<z<-531.:
+                    from activity_grade import road_z
+                    if 0.<road_z(x)-z<9.2:
+                        p[3]=min(s,.568+.13*abs(sin(1.654*x)))
+                # Keep the two aisles and the approach of 31 open.
+                if -638.6<x<-568. and -431.4<z<-424.4:return False
+            if -390.<x<-330. and -768.<z<-757.3 and kind!='bush' and s>.669:
+                return False
+            a=x+229.;b=abs(z+714.)
+            if -203.23<x<-181.6 and b<22.621:return False
+            if 26.1<a<46.9 and b<24.327:return False
+            if b>68. or a>46.6 or a<-73.27:return True
+            if b>32. and .907<(a/36.53)**2+(b/59.51)**2<1.114:return False
+            if kind!='bush' and b>35.2 and -60.<a<-25.4:
+                p[3]=min(s,.468+.18*abs(cos(1.46*a)))
+            return True
+        instances[kind]=[p for p in instances[kind] if keep(p)]
+
 def _library(place,paint,path):
     # Facing east: motor parking on the left, two-wheelers to the right.
     site=Site('north_library_apron','图书馆门前广场',-282,-714,place,paint)
@@ -211,6 +348,11 @@ def _library(place,paint,path):
         path([(x,-725),(x,-703)],.31,11)
     from library_bed import add
     add(site,paint)
+    _library_ring(site)
+    # Re-establish the lower approaches over the ends of the ring.
+    for s in (-1.,1.):
+        z=-714.+s*33.04
+        paint(rect(-286.091,z-3.797,-260.26,z+3.797),11)
     for sign in (-1,1):
         z=-714+sign*26.64
         site.hatch(-270.9,z,6.2,5.45)
@@ -226,11 +368,14 @@ def _library(place,paint,path):
         for q in range(9):
             place('bush',-267.4+site.rng.uniform(-6.1,4.2),-714+sign*(35.6+q*1.42),.71,q*.6)
     site.bays(-268.13,-733.81,3,0,{0,1,2},2.96,-.243)
+    site.bays(-275.387,-733.81,2,0,{0,1},2.947,-.243)
     site.bays(-286.86,-744.51,6,0,{0,2,3,4})
     # E-bike stands and cycle racks leave a path between the rows to the stairs.
     for j,x in enumerate((-267.17,-270.31,-274.11)):
         site.bike_row(x,-698.7,8,0,j!=1)
     site.bike_row(-285.31,-693.09,11,0,False)
+    site.bike_row(-277.946,-698.714,8,0,True)
+    site.bike_row(-281.983,-679.763,18,-pi*.5,False)
     for x in (-266.04,-269.21,-273.01,-284.18):
         z=-688.61 if x<-278 else -695.52
         d=8.7 if x<-278 else 6.58
@@ -272,10 +417,29 @@ def _north_entry(place,paint,path):
         site.tree(cx,cz,s)
     site.hedge(-327.118,-562.63,9.041,1.982)
     site.hedge(-327.056,-620.656,8.995,1.605)
-    # The pair of parking rows in 32 sits between the trees and portal.
-    # Keep the direct travel line clear.
-    site.bays(-325.86,-605.91,4,0,{0,1,2,3},2.746)
-    site.bays(-325.86,-586.88,5,0,{0,1,3,4},2.746)
+    # Eight visible vehicles are one dated arrangement. The continuous
+    # line of cars is split here to keep the gate access and clear path.
+    import ning_approach as stair
+    stair.steps(site)
+    # Paved corners around the circular hall are exposed at 156 s.
+    # Keep the jog in the planted area and bring a narrow branch right
+    # up to the lower tread visible at 233.16 s and 233.90 s.
+    strip=Polygon([(-423.44,-672.48),(-395.26,-672.48),(-378.06,-670.976),
+                   (-368.53,-655.3),(-370.74,-646.214),(-376.343,-641.873),
+                   (-380.042,-640.691),(-384.629,-637.261),(-396.282,-646.119),
+                   (-409.714,-651.477),(-423.44,-657.226)])
+    paint(strip.buffer(.18),9)
+    paint(strip,17)
+    paint(rect(-383.79,-640.78,-377.069,-636.081),11)
+    path([(-377.32,-638.32),(-376.02,-633.424),(-372.529,-629.12),(-332.696,-627.382)],2.36,17)
+    path([(-369.615,-651.752),(-364.996,-646.262),(-361.037,-641.792),(-350.412,-638.192),(-340.793,-633.78),(-332.696,-627.382)],2.396,17)
+    for j in range(4):
+        place("bush",-374.74+j*1.632,-633.768,1.03,.41*j)
+    for u,v in [(-371.94,-637.4),(-356.76,-634.444),(-347.14,-631.373)]:
+        site.tree(u,v,.628,False)
+    site.rec['annex_paving']=list(strip.exterior.coords)
+    site.bays(-328.492,-601.82,3,0,{0,1,2},2.744)
+    site.bays(-328.465,-589.016,5,0,{0,1,2,3,4},2.716)
     site.report()
 
 
@@ -283,14 +447,25 @@ def _tanhai(place,paint,path):
     site=Site('north_tanhai_apron','探海楼停车场',-320,-811,place,paint)
     paint(rect(-332,-841,-310,-787),2)
     paint(rect(-332,-839,-326,-788),11)
-    paint(rect(-387,-790,-309,-768),2)
-    paint(rect(-387,-790,-332,-786),11)
-    paint(rect(-387,-770,-332,-767),11)
+    # In 33 the parked row is across the driveway, not immediately
+    # against the returns. The inner side remains paved at both wings.
+    paint(rect(-389,-790,-309,-765.12),2)
+    paint(rect(-389,-790,-330,-778.253),11)
+    paint(rect(-389,-768.837,-330,-760.118),14)
+    paint(rect(-371.341,-789.331,-352.143,-777.371),15)
+    paint(rect(-389.,-769.721,-331.37,-768.616),11)
+    paint(rect(-389.,-762.066,-331.37,-759.177),11)
+    path([(-389.081,-772.264),(-386.458,-771.039),(-373.,-771.026)],4.63,2)
     # Photo 33: a staggered row of avenue trees along the car park.
     for zt in (-839,-832,-825,-798,-790):
         site.tree(-328.42,zt,.74)
     # South side parking row, visible left of the building in photo 33.
-    site.bays(-378.9,-780.95,15,-pi/2,{0,2,3,5,6,9,10,14})
+    site.bays(-378.9,-765.333,15,-pi/2,{0,2,3,5,6,9,10,14})
+    for xx in (-380.74,-375.814,-349.91,-336.573):
+        site.tree(xx,-779.432,.57)
+    # Corner paint does not continue through the two low extensions.
+    for a,b in [(-386.1,-372.68),(-351.52,-333.864)]:
+        site.outline(LineString([(a,-777.654),(b,-777.654)]),.135,'ddd9ce')
     # Side of the block facing the end of 学子路, with two pedestrian gaps.
     site.bays(-322.91,-834.12,6,0,{0,1,3,5})
     site.bays(-322.91,-805.65,5,0,{0,3})
@@ -300,8 +475,8 @@ def _tanhai(place,paint,path):
         if not -820<z<-809:site.tree(-311.8,z,.89)
     for j in range(8):
         x=-380+j*7
-        site.tree(x,-770,.73)
-        if j%3==0:site.lamp(x+1.86,-770)
+        site.tree(x,-760.291,.509+.086*abs(sin(x)))
+        if j%3==0:site.lamp(x+1.86,-760.291)
     site.report()
 
 
@@ -311,7 +486,7 @@ def _storage(place,paint,path):
     site=Site('north_ebikes','探海楼海侧电动车停放区',-409,-814,place,paint)
     paint(rect(-424,-835,-395,-794),11)
     path([(-413,-835),(-412,-858)],5.3,2)
-    path([(-394,-811),(-391,-799),(-385,-781)],3.4,11)
+    path([(-394,-811),(-391,-799),(-391.72,-781),(-389.081,-772.264)],3.4,11)
     for x in (-421,-415,-407.45,-401.45):
         for mid in [-829.6,-817.91,-805.42]:
             # Opposing runs flank a clear aisle in the centre.
@@ -399,12 +574,12 @@ def verify():
     tree=STRtree(footprints)
     for k,f in enumerate(footprints):
         for j in tree.query(f):
-            if j>k:assert f.intersection(footprints[j]).area<.002
+            if j>k:assert f.intersection(footprints[j]).area<.002,(k,j,f.bounds,footprints[j].bounds)
     static=STRtree(list(B.values()))
     for kind,x0,z0,*_ in items:
         assert not static.query(Point(x0,z0),predicate='within').size,(kind,x0,z0)
     for p in footprints:
-        assert not static.query(p,predicate='intersects').size,p.bounds
+        assert not static.query(p,predicate='intersects').size,(p.bounds,static.query(p,predicate='intersects'))
     for i,path in roads.items():
         if t(w[i]).get('highway') not in ('service','secondary','unclassified'):continue
         assert not tree.query(path.buffer(4.5),predicate='intersects').size,i

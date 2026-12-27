@@ -151,6 +151,7 @@ func tick(eye:Vector3,player:Vector3,delta:float):
 	# Distant actors only update station and terrain once per interval. Pose
 	# budgets are separate so a character never freezes in mid-step nearby.
 	for npc in around:
+		world.doors.observe(npc.position)
 		npc.advance(self,dt,player,around)
 		npc.appear(self,dt)
 		if npc.level>=0:count_lod[npc.level]+=1

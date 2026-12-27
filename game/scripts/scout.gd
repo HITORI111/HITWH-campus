@@ -381,8 +381,11 @@ func run(q,m,section:String):
 			camera.set_meta("inspection_roll",v[7] if v.size()>7 else .0)
 			camera.fov=v[6]
 			m._place(v[1],v[2],v[3],v[4])
-			m.flying=true
-			m.walker.position.y=v[5]
+			# The tour encodes a ground stop as height 0. Keep the actual
+			# capsule placement instead of snapping to sea level on a hill.
+			if v[5]!=0.0:
+				m.flying=true
+				m.walker.position.y=v[5]
 			await q.shot(v[0])
 		camera.remove_meta("inspection_roll")
 		camera.fov=old_fov

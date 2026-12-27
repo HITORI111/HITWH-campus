@@ -22,9 +22,18 @@ lakeside.apply()
 hero={addresses.CAINIAO,lakeside.ID,155225089,657768295,657768326,174335548,1226893270}
 import ridge_plan,residential,elevations
 ridge_plan.apply()
+residential.fit()
 import liuyuan,teaching,hope_halls
 liuyuan.apply()
 teaching.apply()
+import east_plan
+east_plan.apply()
+import museum_plan
+museum_plan.apply(B)
+import west_school
+west_school.apply()
+import research_halls
+research_halls.apply()
 # Leave the full service road intact. Only trim the two east gables
 # whose reveals would otherwise project into the nominal asphalt.
 for key in (287735368,287735763):
@@ -35,6 +44,19 @@ names.update({174334433:'学子餐厅',174335476:'学苑餐厅',6302554:'大学�
 def building(i,p):
     import quarters_detail,terraces
     if terraces.main_id(i):return terraces.build(i)
+    import east_wings
+    if i in east_wings.SITES:return east_wings.build(i)
+    import east_academic
+    if i in east_academic.TYPES:return east_academic.build(i)
+    import east_labs
+    if i in east_labs.IDS:return east_labs.build(i)
+    import east_service
+    if i in east_service.IDS:return east_service.build(i)
+    if i in west_school.IDS:return west_school.build(i)
+    if i in research_halls.IDS:return research_halls.build(i)
+    if i==174335476:
+        import academy_dining
+        return academy_dining.build()
     if i in quarters_detail.TYPES:return quarters_detail.build(i)
     if i==addresses.DINING:
         import dining_hall
@@ -50,7 +72,7 @@ def building(i,p):
         obj=building_six(p)
         import quarter_links
         quarter_links.six(obj)
-        residential.add_lifts(obj,i)
+        quarter_links.drum(obj)
         return obj
     if i==north_hall.ID:return north_hall.build()
     if i==657768297:
@@ -92,7 +114,7 @@ def building(i,p):
     if i==174335476: levels=2
     if i in liuyuan.LEVELS:levels=liuyuan.LEVELS[i]
     h=levels*(3.18 if '公寓' in name else 3.75)
-    if i in hope_halls.IDS:h=7.42;facade=0
+    if i in hope_halls.IDS:h=hope_halls.base_height(i);facade=0
     if i in ridge_plan.FOOT:h=ridge_plan.DATUM[i][1];facade=0
     o=node(i,name or '楼宇 '+str(i),x,z)
     o['levels']=levels
@@ -146,7 +168,6 @@ def building(i,p):
     o['shell_count']=len(o['verts'])
     if i in hope_halls.IDS:
         hope_halls.upper(o,i,p,x,z,h)
-        residential.add_lifts(o,i)
         return o
     if i in ridge_plan.FOOT:
         import ridge_halls
@@ -179,7 +200,6 @@ def building(i,p):
         import quarter_links
         quarter_links.returns34(o,i)
     elevations.portal(o,i)
-    residential.add_lifts(o,i)
 
 def build():
     for i,p in B.items():

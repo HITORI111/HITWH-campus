@@ -71,7 +71,7 @@ func _read(rec:Dictionary)->ImageTexture:
 	var sub:String=rec.file
 	if sub.is_absolute_path() or sub.contains("..") or sub.contains("\\") or sub.contains(":"):return null
 	if sub.get_extension().to_lower() not in ["jpg","png","webp"]:return null
-	if not (sub.begins_with("hitwh-aerial/photos/") or sub.begins_with("campus-fieldwork/") or sub.begins_with("survey/")):return null
+	if not (sub.begins_with("hitwh-aerial/photos/") or sub.begins_with("campus-fieldwork/") or sub.begins_with("survey/") or sub.begins_with("parallel/views/")):return null
 	var path:=source_root.path_join(sub)
 	if not FileAccess.file_exists(path):return null
 	var img:=Image.new()
@@ -228,7 +228,7 @@ func _draw():
 		var dims:=source*s
 		frame=Rect2((size-dims)*.5,dims)
 		draw_texture_rect(photo,frame,false)
-		tag="资料原图" if not card.has("crop") else "图纸局部"
+		tag="平行哈威 · 他人模型" if card.file.begins_with("parallel/") else "资料原图" if not card.has("crop") else "图纸局部"
 	elif aligned:
 		# Fixed width when the fit was obtained from a horizontal focal
 		# length. The 14 photo instead uses fixed vertical FOV. On an Air
@@ -260,7 +260,7 @@ func _draw():
 		frame=Rect2(Vector2(35.,bottom-dims.y-102.),dims)
 		block(frame.grow(7.),PAPER,8)
 		draw_texture_rect(photo,frame,false)
-		tag="规划图局部  ·  视角不同" if card.has("crop") else "参考画面  ·  视角不同"
+		tag="平行哈威 · 模型参考" if card.file.begins_with("parallel/") else "规划图局部  ·  视角不同" if card.has("crop") else "参考画面  ·  视角不同"
 	if not bars:return
 	var title_box:=Rect2(25.,top,clampf(side*.39,445.,657.),79.)
 	block(title_box,SHADE,12)

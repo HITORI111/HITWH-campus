@@ -4,16 +4,16 @@ editable here; no roof number or guessed business signs on unidentified wings.
 """
 from architecture import *
 from quarter import KEY,TRACE,STAIRS,project
-import entries,elevations as elev,residential
+import entries,elevations as elev
 from shapely.geometry import LineString
 D1=KEY[3];D2=KEY[14];D5=KEY[2];ANNEX=KEY[15];EAT=KEY[8];LAB=KEY[39];SHED=KEY[40]
 TYPES={
- D1:(5,16.05,'eee5d0','一公寓 · 正中梯段与西端梯段，开间按远景估计'),
+ D1:(4,13.281,'eee5d0','一公寓 · 正中梯段与西端梯段，开间按远景估计'),
  D2:(5,16.28,'ecdeb9','二公寓 · 两段错位长墙，门厅浅色竖带'),
  D5:(6,19.86,'f1ebdd','五公寓 · 分段拱廊、角窗、檐口和短面山花'),
- ANNEX:(4,13.89,'d8d3c4','窄楼 · 临时按相邻楼房设窗宽和屋面高度'),
+ ANNEX:(1,4.286,'d8d3c4','窄楼 · 图版 27 里只有低矮屋面，入口与侧窗待核'),
  EAT:(2,9.56,'e7dcc0','学苑餐厅 · 转角与前台阶来自总平，立面拟合'),
- LAB:(3,12.69,'dbd8cb','陶瓷实验室 · 错台轮廓，渐退平台与檐带'),
+ LAB:(2,8.841,'dbd8cb','陶瓷实验室 · 错台轮廓，渐退平台与檐带'),
  SHED:(2,7.65,'d1d3c7','陶瓷实验室旁小楼 · 体量及门窗拟合'),
 }
 
@@ -74,6 +74,7 @@ def _early(o,f,i,detail):
     # wider dark openings and a continuous capping beam behind it.
     w=f.length;h=f.h;one=i==D1
     primary=f.j==1
+    num=o['levels']
     back=(f.j==3 if one else f.j in(5,7))
     short=(f.j in (0,2) if one else f.j in (0,4))
     if detail and w>10.:
@@ -90,7 +91,15 @@ def _early(o,f,i,detail):
     if short:
         # End stairs are visible on the plan, not necessarily public doors.
         # Keep their access terraces and blank landings distinct from the foyer.
-        is_step=(f.j==2 if one else f.j in (0,4))
+        end_stair=f.j==2 if one else f.j==4
+        if end_stair:
+            if not detail:
+                from open_stairs import fire_escape
+                fire_escape(o,f,one)
+                for r in range(1,num):
+                    f.pane(w*.317,r*3.201+1.51,1.121,1.681,.156,GLASS[r%6],16)
+            return 1
+        is_step=(not one and f.j==0)
         mid=w*(.72 if one else .531)
         if not detail:
             for sign in (-1.,1.):
@@ -105,8 +114,8 @@ def _early(o,f,i,detail):
                 # Ground vent in the unverified stair bay. Keep the room
                 # count and all signed entrances independent of this guess.
                 register(f,mid,base+2.497,1.693,.536,.164)
-        for r in range(1,5):
-            y=r*h/5+.337
+        for r in range(1,num):
+            y=r*h/num+.337
             if not detail:
                 panes(f,mid-.989,mid+.989,y-.86,y+.86,2,1,.182)
                 f.slab(mid,y-.933,2.401,.169,.418,WHITE,.182,17)
@@ -115,8 +124,8 @@ def _early(o,f,i,detail):
     if one:n=12 if primary else 13
     else:n={1:8,3:9,5:6,7:8}.get(f.j,max(1,round(w/3.341)))
     step=(w-1.447)/n
-    for r in range(5):
-        y=(r+.532)*h/5
+    for r in range(num):
+        y=(r+.532)*h/num
         for k in range(n):
             x=.721+(k+.5)*step
             if primary and abs(x-centre)<span*.5+step*.317:continue
@@ -135,19 +144,19 @@ def _early(o,f,i,detail):
                 f.pane(x,y,L,H,.204,GLASS[(k+r+f.j)%6],16)
                 f.slab(x,y-H*.5-.04,L+.214,.087,.282,'c4c0b4',.189,12)
         if not detail and one:
-            f.slab(f.c,(r+1)*h/5-.175,w-.299,.223,.581,WHITE,.212,17)
+            f.slab(f.c,(r+1)*h/num-.175,w-.299,.223,.581,WHITE,.212,17)
     if primary and not detail:
         h0=4.642
         f.slab(centre,(h+h0)/2,span,h-h0,.827,'e5d6ba' if one else 'e8e8e4',.28,17)
         for s in (-1,1):
             f.slab(centre+s*span*.491,(h+h0)/2,.511,h-h0+.3,1.148,WHITE,.542,17)
-        for row in range(1,5):
+        for row in range(1,num):
             for k in range(3):
                 x=centre+(k-1.)*span*.273
-                y=h*(row+.577)/5
+                y=h*(row+.577)/num
                 if y<5.2:continue
                 panes(f,x-.68,x+.68,y-.945,y+.941,2,1,.888,16)
-            f.slab(centre,h*(row+1)/5-.144,span+.056,.198,1.191,WHITE,.542,12)
+            f.slab(centre,h*(row+1)/num-.144,span+.056,.198,1.191,WHITE,.542,12)
         if one:gable(f,h,.087,1.046,.569,.404)
     return n
 
@@ -206,7 +215,7 @@ def _five(o,f,detail):
     j=f.j;w=f.length;h=f.h;foot=f.level
     # Long walls, gables and two wings have different room counts. On
     # the return the last two windows are narrower than the centre ones.
-    n=(16,2,12,6,2,10,4)[j]
+    n=(16,2,12,6,1,10,4)[j]
     pier=(j in [1,4,6])
     ground_top=4.667
     pitch=(h-ground_top)/5.
@@ -217,8 +226,15 @@ def _five(o,f,detail):
             f.slab(f.c,y,w+.261,b,depth,col,depth*.369,17)
         for s in (.139,w-.139):
             f.slab(s,(h+ground_top)/2,.291,h-ground_top,.263,WHITE,.106,17)
-        if j in (1,4,6):
+        if j in (1,6):
             gable(f,h,.48,1.657,.631,.73)
+        if j==4:
+            # A single narrow shaft of stair windows, flat perforated parapet
+            # and an arched top light in the original north-side photograph.
+            o['stair_windows']=[[j,.581,6]]
+            f.slab(w*.581,(h+foot)*.5,3.14,h-foot,.173,'e6dfd5',.046,17)
+            for k in range(18):
+                f.slab((k+.5)*w/18,h+.18,.253,.32,.067,'a79d92',.287,12)
         if not pier:
             for u in (.63,w-.632):
                 f.slab(u,h-.48,.224,.361,.671,STONE,.247,17)
@@ -260,7 +276,9 @@ def _five(o,f,detail):
             if j==2:
                 for u in np.linspace(2.5,w-2.4,11):
                     if abs(u-w*.411)>4.3:panes(f,u-.961,u+.961,foot+.841,ground_top-.767,2,1,.243)
-            elif j in (1,4):
+            elif j==4:
+                f.window(w*.581,foot+2.073,1.337,1.819,.407,0,0,2,16,.154)
+            elif j==1:
                 register(f,w*.318,foot+2.068,1.256,1.62,.334)
     else:
         # The alternating cornice blocks and pipes are near details.
@@ -272,7 +290,7 @@ def _five(o,f,detail):
     for row in range(5):
         y=ground_top+(row+.491)*pitch
         for k in range(n):
-            u=1.018+(w-2.036)*(k+.5)/n
+            u=w*.581 if j==4 else 1.018+(w-2.036)*(k+.5)/n
             width=min(1.797,(w-2.036)/n*.573)
             if j==0 and k in (0,1):width=1.118
             if pier and j!=6:width=1.331
@@ -363,12 +381,12 @@ def _other(o,f,i,detail):
             x=.58+(k+.5)*step
             if not detail:
                 f.slab(x+step*.5,h*.494,.465,h,.655,'efeddf',.301,17)
-            for r in range(3):
+            for r in range(o['levels']):
                 if j==2 and abs(x-.496*w)<5.52 and not r:continue
                 y=2.501+r*4.013
                 if detail:
                     f.window(x,y,step*.711,2.229,.557,r,k,3,16,.244)
-                    if j==1 and r==2:register(f,x,y+1.541,step*.631,.489,.334)
+                    if j==1 and r==o['levels']-1:register(f,x,y+1.541,step*.631,.489,.334)
                 else:
                     f.pane(x,y,step*.711,2.229,.204,GLASS[(r+k)%6],16)
                     f.slab(x,y-1.27,step,.323,.47,'aaa799',.237,12)
@@ -403,11 +421,11 @@ def _other(o,f,i,detail):
                 else:f.pane(x,y,l,1.645,.216,GLASS[(j+k+r)%6],16)
         return n
     n=10 if w>20 else 2
-    for row in range(4):
+    for row in range(o['levels']):
         for k in range(n):
             x=w*(k+.5)/n
             width=min(2.47,w/n*.646)
-            y=1.78+row*h*.25
+            y=1.78+row*h/o['levels']
             if w>20 and k==1:
                 if not detail:
                     f.slab(x,y,width+.462,3.536,.379,'aa9d8b',.21,17)
@@ -451,7 +469,6 @@ def build(i):
     faces=sides(o)
     if i in (D1,D2,D5,ANNEX):
         entries.decorate(o,i,B[i],x,z,h,levels)
-        residential.add_lifts(o,i)
         if i==D5:
             for j,us in [(0,(.27,.61)),(5,(.48,))]:
                 f=faces[j]
@@ -463,7 +480,10 @@ def build(i):
                 f.slab(f.c,h+.359,1.336,.634,5.695,STONE,-2.93,12)
         elif i==D1:skylight(faces[3],faces[3].length*.209,4.782,h)
         elif i==D2:skylight(faces[1],faces[1].length*.841,6.526,h)
-        else:skylight(faces[1],faces[1].length*.81,4.618,h)
+        else:
+            f=faces[1]
+            f.slab(f.c,h+.1,f.length-.234,.17,11.912,'a8a294',-7.36,12)
+            for k in range(7):f.slab((k+.55)*f.length/7,h+.204,.068,.081,13.139,'87867e',-7.302,12)
     elif i in (LAB,EAT):
         elev.portal(o,i)
         if i==EAT:
@@ -480,6 +500,10 @@ def build(i):
             f.slab(f.c,h+.043,f.length,.119,13.92,'9f9b91',-7.427,12)
             for k in range(13):f.slab(f.c,h+.113,f.length-.316,.025,.038,'898678',-1.135-k*1.053,12)
         else:
+            import quarter_links
+            quarter_links.laboratory(o)
+            import housing_relief
+            housing_relief.lower_lab(o)
             skylight(faces[0],faces[0].c,8.645,h,3.414)
             for j in range(3):
                 a,b,c=faces[1].pt(4.725+j*6.996,h+1.248,-5.812)
