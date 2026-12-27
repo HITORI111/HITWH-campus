@@ -1,0 +1,73 @@
+{
+  "id": "letter_between_seasons",
+  "version": 1,
+  "title": "下一场雪之前",
+  "start": "found",
+  "stages": {
+    "found": {
+      "place": "日月湖广场",
+      "title": "长廊里的明信片",
+      "text": "长廊下有半张旧明信片。背面写着，“捡到的人，请在下雪前送到学子路的旧书摊。”",
+      "radius": 8,
+      "choices": [
+        {"label": "拾起明信片", "next": "stall", "set": {"postcard": true}}
+      ]
+    },
+    "stall": {
+      "place": "学子路",
+      "title": "缺了半张的照片",
+      "text": "“这是我拍的！”摊主指着撕口，“还缺一半。你看，花钟的指针旁，印着图书馆的借阅章。”",
+      "radius": 11,
+      "choices": [
+        {"label": "去花钟对照", "next": "clock", "set": {"route": "clock"}},
+        {"label": "去图书馆查档", "next": "archive", "set": {"route": "archive"}}
+      ]
+    },
+    "clock": {
+      "place": "工大时刻",
+      "title": "指针的影子",
+      "text": "站在花钟前，你认出了当年的取景角度。把明信片对着光，浮出一行铅笔字，“四点半，南门等你。”",
+      "radius": 8,
+      "choices": [
+        {"label": "记下约定", "next": "gate_clock", "set": {"time": "16:30"}}
+      ]
+    },
+    "archive": {
+      "place": "图书馆",
+      "title": "借阅卡的末行",
+      "text": "借阅章上的编号指向一册旧校刊。末页夹着另一半，背面写着，“从南门寄出去。”",
+      "radius": 8,
+      "choices": [
+        {"label": "拼好照片", "next": "gate_archive", "set": {"restored": true}}
+      ]
+    },
+    "gate_clock": {
+      "place": "南校门",
+      "title": "四点半的约定",
+      "text": "摊主已经在门边等着。他把相机递给你，“再拍一张吧，这回换我站进画面里。”",
+      "radius": 8,
+      "choices": [
+        {"label": "替他按下快门", "next": "portrait", "set": {"delivered": true}}
+      ]
+    },
+    "gate_archive": {
+      "place": "南校门",
+      "title": "寄给后来的人",
+      "text": "门边的摊主摸了摸拼缝，把笔递给你。“这次寄给谁？”你想起了明年第一次进校门的人。",
+      "radius": 8,
+      "choices": [
+        {"label": "写给下一届", "next": "letter", "set": {"delivered": true}}
+      ]
+    },
+    "portrait": {
+      "title": "合影里的摄影师",
+      "text": "新照片上，旧书摊的主人站在校门正中。他笑着说，这是自己第一张有正脸的校园照。",
+      "ending": "portrait"
+    },
+    "letter": {
+      "title": "下一届收",
+      "text": "你在背面写下，“如果第一场雪落下来，记得去长廊看看。”明信片又有了下一站。",
+      "ending": "letter"
+    }
+  }
+}

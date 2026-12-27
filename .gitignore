@@ -1,0 +1,13 @@
+.engine/
+.bake-cache/
+.game/
+game/.godot/
+dist/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+references/
+game/data/geometry.bin
+game/data/terrain.bin
+game/data/trees.bin

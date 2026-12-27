@@ -1,0 +1,601 @@
+{
+ "seven_stairs": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "七公寓 · 2025 修缮总平面",
+  "mode": "inset",
+  "crop": [
+   274,
+   3130,
+   497,
+   354
+  ]
+ },
+ "promenade": {
+  "file": "campus-fieldwork/358853967/252.jpg",
+  "label": "2021 航拍 04:12",
+  "mode": "inset"
+ },
+ "library": {
+  "file": "hitwh-aerial/photos/29.png",
+  "label": "航拍 29",
+  "mode": "inset"
+ },
+ "stone": {
+  "file": "hitwh-aerial/photos/29.png",
+  "label": "航拍 29",
+  "mode": "inset"
+ },
+ "library_bikes": {
+  "file": "hitwh-aerial/photos/29.png",
+  "label": "航拍 29",
+  "mode": "inset"
+ },
+ "n_front": {
+  "file": "campus-fieldwork/358853967/233p9.jpg",
+  "label": "2021 航拍 03:53.9",
+  "mode": "inset"
+ },
+ "n_entry": {
+  "file": "hitwh-aerial/photos/32.jpg",
+  "label": "航拍 32",
+  "mode": "inset"
+ },
+ "tanhai": {
+  "file": "hitwh-aerial/photos/33.jpg",
+  "label": "航拍 33",
+  "mode": "inset"
+ },
+ "storage": {
+  "file": "hitwh-aerial/photos/33.jpg",
+  "label": "航拍 33",
+  "mode": "inset"
+ },
+ "plaza": {
+  "file": "campus-fieldwork/358853967/232p4.jpg",
+  "label": "2021 航拍 03:52.4",
+  "mode": "inset"
+ },
+ "coffee": {
+  "file": "campus-fieldwork/358853967/230p9.jpg",
+  "label": "2021 航拍 03:50.9",
+  "mode": "inset"
+ },
+ "canteen": {
+  "file": "campus-fieldwork/358853967/259p533.jpg",
+  "label": "2021 航拍 04:19.53",
+  "mode": "inset"
+ },
+ "museum": {
+  "file": "hitwh-aerial/photos/15.webp",
+  "label": "航拍 15",
+  "mode": "inset"
+ },
+ "arcade": {
+  "file": "hitwh-aerial/photos/14.webp",
+  "label": "航拍 14",
+  "mode": "inset"
+ },
+ "steps": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "lake_walk": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "car": {
+  "file": "campus-fieldwork/39456868193/025-49.jpg",
+  "label": "2026 招生片 00:25.49",
+  "mode": "inset"
+ },
+ "goddess": {
+  "file": "hitwh-aerial/photos/19.webp",
+  "label": "航拍 19",
+  "mode": "inset"
+ },
+ "muhly": {
+  "file": "hitwh-aerial/photos/18.webp",
+  "label": "航拍 18",
+  "mode": "inset"
+ },
+ "harp": {
+  "file": "hitwh-aerial/photos/20.webp",
+  "label": "航拍 20",
+  "mode": "inset"
+ },
+ "dial": {
+  "file": "hitwh-aerial/photos/17.webp",
+  "label": "航拍 17",
+  "mode": "inset"
+ },
+ "crabapple": {
+  "file": "hitwh-aerial/photos/26.jpg",
+  "label": "航拍 26",
+  "mode": "inset"
+ },
+ "lilac": {
+  "file": "hitwh-aerial/photos/23.webp",
+  "label": "航拍 23",
+  "mode": "inset"
+ },
+ "pond": {
+  "file": "hitwh-aerial/photos/22.webp",
+  "label": "航拍 22",
+  "mode": "inset"
+ },
+ "sun": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "moon": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "swan": {
+  "file": "hitwh-aerial/photos/25.webp",
+  "label": "航拍 25",
+  "mode": "inset"
+ },
+ "south_gate": {
+  "file": "hitwh-aerial/photos/07.webp",
+  "label": "航拍 07",
+  "mode": "inset"
+ },
+ "dorm636443696_0": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "七公寓 · 2025 修缮总平面",
+  "mode": "inset",
+  "crop": [
+   274,
+   3130,
+   497,
+   354
+  ]
+ },
+ "dorm425467442_0": {
+  "file": "campus-fieldwork/358853967/259p533.jpg",
+  "label": "2021 航拍 04:19.53",
+  "mode": "inset"
+ },
+ "dorm1301_0": {
+  "file": "survey/13-asbuilt.jpg",
+  "label": "十三公寓 · 2024 竣工图",
+  "mode": "inset",
+  "crop": [
+   3102,
+   1562,
+   805,
+   825
+  ]
+ },
+ "dorm1302_0": {
+  "file": "survey/13-asbuilt.jpg",
+  "label": "十三公寓 · 2024 竣工图",
+  "mode": "inset",
+  "crop": [
+   3102,
+   1562,
+   805,
+   825
+  ]
+ },
+ "dorm1401_0": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "dorm1402_0": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "dorm1403_0": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "fly_library": {
+  "file": "campus-fieldwork/358853967/library-151.jpg",
+  "label": "2021 航拍 02:31",
+  "mode": "width"
+ },
+ "fly_court": {
+  "file": "hitwh-aerial/photos/27.png",
+  "label": "航拍 27",
+  "mode": "inset"
+ },
+ "fly_food": {
+  "file": "campus-fieldwork/358853967/259p533.jpg",
+  "label": "2021 航拍 04:19.53",
+  "mode": "inset"
+ },
+ "fly_history": {
+  "file": "hitwh-aerial/photos/15.webp",
+  "label": "航拍 15",
+  "mode": "inset"
+ },
+ "fly_training": {
+  "file": "campus-fieldwork/39456868193/025-49.jpg",
+  "label": "2026 招生片 00:25.49",
+  "mode": "inset"
+ },
+ "fly_muhly": {
+  "file": "hitwh-aerial/photos/18.webp",
+  "label": "航拍 18",
+  "mode": "inset"
+ },
+ "fly_steps": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "fly_axis": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "fly_park": {
+  "file": "hitwh-aerial/photos/20.webp",
+  "label": "航拍 20",
+  "mode": "inset"
+ },
+ "fly_flowers": {
+  "file": "hitwh-aerial/photos/18.webp",
+  "label": "航拍 18",
+  "mode": "inset"
+ },
+ "fly_north": {
+  "file": "hitwh-aerial/photos/04.webp",
+  "label": "航拍 04",
+  "mode": "inset"
+ },
+ "xuezi_check": {
+  "file": "campus-fieldwork/358853967/252.jpg",
+  "label": "2021 航拍 04:12",
+  "mode": "inset"
+ },
+ "door_nine": {
+  "file": "campus-fieldwork/358853967/259p533.jpg",
+  "label": "2021 航拍 04:19.53",
+  "mode": "inset"
+ },
+ "m_teaching": {
+  "file": "campus-fieldwork/358853967/m-222p38.jpg",
+  "label": "2021 航拍 03:42.38",
+  "mode": "inset"
+ },
+ "g_teaching": {
+  "file": "campus-fieldwork/358853967/g-225p52.jpg",
+  "label": "2021 航拍 03:45.52",
+  "mode": "inset"
+ },
+ "mg_top": {
+  "file": "hitwh-aerial/photos/09.webp",
+  "label": "航拍 09",
+  "mode": "inset"
+ },
+ "study_west": {
+  "file": "campus-fieldwork/358853967/yanxue-338p5.jpg",
+  "label": "2021 航拍 05:38.5",
+  "mode": "inset"
+ },
+ "study_top": {
+  "file": "hitwh-aerial/photos/08.webp",
+  "label": "航拍 08",
+  "mode": "inset"
+ },
+ "north_port": {
+  "file": "campus-fieldwork/358853967/yanxue-230.jpg",
+  "label": "2021 航拍 03:50",
+  "mode": "inset"
+ },
+ "south_road": {
+  "file": "campus-fieldwork/358853967/239-50.jpg",
+  "label": "2021 航拍 03:59.5",
+  "mode": "inset"
+ },
+ "motto_low": {
+  "file": "hitwh-aerial/photos/10.webp",
+  "label": "航拍 10",
+  "mode": "inset"
+ },
+ "motto_step": {
+  "file": "hitwh-aerial/photos/10.webp",
+  "label": "航拍 10",
+  "mode": "inset"
+ },
+ "south_top": {
+  "file": "hitwh-aerial/photos/07.webp",
+  "label": "航拍 07",
+  "mode": "inset"
+ },
+ "stadium_west": {
+  "file": "campus-fieldwork/39456868193/029.jpg",
+  "label": "2026 招生片 00:29",
+  "mode": "inset"
+ },
+ "stadium_sprint": {
+  "file": "campus-fieldwork/39456868193/029.jpg",
+  "label": "2026 招生片 00:29",
+  "mode": "inset"
+ },
+ "homes": {
+  "file": "campus-fieldwork/358853967/liuyuan-217p25.jpg",
+  "label": "2021 航拍 03:37.25",
+  "mode": "inset"
+ },
+ "track_plaza": {
+  "file": "campus-fieldwork/358853967/liuyuan-217p25.jpg",
+  "label": "2021 航拍 03:37.25",
+  "mode": "inset"
+ },
+ "lib_flights": {
+  "file": "campus-fieldwork/snow/44.webp",
+  "label": "雪景 44",
+  "mode": "inset"
+ },
+ "main_name": {
+  "file": "campus-fieldwork/snow-mov/05.jpg",
+  "label": "雪景录屏 00:05",
+  "mode": "inset"
+ },
+ "meet": {
+  "file": "campus-fieldwork/39456868193/026.jpg",
+  "label": "招生片 · 步行街摊位",
+  "mode": "inset"
+ },
+ "dance": {
+  "file": "hitwh-aerial/photos/28.jpg",
+  "label": "航拍 28",
+  "mode": "inset"
+ },
+ "ginger": {
+  "file": "campus-fieldwork/39456868193/026.jpg",
+  "label": "招生片 · 步行街摊位",
+  "mode": "inset"
+ },
+ "track_team": {
+  "file": "campus-fieldwork/39456868193/029.jpg",
+  "label": "2026 招生片 00:29",
+  "mode": "inset"
+ },
+ "bath_sun": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "bath_moon": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "inset"
+ },
+ "watch_swans": {
+  "file": "hitwh-aerial/photos/25.webp",
+  "label": "航拍 25",
+  "mode": "inset"
+ },
+ "red_walk": {
+  "file": "hitwh-aerial/photos/24.webp",
+  "label": "航拍 24",
+  "mode": "inset"
+ },
+ "home7": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "七公寓 · 2025 修缮总平面",
+  "mode": "inset",
+  "crop": [
+   274,
+   3130,
+   497,
+   354
+  ]
+ },
+ "seven_link": {
+  "file": "survey/dorm-repair.jpg",
+  "label": "七公寓 · 2025 修缮总平面",
+  "mode": "inset",
+  "crop": [
+   274,
+   3130,
+   497,
+   354
+  ]
+ },
+ "tennis_e": {
+  "file": "campus-fieldwork/39456868193/012.jpg",
+  "label": "2026 招生片 00:12",
+  "mode": "inset"
+ },
+ "tennis_w": {
+  "file": "campus-fieldwork/358853967/218-50.jpg",
+  "label": "操场西侧 · 2021 航拍 03:38.5",
+  "mode": "inset"
+ },
+ "h_court": {
+  "file": "hitwh-aerial/photos/13.webp",
+  "label": "航拍 13",
+  "mode": "inset"
+ },
+ "hill_green": {
+  "file": "survey/13-asbuilt.jpg",
+  "label": "十三公寓 · 2024 竣工图",
+  "mode": "inset",
+  "crop": [
+   3102,
+   1562,
+   805,
+   825
+  ]
+ },
+ "road14": {
+  "file": "campus-fieldwork/dorm14.png",
+  "label": "十四公寓 · 路口实拍",
+  "mode": "height"
+ },
+ "step14": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "step14b": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "step14c": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "step14s": {
+  "file": "survey/14-review.jpg",
+  "label": "十四公寓 · 竣工核实批前图",
+  "mode": "inset",
+  "crop": [
+   3380,
+   744,
+   1380,
+   2720
+  ]
+ },
+ "ref_255": {
+  "file": "campus-fieldwork/358853967/255p533.jpg",
+  "label": "2021 航拍 04:15.53",
+  "mode": "width"
+ },
+ "ref_258": {
+  "file": "campus-fieldwork/358853967/258.jpg",
+  "label": "2021 航拍 04:18",
+  "mode": "width"
+ },
+ "ref_259": {
+  "file": "campus-fieldwork/358853967/259p533.jpg",
+  "label": "2021 航拍 04:19.53",
+  "mode": "width"
+ },
+ "ref_gate": {
+  "file": "campus-fieldwork/814528380/000.jpg",
+  "label": "2022 航拍 00:00",
+  "mode": "width"
+ },
+ "ref_gate07": {
+  "file": "hitwh-aerial/photos/07.webp",
+  "label": "航拍 07",
+  "mode": "width"
+ },
+ "ref_h_main": {
+  "file": "campus-fieldwork/814528380/016.jpg",
+  "label": "2022 航拍 00:16",
+  "mode": "width"
+ },
+ "ref_h_flag": {
+  "file": "campus-fieldwork/814528380/021.jpg",
+  "label": "2022 航拍 00:21",
+  "mode": "width"
+ },
+ "ref_h_south": {
+  "file": "campus-fieldwork/39456868193/002.jpg",
+  "label": "2026 招生片 00:02",
+  "mode": "width"
+ },
+ "ref_causeway": {
+  "file": "hitwh-aerial/photos/11.webp",
+  "label": "航拍 11",
+  "mode": "width"
+ },
+ "ref_moon": {
+  "file": "hitwh-aerial/photos/12.webp",
+  "label": "航拍 12",
+  "mode": "width"
+ },
+ "ref_h_14": {
+  "file": "hitwh-aerial/photos/14.webp",
+  "label": "航拍 14",
+  "mode": "width"
+ },
+ "ref_h_snow": {
+  "file": "campus-fieldwork/358853967/138.jpg",
+  "label": "2021 航拍 02:18",
+  "mode": "width"
+ },
+ "ref_lilac": {
+  "file": "hitwh-aerial/photos/22.webp",
+  "label": "航拍 22",
+  "mode": "width"
+ },
+ "ref_dome": {
+  "file": "hitwh-aerial/photos/23.webp",
+  "label": "航拍 23",
+  "mode": "width"
+ },
+ "ref_swan": {
+  "file": "hitwh-aerial/photos/24.webp",
+  "label": "航拍 24",
+  "mode": "width"
+ },
+ "ref_park": {
+  "file": "hitwh-aerial/photos/26.jpg",
+  "label": "航拍 26",
+  "mode": "width"
+ },
+ "ref_library29": {
+  "file": "hitwh-aerial/photos/29.png",
+  "label": "航拍 29",
+  "mode": "width"
+ },
+ "ref_library44": {
+  "file": "campus-fieldwork/snow/44.webp",
+  "label": "雪景 44",
+  "mode": "width"
+ },
+ "ref_cottage": {
+  "file": "hitwh-aerial/photos/12.webp",
+  "label": "航拍 12",
+  "mode": "inset"
+ },
+ "ref_pool": {
+  "file": "hitwh-aerial/photos/12.webp",
+  "label": "航拍 12",
+  "mode": "inset"
+ }
+}

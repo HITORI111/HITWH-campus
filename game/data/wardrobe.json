@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "options":{
+    "form":["男生","女生"],
+    "face":["柔和","清秀","轮廓分明"],
+    "height":["约 160 cm","约 166 cm","约 172 cm","约 178 cm","约 184 cm"],
+    "hair":[["crop","偏分短发"],["waves","蓬松碎发"],["bob","齐颌短发"],["pony","高马尾"],["long","长直发"],["double","双丸子"],["undercut","短侧背梳"],["bun","高发髻"]],
+    "shirt":[["tee","帆影短袖"],["hoodie","抽绳卫衣"],["track","条纹运动服"],["varsity","棒球外套"],["shirt","翻领衬衫"],["knit","领带针织衫"],["utility","机能外套"],["stage","宽松印花衫"],["denim","牛仔夹克"]],
+    "lower":[["straight","直筒裤"],["jogger","束脚运动裤"],["cargo","工装裤"],["wide","宽腿长裤"],["pleats","百褶裙与长袜"],["skort","短裙与中筒袜"],["shorts","运动短裤"]],
+    "shoe":[["runners","跑鞋"],["canvas","高帮帆布鞋"],["hikers","厚底短靴"],["loafers","乐福鞋"]],
+    "frames":[["none","无眼镜"],["round","细边圆框"],["square","深色方框"],["shade","墨镜"]],
+    "extra":[["none","无配饰"],["phones","头戴耳机"],["studs","小圆耳环"],["clips","星形发夹"]],
+    "bag":[["none","不背包"],["ruck","双肩包"],["sling","斜挎小包"],["guitar","吉他包"],["satchel","皮扣书包"]],
+    "badge":[["none","无挂卡"],["union","学生会工作牌"],["club","社团活动卡"],["library","读者证"]]
+  },
+  "palettes":{
+    "complexion":["f7d6bc","edbe99","dba982","c88e68","af7150","845034"],
+    "dye":["26222a","382923","6e4936","a4654b","c49464","dad4bf","604069","526278","ab5978","ecb5b9","79ada9","d4cfde"],
+    "jacket":["ede9df","183957","3161a2","0d6463","5b7463","772e42","c25331","ddad57","e3a6a8","9c89c3","474953","22242e"],
+    "bottom":["e1dacf","a39a87","527598","273f5b","505f47","513e50","8a3943","545564","323340","1c2027"],
+    "accent":["faf4df","efae40","e46135","aa2440","ed82a5","b19be3","44c5c4","487cbd","315545","252833"],
+    "shoes":["ebe9db","222531","915231","644b47","6f8a89","40618e","ae3e47","b9a7cf"],
+    "pack":["272932","624c3f","506555","b37148","224869","a84952","b595c2","d9c19e"]
+  },
+  "outfits":[
+    {"id":"everyday","name":"日常通勤","group":"日常","role":"学生","note":"连帽卫衣和双肩包","form":0,"face":0,"height":3,"hair":"crop","shirt":"hoodie","lower":"straight","shoe":"runners","frames":"none","extra":"none","bag":"ruck","badge":"none","complexion":1,"dye":0,"jacket":3,"bottom":3,"accent":1,"shoes":0,"pack":0},
+    {"id":"linen","name":"轻装上课","group":"日常","role":"学生","note":"牛仔夹克和帆布鞋","form":1,"face":1,"height":1,"hair":"bob","shirt":"denim","lower":"wide","shoe":"canvas","frames":"none","extra":"studs","bag":"sling","badge":"none","complexion":1,"dye":2,"jacket":2,"bottom":0,"accent":6,"shoes":0,"pack":3},
+    {"id":"reading","name":"图书馆自习","group":"日常","role":"学生","note":"方框眼镜和运动服","form":0,"face":2,"height":2,"hair":"waves","shirt":"track","lower":"jogger","shoe":"runners","frames":"square","extra":"none","bag":"ruck","badge":"library","complexion":2,"dye":0,"jacket":2,"bottom":3,"accent":0,"shoes":0,"pack":4},
+    {"id":"exams","name":"复习周","group":"日常","role":"学生","note":"针织衫和皮扣书包","form":1,"face":0,"height":1,"hair":"pony","shirt":"knit","lower":"straight","shoe":"loafers","frames":"round","extra":"none","bag":"satchel","badge":"none","complexion":0,"dye":1,"jacket":0,"bottom":8,"accent":3,"shoes":2,"pack":1},
+    {"id":"street","name":"街头穿搭","group":"个性","role":"学生","note":"墨镜和棒球外套","form":0,"face":1,"height":4,"hair":"undercut","shirt":"varsity","lower":"wide","shoe":"canvas","frames":"shade","extra":"studs","bag":"sling","badge":"none","complexion":3,"dye":1,"jacket":5,"bottom":8,"accent":1,"shoes":6,"pack":0},
+    {"id":"casual","name":"周末出街","group":"个性","role":"学生","note":"短袖和浅色长裤","form":1,"face":2,"height":2,"hair":"long","shirt":"tee","lower":"wide","shoe":"loafers","frames":"shade","extra":"studs","bag":"none","badge":"none","complexion":2,"dye":3,"jacket":8,"bottom":0,"accent":5,"shoes":3,"pack":5},
+    {"id":"contrast","name":"反串混搭","group":"个性","role":"学生","note":"短外套、百褶裙和圆框眼镜","form":0,"face":1,"height":2,"hair":"bob","shirt":"varsity","lower":"pleats","shoe":"hikers","frames":"round","extra":"clips","bag":"sling","badge":"none","complexion":1,"dye":5,"jacket":9,"bottom":5,"accent":5,"shoes":1,"pack":6},
+    {"id":"neo","name":"亚系街头","group":"个性","role":"学生","note":"撞色耳机和机能外套","form":1,"face":1,"height":2,"hair":"undercut","shirt":"utility","lower":"cargo","shoe":"hikers","frames":"none","extra":"phones","bag":"sling","badge":"none","complexion":1,"dye":7,"jacket":11,"bottom":9,"accent":6,"shoes":1,"pack":4},
+    {"id":"nova","name":"漫展日","group":"个性","role":"动漫社","note":"双丸子发型和原创星形发夹","form":1,"face":0,"height":1,"hair":"double","shirt":"knit","lower":"skort","shoe":"canvas","frames":"none","extra":"clips","bag":"satchel","badge":"none","complexion":0,"dye":9,"jacket":9,"bottom":3,"accent":4,"shoes":7,"pack":6},
+    {"id":"union","name":"学生会值班","group":"社团","role":"学生会","note":"浅色衬衫和工作牌","form":0,"face":0,"height":3,"hair":"crop","shirt":"shirt","lower":"straight","shoe":"loafers","frames":"none","extra":"none","bag":"none","badge":"union","complexion":1,"dye":1,"jacket":0,"bottom":3,"accent":7,"shoes":1,"pack":4},
+    {"id":"welcome","name":"迎新志愿者","group":"社团","role":"学生会","note":"活动外套和工作牌","form":1,"face":2,"height":1,"hair":"pony","shirt":"utility","lower":"straight","shoe":"runners","frames":"none","extra":"none","bag":"ruck","badge":"union","complexion":2,"dye":0,"jacket":6,"bottom":3,"accent":0,"shoes":0,"pack":5},
+    {"id":"dance","name":"舞社排练","group":"社团","role":"舞蹈社","note":"高发髻、耳机与束脚裤","form":1,"face":1,"height":2,"hair":"bun","shirt":"stage","lower":"jogger","shoe":"runners","frames":"none","extra":"phones","bag":"none","badge":"none","complexion":3,"dye":1,"jacket":10,"bottom":9,"accent":4,"shoes":0,"pack":0},
+    {"id":"locking","name":"街舞练习","group":"社团","role":"舞蹈社","note":"运动短袖与工装裤","form":0,"face":2,"height":3,"hair":"waves","shirt":"stage","lower":"cargo","shoe":"runners","frames":"none","extra":"phones","bag":"none","badge":"none","complexion":2,"dye":4,"jacket":6,"bottom":4,"accent":1,"shoes":1,"pack":2},
+    {"id":"strings","name":"民谣社","group":"社团","role":"音乐社","note":"吉他包与深色外套","form":0,"face":1,"height":3,"hair":"waves","shirt":"denim","lower":"straight","shoe":"canvas","frames":"round","extra":"none","bag":"guitar","badge":"club","complexion":2,"dye":2,"jacket":1,"bottom":1,"accent":1,"shoes":3,"pack":0},
+    {"id":"band","name":"乐队彩排","group":"社团","role":"音乐社","note":"酒红外套与琴包","form":1,"face":0,"height":1,"hair":"bob","shirt":"varsity","lower":"straight","shoe":"hikers","frames":"none","extra":"studs","bag":"guitar","badge":"none","complexion":1,"dye":6,"jacket":5,"bottom":8,"accent":2,"shoes":1,"pack":1},
+    {"id":"run","name":"田径训练","group":"日常","role":"跑团","note":"短跑训练装","form":0,"face":2,"height":3,"hair":"undercut","shirt":"tee","lower":"shorts","shoe":"runners","frames":"none","extra":"none","bag":"none","badge":"none","complexion":4,"dye":0,"jacket":7,"bottom":9,"accent":2,"shoes":4,"pack":0}
+  ]
+}

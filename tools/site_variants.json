@@ -1,0 +1,9 @@
+{
+  "1262432756": {
+    "include": false,
+    "source": "sources/osm.json",
+    "source_revision": "2024-03-14",
+    "context": "The old street-side polygon occludes the leftmost tower at the fitted photo pose. The current reference has a clear footway. Keep the source; do not infer demolition or relocate it.",
+    "check": ["references/campus-fieldwork/dorm14.png", "references/survey/14-review.jpg"]
+  }
+}

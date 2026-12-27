@@ -2,6 +2,8 @@
 
 用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
 
+[在线翻看实机画面](https://hitori111.github.io/HITWH-campus/) · [下载项目 ZIP](https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip)
+
 ![从音乐回廊看主楼](docs/assets/main.jpg)
 
 ## 场景预览
@@ -16,9 +18,31 @@
 
 ## 运行
 
-本地漫游使用 Godot 4.8。方向控制用 WASD，鼠标转向，Shift 加速，Tab 切换飞行，空格上升，Q 下降，M 打开地图，B 选择地点，T 切换季节，N 切换昼夜，L 切换画质。
+下载 ZIP 并解压，或克隆仓库。场景数据已随项目提供，无需另行下载原片。
+
+- Apple 芯片 Mac 可在项目目录运行 `./开发版漫游.command`。首次启动会下载并校验 Godot 引擎。
+- 使用兼容的 Godot 4.8 编辑器时，导入 `game/project.godot` 后运行主场景。
+- `M → F` 可按编号查看各楼的资料缺口和模型观察位。公开版没有打包原始影像，K 键原图对照不可用。
+
+方向控制用 WASD，鼠标转向，Shift 加速，Tab 切换飞行，空格上升，Q 下降，M 打开地图，B 选择地点，T 切换季节，N 切换昼夜，L 切换画质。
+
+## 建模和复测
+
+在项目根目录下安装 `tools/requirements.txt` 里的依赖后可以用 Python 重建场景。公开版使用已提取的题字轮廓、校训石字形和相对机位表，保留照片所有者的原始文件在项目之外。Apple 芯片 Mac 还可运行以下检查。
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r tools/requirements.txt
+.venv/bin/python -B tools/bake.py
+.venv/bin/python -B tools/roof_audit.py --baked
+./开发版漫游.command --headless --fixed-fps 60 -- --verify
+```
+
+`game/scripts` 包含移动、交互、地图和渲染逻辑。`tools` 包含建筑、地形、角色和场景生成程序。`sources` 保存底图和地形输入。重建会改写本地的生成数据。
 
 ## 数据与引擎
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，遵循 ODbL。地形使用 [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/copernicus-dem)。包含经处理的 Copernicus Sentinel 数据（2026）。[Godot 许可](docs/GODOT-LICENSE.txt)和[第三方声明](docs/GODOT-COPYRIGHT.txt)。
 
+
+角色资源中包含来自 [MakeHuman](https://static.makehumancommunity.org/about/license.html) 的 CC0 素材派生数据，来源记录见 [inputs.json](tools/students/core/inputs.json)。

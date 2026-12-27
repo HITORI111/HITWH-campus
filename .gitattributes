@@ -1,0 +1,7 @@
+*.command text eol=lf
+*.sh text eol=lf
+*.bin -text
+*.card -text
+*.npz -text
+*.npy -text
+*.tif -text
