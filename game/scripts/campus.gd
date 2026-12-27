@@ -15,7 +15,8 @@ var contact
 var cat_near
 var contact_time:=.0
 var framing:=false
-var try_clothes:=false
+var indoor:=preload("res://scripts/interior.gd").new()
+var focus:=preload("res://scripts/interaction_focus.gd").new()
 var hud := preload("res://scripts/hud.gd").new()
 var meter:=preload("res://scripts/frame_meter.gd").new()
 const PREFERENCES:="user://render-06.cfg"
@@ -70,6 +71,7 @@ func _ready():
 	avatar.name="PlayerModel"
 	add_child(avatar)
 	avatar.setup(closet,world)
+	indoor.setup(self)
 	wildlife.name="Residents"
 	add_child(wildlife)
 	wildlife.setup(world)
@@ -94,7 +96,7 @@ func _ready():
 	guide.setup(world.data)
 	guide.changed.connect(func(open):
 		hud.visible=not open
-		story.tick(walker.position,cam,open)
+		story.tick(walker.position,cam,open or indoor.inside)
 		_capture(not open)
 	)
 	guide.visit.connect(visit)
@@ -149,11 +151,12 @@ func _dressing(open:bool):
 		show_hud=hud.visible
 		inspection_pending=false
 	hud.visible=not open and show_hud
-	story.tick(walker.position,cam,open)
+	story.tick(walker.position,cam,open or indoor.inside)
 	_capture(not open and was_captured)
 
 func _wear(style:Dictionary,stored:bool):
 	avatar.wear(style)
+	indoor._layer(avatar.actor)
 	if not avatar.third:avatar.toggle_view(self)
 	else:avatar.warp(walker.position,yaw,immersion)
 	hud.notify("已换装    ·    V 切换视角" if stored else "已换装，本次未能保存到本机")
@@ -177,6 +180,7 @@ func floor_for(x:float,z:float,feet:float)->float:
 	return world.decks.accessible(x,z,world.lakes.wet_floor(x,z),feet)
 
 func _place(x:float,z:float,angle:float,tilt:float,from_height:float=-INF):
+	indoor.reset()
 	last_spot=-1
 	clear_interaction()
 	if framing:
@@ -204,6 +208,9 @@ func travel(index:int):
 func visit(index:int):
 	var spot:Dictionary=world.data.tour[index]
 	if guide.opened:guide.toggle()
+	if spot.has("target") and not indoor.refresh(spot):
+		hud.notify("这栋建筑目前无法使用")
+		return
 	_place(spot.x,spot.z,spot.yaw,spot.pitch,spot.get("landing_y",-INF))
 	last_spot=index
 	frame_lens(spot)
@@ -211,6 +218,9 @@ func visit(index:int):
 		flying=true
 		walker.position.y=spot.height
 		_view()
+	if spot.has("target"):
+		hud.notify(spot.name+"   ·   F 开门    W 进入    M 楼层图")
+		return
 	hud.notify(spot.name+"   ·   "+spot.hint+("    K 对照" if evidence.can_use(index) else ""))
 
 # A model inspection point, not a claim about a legal route or photo pose.
@@ -259,9 +269,11 @@ func _inspect_images():
 
 func _view():
 	avatar.camera(self)
+	indoor.lens()
 	hud.update_state(walker.position,yaw,flying,SEASONS[world.season],world.dark,EVENTS[event_index])
 
 func change_event(index:int):
+	if index==0 and (indoor.inside or indoor.passage):visit(indoor.markers[indoor.front_key])
 	event_index=index
 	world.set_event(world.EVENTS[index])
 	match index:
@@ -341,6 +353,11 @@ func handle_input(ev:InputEvent):
 		hud.toggle_map()
 		return
 	if hud.map_open:
+		if indoor.inside:
+			if key in [KEY_UP,KEY_DOWN]:
+				hud.indoor_plan.shown=posmod(hud.indoor_plan.shown+(1 if key==KEY_UP else -1),indoor.plan.floors.size())
+				hud.queue_redraw()
+			return
 		if key==KEY_F:
 			hud.field.toggle(hud)
 		elif hud.field.active:
@@ -349,13 +366,17 @@ func handle_input(ev:InputEvent):
 			hud.evidence=not hud.evidence
 			hud.queue_redraw()
 		return
-	if key in [KEY_F,KEY_G] and not story.enabled:
-		inspection_pending=true
-		try_clothes=key==KEY_G
+	if key in [KEY_F,KEY_G]:
+		focus.request(self,key)
 		return
-	if key in [KEY_J,KEY_F,KEY_G,KEY_Y]:
-		story.tick(walker.position,cam,false)
-		story.handle_key(key)
+	if key in [KEY_J,KEY_Y]:
+		story.tick(walker.position,cam,indoor.inside)
+		if not indoor.inside:story.handle_key(key)
+		else:hud.notify("返回校园后可继续故事")
+		nearby()
+		return
+	if (indoor.inside or indoor.passage) and key in [KEY_TAB,KEY_SPACE]:
+		if key==KEY_TAB:hud.notify("室内仅限步行    ·    M 楼层图    B 地点")
 		return
 	match key:
 		KEY_F4:
@@ -451,61 +472,20 @@ func clear_interaction():
 	cat_near=null
 	contact_time=.0
 	inspection_pending=false
-	try_clothes=false
+	focus.clear()
 	hud.prompt("")
 	hud.speech("","")
 
 func nearby():
-	contact=null
-	cat_near=null
-	if not flying and not story.enabled and not swimming and not (guide.opened or wardrobe.opened or hud.map_open):
-		contact=students.choose(walker.position,yaw)
-		cat_near=wildlife.target(walker.position)
-		if cat_near!=null:
-			var delta:Vector3=cat_near.position-walker.position
-			if delta.dot(Vector3(-sin(yaw),0,-cos(yaw)))<-.3 or not students.visible_line(walker.position+Vector3.UP*1.17,cat_near.position+Vector3.UP*.32):
-				cat_near=null
-		if contact!=null and cat_near!=null:
-			if contact.position.distance_to(walker.position)<cat_near.position.distance_to(walker.position):cat_near=null
-			else:contact=null
-	if contact!=null:hud.prompt("F   和"+contact.data.name+"打招呼      ·      G   试穿同款")
-	elif cat_near!=null:hud.prompt("F   和"+cat_near.data.name+"打招呼")
-	else:hud.prompt("")
+	focus.resolve(self)
 
 func inspect():
-	inspection_pending=false
-	var borrow:=try_clothes
-	try_clothes=false
-	if story.enabled or hud.map_open or guide.opened or wardrobe.opened:return
-	nearby()
-	if borrow:
-		if contact==null:
-			hud.notify("靠近一位同学，按 G 试穿同款")
-			return
-		var look:Dictionary=students.style(contact)
-		wardrobe.show_closet()
-		wardrobe.try_on(look)
-		return
-	if contact!=null:
-		var line:=students.talk(contact,walker.position)
-		hud.speech(contact.data.name+"    /    "+contact.data.role,line)
-		if avatar.third:avatar.gesture(false)
-		return
-	if cat_near!=null:
-		var greeting:=wildlife.interact(walker.position)
-		hud.speech("",greeting)
-		return
-	var hit:=world.inspect_at(cam)
-	if hit.is_empty():hud.notify("请对准附近的建筑或设施")
-	else:
-		var label:String=hit.name if not hit.name.begins_with("楼宇 ") else "未命名建筑 · 体量参考"
-		hud.notify(label+"    /    "+str(roundi(cam.position.distance_to(hit.position)))+" m")
-		object_inspected.emit(hit)
+	focus.execute(self)
 
 func _physics_process(dt):
 	if testing:return
 	if not captured or hud.map_open or guide.opened or wardrobe.opened or evidence.visible:
-		world.doors.tick(walker.position,dt,false,flying)
+		world.doors.tick(walker.position,dt,false,flying or indoor.inside)
 		return
 	if inspection_pending:
 		inspect()
@@ -528,7 +508,9 @@ func _sweep(delta:Vector3):
 		if normal.y<-.5:jump_speed=minf(0,jump_speed)
 
 func _step(axis:Vector3,fast:bool,dt:float):
-	world.doors.tick(walker.position,dt,false,flying)
+	world.doors.tick(walker.position,dt,false,flying or indoor.inside)
+	indoor.tick(dt)
+	if indoor.walk(axis,fast,dt):return
 	var old:=walker.position
 	if framing and axis.length_squared()>.0:
 		cam.fov=move_toward(cam.fov,68.,dt*16.)
@@ -562,17 +544,25 @@ func _step(axis:Vector3,fast:bool,dt:float):
 	_sync_water(fast)
 	avatar.tick(walker.position,walker.position-old,dt,rise,immersion,flying)
 
+func _exit_tree():
+	indoor.cancel()
+
 func _process(dt):
+	indoor.service(dt)
 	if wardrobe.opened:return
 	_view()
-	world.update_view(cam.position)
-	wildlife.tick(cam.position,walker.position,dt)
-	students.tick(cam.position,walker.position,dt)
-	contacts.tick(self)
+	# Indoor culling must not pause a race or advance an NPC twice.
+	var exterior_player:=walker.position if not indoor.inside else Vector3(0.,-500.,0.)
+	wildlife.tick(cam.position,exterior_player,dt)
+	students.tick(cam.position,exterior_player,dt)
+	if not indoor.inside or indoor.passage:
+		world.update_view(cam.position)
+		contacts.tick(self)
 	contact_time-=dt
 	if contact_time<=.0:
 		nearby()
 		contact_time=.082
+	if indoor.inside:return
 	world.lakes.update_reflection(cam,dt)
 	grass.tick(cam.position,dt)
 	flakes.tick(cam.position,dt)

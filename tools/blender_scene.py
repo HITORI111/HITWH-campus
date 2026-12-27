@@ -283,9 +283,12 @@ for screen in bpy.data.screens:
             a.clip_end=6000
             a.region_3d.view_distance=460
             a.shading.color_type='VERTEX'
+from interiors import editable
+dimensions=editable.build(data,objects,coll,mat)
 bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True)
 bpy.ops.wm.open_mainfile(filepath=str(target))
 print("checked:",len(bpy.context.scene.objects),"objects")
+editable.check(data,dimensions)
 assert len(bpy.context.scene.objects)==len(objects)
 assert len(bpy.data.objects["地形 · 可编辑"].data.polygons)==terrain_faces
 assert bpy.data.images["校园铺装分区"].packed_file

@@ -50,7 +50,7 @@ def refine(lo):
     from pathlib import Path
     from geo import ROOT
     key=hashlib.sha256(lo.tobytes())
-    for src in ('relief','hydro','songhai','ridge_plan','ridge_grade','geo','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
+    for src in ('relief','hydro','garden_grade','songhai','ridge_plan','ridge_grade','geo','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
         key.update((ROOT/'tools'/(src+'.py')).read_bytes())
     key.update((ROOT/'sources/osm.json').read_bytes())
     key.update((ROOT/'tools/site_variants.json').read_bytes())
@@ -158,6 +158,8 @@ def _refine(lo):
     ridge_grade.bake(h,x,z)
     import hydro
     hydro.shape(h)
+    import garden_grade
+    garden_grade.grade(h)
     assert np.isfinite(h).all()
     changed=maximum_filter((abs(h-ref)>1e-6).astype('u1'),size=11)[5::10,5::10]
     return h,changed.astype(bool)

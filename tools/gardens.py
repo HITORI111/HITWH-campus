@@ -26,6 +26,26 @@ def paths(put,paint,path):
         paint(curve.buffer(w*.5,join_style=2),code)
         ROUTES.append((w,curve))
         return curve
+    def striped(project,array,w,code=12,band=17,period=6.1,length=2.18,skip=10.5):
+        """Paint the alternating paving bands visible on the central axis.
+
+        Aerial 23 shows short pale bands crossing the red walks from the
+        rotunda toward each of the four outer junctions.  They are a surface
+        treatment only: the unbroken centreline remains the walkable route.
+        Keeping the bands as buffered short segments also follows the slight
+        bend in the mapped walk instead of forcing a rectangular grid over it.
+        """
+        curve=step(project,array,w,code)
+        start=min(skip,curve.length*.25)
+        end=max(start,curve.length-skip)
+        s=start
+        while s<end:
+            a=curve.interpolate(s)
+            b=curve.interpolate(min(s+length,end))
+            if a.distance(b)>.25:
+                paint(LineString([a,b]).buffer(w*.5-.045,join_style=2),band)
+            s+=period
+        return curve
     lake=unary_union(list(hydro.LAKES.values())).buffer(.872)
     def hydro_allows(x,z):return not lake.contains(Point(x,z))
     # Aerial 23. The round eastern pavilion, four short diagonals, the
@@ -35,8 +55,12 @@ def paths(put,paint,path):
     pa=Point(centre)
     for rad,material in [(11.807,9),(11.64,12),(9.18,9),(9.031,0),(5.49,15)]:
         paint(pa.buffer(rad,quad_segs=28),11 if material==12 else material)
+    # The long north-south and east-west walks carry the alternating
+    # red/stone bands visible in aerial 23.  The old surface only painted
+    # the red centreline, which made the formal garden read as a plain road
+    # from above even though the hedge geometry was already present.
     for arm in [[(510,547),(508,61)],[(55,298),(213,295),(280,367),(507,363),(761,357),(837,277),(1079,270)]]:
-        l=step(p23,arm,2.985,12)
+        l=striped(p23,arm,2.985,12,17)
     for coords in [[(129,0),(322,184),(435,294)],[(879,-1),(703,164),(582,292)],
                    [(322,184),(508,55),(703,164)],[(210,296),(316,179)],[(703,165),(836,276)]]:
         step(p23,coords,1.678,17)
@@ -105,12 +129,21 @@ def paths(put,paint,path):
         if hydro_allows(x,z):put('bench',x,z,1.,a)
 
 def dome():
-    x,z=p23(509,364)
-    here=ground(x,z)
+    x,z=hydro.LILAC_PAVILION
     rec=node('lilac','丁香园 · 圆亭',x,z,'landmark')
-    rec['control']='aerial 22 / 23, paths 657768300 + 657768303'
-    cyl(0,-.065,0,4.134,.478,'c4bcb2',32)
-    cyl(0,.161,0,4.204,.072,WHITE,32)
+    rec['control']='aerial 22 / 23, paths 657768300 + 657768303; footing dimensions approximate'
+    eaves_radius=4.33
+    # Draw the continuous circular treads, then approximate each tread by
+    # small support strips inside the stone, with the topmost checked first.
+    rec['walk_surfaces']=[]
+    for radius,top,low,tone in ((4.18,.30,.18,STONE),(4.50,.18,.07,'c4bcb2'),(4.80,.07,-.16,'aba79d')):
+        cyl(0,(top+low)*.5,0,radius,top-low,tone,32)
+        safe=radius*cos(pi/32)
+        rows=[safe*sin(j*pi/40) for j in range(-19,20)]
+        for a,b in zip(rows,rows[1:]):
+            v=(a+b)*.5
+            width=2*(safe*safe-max(abs(a),abs(b))**2)**.5
+            rec['walk_surfaces'].append(dict(center=[x,z+v],span=[width,b-a],y=rec['pos'][1]+top,yaw=0.))
     for i in range(8):
         a=i*pi/4+pi/8.
         u,v=3.606*cos(a),3.606*sin(a)
@@ -118,33 +151,37 @@ def dome():
         for level in (.356,.568,3.839,4.137):
             cyl(u,level,v,.273,.214,STONE,10,.258)
         solid(u,2.25,v,.449,4.53,.449)
-    for y,r,h,c in [(4.25,4.15,.228,STONE),(4.53,4.298,.328,WHITE),(4.79,4.168,.323,'a4a69e'),(4.98,4.24,.129,WHITE)]:
-        cyl(0,y,0,r,h,c,32)
-    # Smooth spherical cap and darker standing seams.
+    for y,r,h,c in [(4.25,4.25,.228,STONE),(4.53,eaves_radius,.328,WHITE),
+                    (4.79,4.21,.323,'a4a69e'),(4.98,eaves_radius,.129,WHITE)]:
+        cyl(0,y,0,r,h,c,6)
+    # Six roof seams lead from the corners of the faceted eaves.
     def p(a,f,extra=0):
-        return ((3.973+extra)*cos(a)*cos(f),4.987+(2.973+extra)*sin(f),(3.973+extra)*sin(a)*cos(f))
-    for i in range(40):
-        a,b=tau*i/40,tau*(i+1)/40
+        r=(4.23*cos(pi/6)/cos(a%(pi/3)-pi/6)+extra)*cos(f)
+        return (r*cos(a),4.987+(2.973+extra)*sin(f),r*sin(a))
+    for i in range(48):
+        a,b=tau*i/48,tau*(i+1)/48
         for j in range(12):
             f,g=j*pi/24,(j+1)*pi/24
             quad(p(a,f),p(a,g),p(b,g),p(b,f),'f3efe7',17)
-            if i%5==0:beam(p(a,f,.049),p(a,g,.049),.047,DARK,5)
+            if i%8==0:beam(p(a,f,.049),p(a,g,.049),.047,DARK,5)
     cyl(0,8.063,0,.266,.414,DARK,12,.138)
     cyl(0,8.417,0,.144,.532,BRASS,9,.023)
 
 def pavilions():
-    x,z=p26(500,286)
+    x,z=hydro.HAITANG_PAVILIONS[0]
     pivot=ground(x,z)
     rec=node('crabapple','海棠园 · 方亭',x,z,'landmark')
     rec['control']='aerial 24 / 26, orientation from south creek and N hall'
     rec['kiosks']=[]
-    for j,(xx,zz) in enumerate([p26(500,286),p26(721,334)]):
+    rec['walk_surfaces']=[]
+    for j,(xx,zz) in enumerate(hydro.HAITANG_PAVILIONS):
         rec['kiosks'].append([xx,zz])
         y=ground(xx,zz)-pivot
         u=xx-x;v=zz-z
         side=3.439 if j else 3.321
-        box(u,y-.19,v,8.07,.616,8.09,'d8c5ae',12)
-        box(u,y+.164,v,8.139,.16,8.149,STONE,12)
+        for w,d,top,bottom,tone in [(8.14,8.15,.24,.12,STONE),(8.70,8.71,.12,-.15,'d8c5ae')]:
+            box(u,y+(top+bottom)*.5,v,w,top-bottom,d,tone,12)
+            rec['walk_surfaces'].append(dict(center=[xx,zz],span=[w,d],y=pivot+y+top,yaw=0.))
         for a in (-1,1):
             for b in (-1,1):
                 i,k=u+a*side,v+b*side

@@ -40,6 +40,12 @@ def p23(u,v):
     u-=509.;v-=364.
     return (-126.439+(v+.033*u)/9.34,-480.949+(-u+.033*v)/9.34)
 
+# Centre, full-grade radius/half-width, and whether the base is square.
+LILAC_PAVILION=p23(509,364)
+HAITANG_PAVILIONS=(p26(500,286),p26(721,334))
+PAVILION_PADS=((LILAC_PAVILION,5.1,False),
+               *((center,4.8,True) for center in HAITANG_PAVILIONS))
+
 # Site photo 24 shows the water continuing north past OSM 1262432761.
 # The eastward tail is a narrow watercourse crossing the lateral path in 26.
 upper=Polygon([(-402.36,-444.0),(-409.4,-450.6),(-413.6,-465.4),(-415.3,-475.8),
@@ -73,7 +79,7 @@ BRIDGES=[
     ('swans',SWAN,[(-382.8,-460.),(-392.1,-440.92)],2.48,'red'),
     ('haitang',SWAN,[p26(76,315),p26(179,309)],2.544,'cedar'),
     ('lilac',WEST,list(roads[837836013].coords),2.965,'red'),
-    ('lilac_south',STREAM,[p23(52,301),p23(146,294)],2.71,'pale')]
+    ('lilac_south',STREAM,[p23(52,301),p23(146,294)],2.71,'stone-wood')]
 FLOAT=(-405.39,-487.82)
 def bridge_poly(a,b,width):
     return LineString([a,b]).buffer(width/2,cap_style=2)
@@ -135,3 +141,20 @@ def shape(h):
             amount=1.-ease((dist-width*.5-.33)/1.72)
             ground+=np.where(inside,0.,amount*(shore+.02-ground))
         patch[:]=ground
+
+    # Keep the existing centre height and blend only the small bases into
+    # the garden slope. The ungraded terrain used to emerge through the stone.
+    for (cx,cz),radius,square in PAVILION_PADS:
+        ix,iz=int(np.floor(cx)),int(np.floor(cz))
+        u,v=cx-ix,cz-iz
+        col,row=ix+800,iz+1100
+        if u+v<=1.:
+            datum=(1.-u-v)*h[row,col]+u*h[row,col+1]+v*h[row+1,col]
+        else:
+            datum=(u+v-1.)*h[row+1,col+1]+(1.-u)*h[row+1,col]+(1.-v)*h[row,col+1]
+        reach=int(np.ceil(radius+4.2))+1
+        dz,dx=np.mgrid[iz-reach:iz+reach+1,ix-reach:ix+reach+1]
+        measure=np.maximum(abs(dx-cx),abs(dz-cz)) if square else np.hypot(dx-cx,dz-cz)
+        weight=1.-ease((measure-radius)/4.2)
+        patch=h[row-reach:row+reach+1,col-reach:col+reach+1]
+        patch+=(datum-patch)*weight

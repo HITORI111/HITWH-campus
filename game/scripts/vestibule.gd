@@ -64,7 +64,7 @@ func setup(world):
 			parent.add_child(frame)
 			frame.position=Vector3(origin[0],origin[1],origin[2])
 			frame.rotation.y=-spec.yaw
-			var entry:={"frame":frame,"owner":record.id,"width":width,"amount":0.,"hold":0.,
+			var entry:={"id":"door.d6.through."+str(pairs.size()),"override":-1,"frame":frame,"owner":record.id,"width":width,"amount":0.,"hold":0.,
 				"left":_leaf(frame,-1.,width,spec.height),"right":_leaf(frame,1.,width,spec.height)}
 			pairs.append(entry)
 			_slide(entry,0.)
@@ -75,6 +75,7 @@ func _changed(id:String,state:Dictionary):
 		if pair.owner!=id:continue
 		pair.left.collision_layer=1 if state.visible else 0
 		pair.right.collision_layer=1 if state.visible else 0
+		pair.override=-1
 		pair.hold=0.
 		_slide(pair,0.)
 
@@ -97,17 +98,29 @@ func observe(feet:Vector3):
 		if absf(p.y)<1.2 and absf(p.x)<SENSOR_X and absf(p.z)<SENSOR_Z:
 			pair.hold=HOLD
 
+# A manual request lasts while the player is at this specific threshold.
+# The sensor resumes on leaving, and always wins when the opening is occupied.
+func manual(pair:Dictionary,feet:Vector3)->bool:
+	var p:Vector3=pair.frame.to_local(feet)
+	if not pair.frame.is_visible_in_tree() or absf(p.y)>.67 or absf(p.z)<.642 or p.length()>2.92:return false
+	pair.override=0 if pair.hold>0. else 1
+	pair.hold=HOLD if pair.override==1 else .0
+	return true
+
 func tick(feet:Vector3,dt:float,warp:=false,air:=false):
 	for pair in pairs:
 		var frame:Node3D=pair.frame
 		if not frame.is_visible_in_tree():continue
+		if warp or frame.global_position.distance_squared_to(feet)>24.:pair.override=-1
 		if pair.amount==0. and pair.hold==0. and frame.global_position.distance_squared_to(feet)>35.:continue
 		var p:=frame.to_local(feet)
 		var level:=p.y> -1.78 and p.y<2.42
 		var near:=level and absf(p.x)<SENSOR_X and absf(p.z)<SENSOR_Z and not air
 		# Hold the opening, including on a pause or a U-turn at the rail.
 		var within:=level and absf(p.x)<1.49 and absf(p.z)<.62
-		if near or within:pair.hold=HOLD
+		if within and pair.override==0 and pair.amount>.7:pair.override=-1
+		if pair.override==0:pair.hold=.0
+		elif pair.override==1 or near or within:pair.hold=HOLD
 		else:pair.hold=0. if warp else maxf(0.,pair.hold-dt)
 		var target:=1. if pair.hold>0. else 0.
 		if pair.amount==target:continue

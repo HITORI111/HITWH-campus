@@ -23,7 +23,15 @@ const MAP_SCALE := 0.454
 const RADAR_SCALE := 0.53
 const RADAR_R := 81.0
 
+var interior
+var indoor_plan:=preload("res://scripts/indoor_plan.gd").new()
 var map_open := false
+func refresh_indoor():
+	_mask.visible=interior==null and not map_open
+	_ring.visible=interior==null and not map_open
+	if interior!=null:indoor_plan.shown=interior.level
+	queue_redraw()
+
 var _face := SystemFont.new()
 var _bold := SystemFont.new()
 var _map_data: Dictionary
@@ -182,8 +190,7 @@ func toggle_map() -> void:
 	map_open = not map_open
 	if not map_open:field.active=false
 	_hover = -1
-	_mask.visible = not map_open
-	_ring.visible = not map_open
+	refresh_indoor()
 	queue_redraw()
 	map_changed.emit(map_open)
 
@@ -207,6 +214,9 @@ func _input(event: InputEvent) -> void:
 	if not map_open or not (event is InputEventMouseMotion or event is InputEventMouseButton):
 		return
 	var m := event as InputEventMouse
+	if interior!=null:
+		indoor_plan.mouse(self,m,(m.position-_corner)/_hud_scale)
+		return
 	if field.active:
 		field.mouse(self,event,(m.position - _corner) / _hud_scale)
 		return
@@ -348,14 +358,28 @@ func _draw() -> void:
 	if map_open:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("051f23a8"))
 		draw_set_transform(_corner,0,Vector2.ONE*_hud_scale)
-		_draw_atlas()
+		if interior==null:_draw_atlas()
+		else:indoor_plan.draw(self,interior)
 		return
 	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*_hud_scale)
 	_panel(Rect2(30,28,218,74), LINEN, 12)
 	_glyph(Vector2(69,65))
 	_label("HITWH   /   威海校区", Vector2(105,55),13,SAGE,true)
 	var loc:String=["学子餐厅","快递前站","菜鸟驿站"][_near_extra] if _near_extra>=0 and _tour_name=="" else (_tour_name if _tour_name!="" else _places[_near].name)
-	_label(loc+("附近" if loc.length()<6 else ""),Vector2(105,83),14 if loc.length()>7 else 18,INK,true)
+	if interior!=null:
+		loc=interior.active.record.title.split(" · ")[0]+"   "+interior.plan.floors[interior.level][0]
+		_label(loc,Vector2(105,83),16,INK,true,136)
+		var title:String="走廊"
+		for rec in interior.plan.areas:
+			if rec.id==interior.zone:title=rec.title
+		var holding:String=interior.state.get("meal",interior.state.get("book","空餐盘" if interior.state.has("empty") else ""))
+		if interior.state.has("table"):holding="餐盘已放在桌上"
+		if not holding.is_empty():
+			_panel(Rect2(30,wh.y-137,245,48),INK,10)
+			_label(holding,Vector2(48,wh.y-106),16,GOLD,true,212)
+		_panel(Rect2(30,wh.y-82,245,54),DEEP,10)
+		_label(title,Vector2(48,wh.y-48),18,LINEN,true,208)
+	else:_label(loc+("附近" if loc.length()<6 else ""),Vector2(105,83),14 if loc.length()>7 else 18,INK,true)
 	_panel(Rect2(wh.x-228,28,198,49),INK,12)
 	_sun(Vector2(wh.x-200,52))
 	_label(_season,Vector2(wh.x-178,59),17,LINEN,true)
@@ -367,7 +391,8 @@ func _draw() -> void:
 	var hints := Vector2(wh.x-636,wh.y-72)
 	_panel(Rect2(hints,Vector2(606,46)),DEEP,10)
 	_key(hints+Vector2(12,10),"WASD","移动",62,true)
-	_key(hints+Vector2(135,10),"Tab","步行" if _fly else "飞行",41,true)
+	if interior!=null:_key(hints+Vector2(135,10),"F","交互",32,true)
+	else:_key(hints+Vector2(135,10),"Tab","步行" if _fly else "飞行",41,true)
 	_key(hints+Vector2(236,10),"V","视角",30,true)
 	_key(hints+Vector2(322,10),"C","换装",30,true)
 	_key(hints+Vector2(408,10),"B","地点",30,true)

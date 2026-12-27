@@ -4,7 +4,7 @@ extends Control
 signal changed(open: bool)
 signal visit(index: int)
 
-const TITLES := ["北区生活", "花园水岸", "校门", "宿舍", "实景核对", "校园漫游", "影像机位", "教学区"]
+const TITLES := ["北区生活", "花园水岸", "校门", "宿舍", "实景核对", "校园漫游", "影像机位", "教学区", "进楼"]
 const INK := Color("143f40")
 const PAPER := Color("fffaf0")
 const DIM := Color("526f69")
@@ -157,7 +157,7 @@ func _input(event: InputEvent) -> void:
 		var total := _count()
 		var step := 0
 		match event.keycode:
-			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8:select_group(event.keycode-KEY_1)
+			KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9:select_group(event.keycode-KEY_1)
 			KEY_TAB:select_group(_current+(-1 if event.shift_pressed else 1))
 			KEY_PAGEUP: select_group(_current-1)
 			KEY_PAGEDOWN: select_group(_current+1)
@@ -308,7 +308,10 @@ func _draw() -> void:
 	_atlas()
 	_text("HITWH   /   威海校区",Vector2(651,94),15,DIM,true)
 	_text("校园地点索引",Vector2(649,137),32,INK,true)
-	_text("K 取景对照    ·    机位为估计值" if _current==6 else "本组 %d 处    /    全部 %d 处"%[_count(),_tour.size()],Vector2(876,134),16,DIM)
+	var help:="本组 %d 处    /    全部 %d 处"%[_count(),_tour.size()]
+	if _current==6:help="K 取景对照    ·    机位为估计值"
+	if _current==8:help="到达门外后按 F 开门，步行进入。M 查看楼层图"
+	_text(help,Vector2(876,134),16,DIM)
 	_panel(CROSS,Color("f2decd") if _hover==-2 else PALE,24)
 	for side in [-1,1]:
 		draw_line(CROSS.get_center()+Vector2(-7,7*side),CROSS.get_center()+Vector2(7,-7*side),INK,2.,true)
@@ -318,7 +321,7 @@ func _draw() -> void:
 		var tint := PAPER if here else INK
 		_panel(tab,INK if here else (Color("dce7d8") if _hover==-4-i else PALE))
 		_text(str(i+1),tab.position+Vector2(1,30),13,GOLD if here else DIM,true,15,HORIZONTAL_ALIGNMENT_CENTER)
-		_text(TITLES[i],tab.position+Vector2(15,30),14,tint,true,tab.size.x-17,HORIZONTAL_ALIGNMENT_CENTER)
+		_text(TITLES[i],tab.position+Vector2(14,30),13,tint,true,tab.size.x-14,HORIZONTAL_ALIGNMENT_CENTER)
 	for i in _count():
 		var rect := _card(i)
 		var at := rect.position
@@ -348,4 +351,4 @@ func _draw() -> void:
 		_text(_entry(_index).hint,Vector2(666,755),16,DIM,false,490)
 		_panel(GO,BURNT if _hover==-3 else INK,8)
 		_text("前往  ↗",GO.position+Vector2(0,31),19,PAPER,true,137,HORIZONTAL_ALIGNMENT_CENTER)
-	_text("方向键   选择       回车   前往       1–8 / Tab   切换分类       B / Esc   返回",Vector2(651,816),16,DIM)
+	_text("方向键   选择       回车   前往       1–9 / Tab   切换分类       B / Esc   返回",Vector2(651,816),16,DIM)

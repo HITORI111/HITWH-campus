@@ -23,7 +23,11 @@ func run(main):
 	for i in range(6):await get_tree().physics_frame
 	print("WORLD LOADED ",main.world.registry.size())
 	var inputs:=OS.get_cmdline_user_args()
-	if "--overhead" in inputs:
+	if "--indoor-bench" in inputs:
+		await preload("res://scripts/indoor_bench.gd").new().run(self,main)
+	elif "--indoor" in inputs:
+		await preload("res://scripts/verify_indoor.gd").new().run(self,main)
+	elif "--overhead" in inputs:
 		await preload("res://scripts/overhead.gd").new().run(self,main)
 	elif "--cover" in inputs:
 		await preload("res://scripts/verify_cover.gd").new().run(self,main)
@@ -315,3 +319,5 @@ func physics(m):
 		check(s.handle_key(KEY_F) and s.is_complete(),"finish")
 		print("Story end ",s.stage)
 		s.handle_key(KEY_Y)
+	s.handle_key(KEY_J)
+	await preload("res://scripts/verify_indoor.gd").new().run(self,m)

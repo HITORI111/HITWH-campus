@@ -150,7 +150,9 @@ def _surfaces(line,w,h,origin,clear,variant):
     return total
 
 def plant_lines(mat):
+    import xuezi_garden
     for ident,label,center,draw,bounds,source in [
+        ('xuezi-formal','学子园 · 八区低篱',(-477,-311),xuezi_garden.hedges,(-554,-354,-405,-268),'repair / layout 26'),
         ('lilac-formal','丁香园 · 对称绿篱',p23(509,364),drawing23,(-295,-552,-77,-417),'22 23'),
         ('crabapple-formal','海棠园 · 曲线绿篱',p26(500,286),drawing26,(-412,-545,-286,-416),'24 26'),
         ('lake-formal','日月湖 · 侧边绿篱',(3.,190.),axial,(-44,133,47,246),'358853967 / 138')]:
