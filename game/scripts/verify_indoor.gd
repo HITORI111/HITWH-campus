@@ -13,6 +13,10 @@ var toggles:=0
 var peak:=.0
 var completed:=0
 var current:Transform3D
+var actions:Array=[]
+func _observed(target:String,action:String):
+	actions.append([target,action])
+	check(action.is_valid_ascii_identifier() or action.replace(".","_").is_valid_ascii_identifier(),"unstable interaction "+action)
 
 func check(ok:bool,note:String)->bool:
 	q.check(ok,key+"  "+note)
@@ -180,8 +184,10 @@ func route()->bool:
 				if not check(not item.is_empty(),tag+" unknown interaction"):return false
 				look(current*r.MODEL.pos(item.p))
 				if not check(m.focus.shown.get("id","")==key+".item."+arg,tag+" focused "+str(m.focus.shown.get("id"))):return false
+				var signals:=actions.size()
 				var is_on:bool=item.kind=="lecture" and r.active.screens[arg].visible
 				press(KEY_F)
+				if not check(actions.size()==signals+1 and actions.back()[0]==key+".item."+arg,tag+" wrong operation count or target"):return false
 				if item.kind=="lecture" and not check(is_on!=r.active.screens[arg].visible,tag+" projection didn't change"):return false
 				if not check(not m.hud.speech_text.is_empty(),tag+" feedback"):return false
 				fixes+=1
@@ -499,6 +505,7 @@ func run(qa,main):
 	for arg in args:
 		if arg.begins_with("--indoors="):picks=Array(arg.trim_prefix("--indoors=").split(","))
 	if "--checks-only" in args:picks=[]
+	r.operated.connect(_observed)
 	for id in picks:
 		if not await enter(id):
 			m.travel(0)
@@ -511,4 +518,11 @@ func run(qa,main):
 	if not photos:
 		check(completed==picks.size(),"incomplete walks")
 		if picks.size()==r.entries.size() or "--checks-only" in args:await extra()
+	if "food" in picks and not photos:
+		var meals:=actions.filter(func(v):return v[1].begins_with("meal.")).map(func(v):return v[1])
+		check(meals==["meal.collect","meal.place","meal.finish","meal.return_tray"],"meal order")
+	if "lib" in picks and not photos:
+		var books:=actions.filter(func(v):return v[1].begins_with("book.")).map(func(v):return v[1])
+		check(books==["book.borrow","book.read","book.return"],"reading order")
+	r.operated.disconnect(_observed)
 	print("Indoor ",completed," / ",picks.size()," sites, ",ticks," steps, ",visited," rooms, ",toggles," controls")
