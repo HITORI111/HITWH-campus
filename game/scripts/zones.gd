@@ -7,6 +7,15 @@ var definitions:Dictionary={}
 var active:Dictionary={}
 var world
 var last_position:=Vector3.INF
+var indoor_region:=""
+
+func set_indoor(region_id:String):
+	if indoor_region==region_id:return
+	indoor_region=region_id
+	for id in active.keys():
+		active.erase(id)
+		exited.emit(id)
+	last_position=Vector3.INF
 
 func setup(scene):
 	world=scene
@@ -31,6 +40,7 @@ func register_zone(entry:Dictionary):
 	last_position=Vector3.INF
 
 func tick(p:Vector3):
+	if not indoor_region.is_empty():return
 	if last_position.distance_squared_to(p)<.04:return
 	last_position=p
 	for id in definitions.keys():

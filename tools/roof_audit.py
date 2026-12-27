@@ -111,6 +111,33 @@ def check(baked=False):
         p=translate(poly.simplify(.35),-poly.centroid.x,-poly.centroid.y)
         if i==174337608:
             p=translate(poly,-rec['pos'][0],-rec['pos'][2])
+        if i==1226934978 and 'pavilions' in rec:
+            # This mapped shelter extent contains separate open pavilions.
+            # Validate each closed ring against its own plan, requiring all
+            # three inside the original outline with no cross-passage slab.
+            groups=[]
+            for j,r in enumerate(rec['pavilions']):
+                x,z=r['center'];e=r['side']*.5
+                target=box(x-e,z-e,x+e,z+e)
+                assert poly.covers(target)
+                target=translate(target,-rec['pos'][0],-rec['pos'][2])
+                section=rec if j==0 else rec['upper_tiers'][j*4-1]
+                off=0 if not j else section['start']
+                nv=rec['shell_count'] if not j else section['count']
+                t=v[off:off+nv].reshape(-1,3,3)
+                n=len(section['roof_triangles'])
+                assert n==2 and np.allclose(t[:n,:,1],section['cap_y'],rtol=0,atol=.000051)
+                assert np.all(np.cross(t[:n,2]-t[:n,0],t[:n,1]-t[:n,0])[:,1]>0)
+                edges=Counter((tuple(f[k-1]),tuple(f[k])) for f in t for k in range(3))
+                assert all(num==1 and edges[b,a]==1 for (a,b),num in edges.items())
+                cover=unary_union(_shapes(t[:n]))
+                assert cover.symmetric_difference(target).area<.002
+                assert all(cover.disjoint(prev) for prev in groups)
+                groups.append(cover)
+                area+=target.area;directed+=len(edges);triangles+=n
+            assert len(groups)==3 and len(rec['upper_tiers'])==11
+            count+=1
+            continue
         num=len(rec['roof_triangles'])
         q=v[:rec['shell_count']].reshape(-1,3,3)
         assert np.isfinite(v).all() and np.allclose(q[:num,:,1],rec['cap_y'])

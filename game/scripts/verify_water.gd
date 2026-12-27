@@ -63,6 +63,41 @@ func swim(a:Vector2,b:Vector2,tag:String,deep:bool):
 	q.check(walk_distance>.086,tag+" dry land speed")
 	return peak
 
+func lake_crossing():
+	# Follow the bend between the two lake paths, including both sides of
+	# each opening. A single straight line would cut across the grass.
+	var route:=PackedVector2Array()
+	for rec in w.data.nodes:
+		if rec.id=="lake_walk":
+			for p in rec.get("side_crossing",[]):route.append(Vector2(p[0],p[1]))
+			break
+	if route.size()<2 or route[0].x> -10. or route[-1].x<12.:
+		q.check(false,"missing east/west approaches to the lake landing")
+		return
+	var peak:=0.
+	for direction in 2:
+		for shift in [-.85,0.,.85]:
+			var offset:=Vector2(0.,shift)
+			m._place(route[0].x,route[0].y+shift,0.,0.)
+			for i in range(1,route.size()):
+				var start:=route[i-1]+offset
+				var delta:=route[i]-route[i-1]
+				var count:=ceili(delta.length()*10.)
+				m.yaw=atan2(-delta.x,-delta.y)
+				for j in count:
+					var y:float=m.walker.position.y
+					m._step(Vector3.FORWARD,true,delta.length()/count/MOTION.pace(false,true,0.))
+					var pos:Vector3=m.walker.position
+					peak=maxf(peak,absf(pos.y-y))
+					var expected:=start+delta*((j+1.)/count)
+					var material:int=w.surfaces[floori((pos.z+1100.)*4)*4800+floori((pos.x+800.)*4)]
+					if Vector2(pos.x,pos.z).distance_to(expected)>.08 or m.immersion>0. or material not in [11,17]:
+						q.check(false,"lake crossing blocked or off paving at "+str(pos))
+						return
+		route.reverse()
+	q.check(peak<.08,"lake crossing discontinuity "+str(peak))
+	print("Lake crossing walked both ways on 3 lines, peak step ",peak)
+
 func run(test,main):
 	m=main
 	w=m.world
@@ -72,6 +107,7 @@ func run(test,main):
 	q.check(MOTION.afloat(1.189,true) and not MOTION.afloat(1.189,false),"shore hysteresis")
 	q.check(MOTION.afloat(MOTION.DRAFT,false) and MOTION.pose(MOTION.DRAFT)>.999,"draft cannot sustain a swim")
 	w.set_climate(1,false)
+	lake_crossing()
 	q.check(liquid.basins.size()==ENTER.size(),"missing physical basin")
 	var space:PhysicsDirectSpaceState3D=m.get_world_3d().direct_space_state
 	for item in liquid.basins:

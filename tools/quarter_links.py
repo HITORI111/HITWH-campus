@@ -6,67 +6,90 @@ import entries
 TINY=1226934978
 CENTRE=6302554
 
-def cover():
-    """B75. Provisional open frame on the base-map shelter extent.
-    A name and an outline do not establish the present enclosure, function,
-    or whether this structure is below grade. No invented door or sign.
-    """
+def _pavilion_axis():
+    # Follow both long edges of the recorded extent. The drawing labels
+    # the garden, not the number of roofs or the precise column positions.
     p=orient(B[TINY].simplify(.35),1)
+    corners=np.asarray(p.exterior.coords[:4])
+    ends=[(corners[0]+corners[3])*.5,(corners[1]+corners[2])*.5]
+    centres=[tuple(ends[0]*(1.-t)+ends[1]*t) for t in (.214,.5,.786)]
+    return p,ends,centres
+
+def cover():
+    p,ends,centres=_pavilion_axis()
     x,z=p.centroid.coords[0]
-    o=node(TINY,names[TINY],x,z)
-    o.update(levels=1,fidelity='provisional shelter; sides, grade and extent unknown',
-        evidence='OSM amenity=shelter layer=-1 / name on repair plan, no photograph',
-        passage=list(p.exterior.coords)[:-1],roofline=3.908)
-    shell(o,p,3.381,3.908,'847e70','a39f97',True)
-    f=sides(o)[0];other=sides(o)[2]
-    rows=[]
-    for v in (f,other):
-        caps=[]
-        for j in range(9):
-            x0=.788+(v.length-1.576)*j/8.
-            u,_,w=v.pt(x0,0,-.826)
-            lo=ground(x+u,z+w)-o['pos'][1]-.191
-            col='777976' if j%4==0 else '858681'
-            jamb(o,v,x0,(lo+3.423)*.5,.286,3.423-lo,.328,-.826,col)
-            v.slab(x0,lo+.336,.501,.652,.52,'b2b0a5',-.826,12)
-            v.slab(x0,3.211,.712,.433,.551,'767976',-.826,12)
-            caps.append(v.pt(x0,3.268,-.826))
-            for d in (-1.,1.):
-                if not (j==0 and d<0 or j==8 and d>0):
-                    beam(v.pt(x0,2.357,-.826),v.pt(x0+d*.94,3.231,-.826),.069,'69685f',6)
-        rows.append(caps)
-        v.slab(v.c,3.444,v.length+.045,.556,.328,'65584f',-.846,12)
-        v.slab(v.c,3.81,v.length+.109,.28,.304,'837466',.045,12)
-    # The two long boundaries in the map are skew. Place a single joist
-    # between each measured pair, never two unconnected half-joists.
-    for a,b in zip(rows[0],reversed(rows[1])):
-        dx,dz=b[0]-a[0],b[2]-a[2]
-        box((a[0]+b[0])*.5,3.283,(a[2]+b[2])*.5,hypot(dx,dz)+.118,
-            .247,.231,'776462',12,atan2(dz,dx))
-    for k in range(4):
-        a=sides(o)[k]
-        a.slab(a.c,3.925,a.length+.126,.11,.387,'9d9b90',.04,12)
-    # The longitudinal centreline deliberately remains traversable.
-    a=np.asarray(p.exterior.coords[:4])
-    o['test_span']=[((a[0]+a[3])/2.).tolist(),((a[1]+a[2])/2.).tolist()]
-    o['support_pairs']=len(rows[0])
+    o=node(TINY,'三元亭 · 位置参考',x,z)
+    o.update(levels=1,fidelity='three separate pavilions proposed; footprint, post spacing and form estimated',
+        evidence='B75 repair plan names the vicinity only, OSM shelter extent',
+        passage=list(p.exterior.coords)[:-1],base_y=0.,cap_y=5.2,roofline=5.2,
+        pavilion_count=len(centres),
+        pavilions=[],walk_surfaces=[],test_span=[q.tolist()for q in ends])
+    for j,(cx,cz) in enumerate(centres):
+        u,v=cx-x,cz-z
+        side=5.18
+        e=side*.5
+        deck=ground(cx,cz)-o['pos'][1]+.103
+        top=deck+3.154
+        area=rect(cx-e,cz-e,cx+e,cz+e)
+        assert p.covers(area)
+        # One load-bearing ring per pavilion. No invisible continuous
+        # volume in the gaps. The small upper returns also block flight.
+        shell(o,area,deck+2.716,top,'776058','6c5562',not j)
+        o['pavilions'].append(dict(center=[cx,cz],side=side,deck=deck,peak=top+.863))
+        o['walk_surfaces'].append(dict(center=[cx,cz],span=[side,side],y=o['pos'][1]+deck,yaw=0.,slope=0.))
+        box(u,deck-.146,v,side,.291,side,'c9c3b7',12)
+        for sx in (-1,1):
+            for sz in (-1,1):
+                px,pz=u+sx*2.118,v+sz*2.118
+                cyl(px,deck+1.386,pz,.159,2.735,'725845',12,.133)
+                solid(px,deck+1.382,pz,.332,2.762,.332)
+        corners=[(u+a*e,top,v+b*e)for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+        apex=(u,top+.863,v)
+        for i,q in enumerate(corners):
+            tri(q,corners[i-1],apex,['6a5361','715a66','62505e','765c67'][i],12)
+        for level in range(3):
+            w=side*(1.-(level+1.)/4)
+            shell(o,rect(cx-w*.5,cz-w*.5,cx+w*.5,cz+w*.5),top+level*.205,top+(level+1)*.205,'6a5361','6a5361')
+    o['roofline']=max(e['peak'] for e in o['pavilions'])
     return o
+
 def cover_detail(o):
-    rec=layer(o,'三元亭 · 棚架暂拟，柱脚及穿行位置待现场确认')
-    walls=sides(o)
-    for v in (walls[0],walls[2]):
-        for j in range(8):
-            x0=.788+(v.length-1.576)*(j+.5)/8.
-            v.slab(x0,3.309,2.486,.048,.32,'f3eacb',-1.248,12)
-        for y in (3.42,3.57,3.72):
-            v.slab(v.c,y,v.length,.046,.044,'544638',.067,12)
-        rec['walls'].append(v.j)
-    for k in range(1,39):
-        d=k/39.
-        a,b=walls[0].pt(d*walls[0].length,3.925,0),walls[2].pt((1.-d)*walls[2].length,3.925,0)
-        dx,dz=b[0]-a[0],b[2]-a[2]
-        box((a[0]+b[0])*.5,3.923,(a[2]+b[2])*.5,hypot(dx,dz),.039,.048,'837b72',12,atan2(dz,dx))
+    rec=layer(o,'三元亭 · 亭檐与柱座，数量与尺度暂拟')
+    rec.update(pavilion_count=3,fidelity='projected centres and detail dimensions estimated')
+    for i,r in enumerate(o['pavilions']):
+        cx,cz=r['center'];x,z=cx-o['pos'][0],cz-o['pos'][2]
+        y=r['deck'];e=r['side']*.5
+        points=[(x+sx*e,y+3.154,z+sz*e) for sx,sz in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+        apex=(x,r['peak'],z)
+        for k,q in enumerate(points):
+            b=points[k-1]
+            beam(q,b,.061,'443d43',8)
+            beam(q,apex,.052,'453843',8)
+            for j in range(1,10):
+                t=j/10
+                edge=tuple(q[u]*t+(1-t)*b[u]for u in range(3))
+                beam(edge,apex,.019,'8f7277',5)
+        for sx in (-1,1):
+            for sz in (-1,1):
+                px,pz=x+sx*2.118,z+sz*2.118
+                cyl(px,y+.169,pz,.227,.342,'928a7e',12,.196)
+                cyl(px,y+2.616,pz,.242,.214,'694c3c',12,.271)
+                for a,b in [(sx,0),(0,sz)]:
+                    beam((px,y+2.091,pz),(px-.692*a,y+2.727,pz-.692*b),.061,'77513b',6)
+        for s in [-1,1]:
+            box(x,y+2.915,z+s*e,2*e+.06,.076,.082,'8b6c58',12)
+            box(x+s*e,y+2.915,z,.082,.076,2*e+.06,'8b6c58',12)
+        rec['walls'].append(i)
     return rec
+
+def garden(place,paint,path):
+    p,ends,centres=_pavilion_axis()
+    paint(p.buffer(.32),9)
+    paint(p,15)
+    path([tuple(q)for q in ends],2.813,17)
+    for cx,cz in centres:paint(rect(cx-2.648,cz-2.648,cx+2.648,cz+2.648),15)
+    for x,z in [(-421.5,-232.0),(-421.,-239.2),(-386.,-232.2),(-386.4,-239.4),(-409.,-244.2),(-397.,-244.2)]:
+        place('bush',x,z,.58,(x+z)*.11)
 
 def _through_ends(o,f):
     """Two short changes of level around a shared, unobstructed landing.

@@ -180,6 +180,8 @@ def patches(poly,atlas,x0,z0,y,rng,instances):
         instances['lotus_'+str(k)].append([x,y,z,rng.uniform(.776,1.257),rng.uniform(0,tau)])
 
 def footbridge(label,key,ends,width,finish,paint):
+    if finish=='stone-wood':
+        return south_bridge(label,key,ends,width,paint)
     a,b=ends
     spine=LineString(ends)
     cx,cz=spine.centroid.coords[0]
@@ -218,6 +220,71 @@ def footbridge(label,key,ends,width,finish,paint):
                     if j%3==1:
                         box(*p(u,z,-1.956),.221,3.621,.215,'827f75',12,theta)
         solid(*p(0,z,-.642),length+.073,3.511,.154,theta)
+
+def south_bridge(label,key,ends,width,paint):
+    """Stone walk with timber railings over the creek and dry steps at both banks."""
+    a,b=ends
+    spine=LineString(ends)
+    cx,cz=spine.centroid.coords[0]
+    length=spine.length
+    half=length*.5
+    theta=atan2(b[1]-a[1],b[0]-a[0])
+    c,s=cos(theta),sin(theta)
+    h=hy.LEVELS[key]+.96
+    rec=node('bridge-'+label,hy.NAMES[key]+' · 南桥',cx,cz,'landmark')
+    y=h-rec['pos'][1]
+    rec.update(crossing=ends,lake_id=str(key),route_width=width,
+               source='aerial 23 alignment; parallel view 22 timber and stone arrangement; dimensions approximate')
+    def p(u,v,t):return u*c-v*s,y+t,u*s+v*c
+    def support(u,length0,height0,slope=0.):
+        rec.setdefault('walk_surfaces',[]).append(dict(center=[cx+c*u,cz+s*u],
+              span=[width,length0],y=height0,yaw=theta-pi/2,slope=slope))
+    edge=hy.bridge_poly(a,b,width)
+    paint(edge.buffer(.212).difference(hy.LAKES[key]),17)
+    # The photo/model layout shows a raised landing above two shallow treads.
+    # Give them the same smooth support used on the campus steps.
+    run=.86
+    body=length-2*run
+    support(0,body,h)
+    box(0,y-.142,0,body,.277,width,'b6b1a6',12,theta)
+    count=ceil(body/.71)
+    block=body/count
+    for j in range(count):
+        u=block*(j+.5)-body*.5
+        tone=('c8c2b7','cfcbc0','c2beb2')[j%3]
+        joint=.267*(-1 if j%2 else 1)
+        for v0,v1 in ((-width*.5,joint),(joint+.008,width*.5)):
+            box(*p(u,(v0+v1)*.5,-.023),block-.008,.046,v1-v0,tone,12,theta)
+    for side,endpoint in zip((-1,1),ends):
+        low=ground(*endpoint)
+        rise=h-low
+        support(side*(half-run*.5),run,(low+h)*.5,-side*rise/run)
+        for j in range(2):
+            u=side*(half-run*(j+.5)/2.)
+            level=h-rise*(2-j)*.5
+            box(*p(u,0,level-h-.11),run*.5,.22,width+.078,'bcb7ac',12,theta)
+            box(*p(u,0,level-h-.018),run*.5-.008,.041,width+.094,'d3cec1',12,theta)
+    # End the timberwork at the water span. The stepped stone approaches
+    # remain open to the adjoining footways instead of becoming a long fence.
+    wet=spine.intersection(hy.LAKES[key])
+    distances=[spine.project(Point(v))-half for v in wet.coords]
+    lo,hi=min(distances)-.54,max(distances)+.54
+    mid=(lo+hi)*.5
+    span=hi-lo
+    bays=ceil(span/1.56)
+    for side in (-1,1):
+        v=side*(width*.5-.094)
+        for top,thick,depth,tone in ((1.02,.127,.176,'8b6249'),(.26,.106,.125,'634738')):
+            box(*p(mid,v,top),span+.15,thick,depth,tone,17,theta)
+        for j in range(bays+1):
+            u=lo+span*j/bays
+            box(*p(u,v,.55),.171,1.10,.178,'75513e',17,theta)
+            box(*p(u,v,1.119),.221,.066,.227,'917056',17,theta)
+            if j==bays:continue
+            for k in range(1,7):
+                t=u+span/bays*k/7
+                box(*p(t,v,.64),.048,.74,.062,'634738',17,theta)
+        solid(*p(mid,v,-.20),span+.15,2.53,.182,theta)
 
 def raft():
     x,z=hy.FLOAT

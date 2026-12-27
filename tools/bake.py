@@ -7,7 +7,7 @@ from rasterio.features import rasterize
 from rasterio.transform import Affine
 import ridge_plan,ridge_halls,ridge_sites,liuyuan,dormsites,training,lighting,moon,academic,yanxue,south5,frontage5,avenue
 import blocks,life,landmarks,streets,gardens,courts,perimeter,stadium,services
-import hydro,songhai,planting,tour,history,seagarden,north_sites,pavement,entries,gates,waterfront,squares
+import hydro,songhai,planting,tour,history,seagarden,north_sites,pavement,entries,gates,waterfront,squares,xuezi_garden
 
 stream_bake()
 rng=random.Random(1985)
@@ -71,6 +71,7 @@ streets.street(ways,paint,path_between)
 streets.street_props(place,paint)
 moon.lake_walk(place,paint)
 gardens.add(place,paint,path_between)
+xuezi_garden.build(place,paint,path_between)
 import lakeside
 lakeside.paving(paint,path_between,place)
 courts.build(place,paint,path_between)
@@ -81,6 +82,7 @@ entries.paving(paint,path_between)
 blocks.quarter.pavement(ways,paint)
 import quarter_links
 quarter_links.arrival(place,paint,ways)
+quarter_links.garden(place,paint,path_between)
 import residential
 residential.arrivals(place,paint)
 blocks.elevations.surroundings(place,paint,path_between)
@@ -127,6 +129,7 @@ waterfront.build(lake,place,paint,path_between,instances)
 south5.build(place,paint,path_between)
 mat=rasterize(features,out_shape=(6400,4800),transform=Affine(.25,0,-800,0,.25,-1100),fill=0,dtype='uint8')
 ways.extend(gardens.ROUTES)
+ways.extend(xuezi_garden.ROUTES)
 pavement.bake(mat,ways,features)
 (OUT/'land.bin').write_bytes(zlib.compress(mat.tobytes(),7))
 height.astype('<f4').tofile(OUT/'height.bin')
@@ -240,6 +243,7 @@ parterres.place_gardens(mat,instances,place)
 rear_link.prune(instances)
 history.prune(instances)
 lakeside.garden(instances)
+moon.clear_lake_crossing(instances)
 hall_courts.prune(instances)
 research_court.prune(instances)
 north_sites.prune(instances)
@@ -248,6 +252,8 @@ east_wings.prune(instances)
 east_academic.prune(instances)
 east_labs.prune(instances)
 blocks.west_school.prune(instances)
+import campus_gardens
+campus_gardens.build(mat,place)
 print('vegetation & props', {k:len(v) for k,v in instances.items()})
 blocks.build()
 for o in list(nodes):
@@ -276,3 +282,5 @@ import visibility
 visibility.save()
 import field_play
 field_play.save()
+from interiors.compile import save as bake_interiors
+bake_interiors(OUT)

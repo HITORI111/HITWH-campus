@@ -15,6 +15,13 @@ var _world
 var _place_keys := {}
 var _map := false
 var _near := false
+var _actions := true
+
+func show_actions(value:bool):
+	if _actions==value:return
+	_actions=value
+	queue_redraw()
+
 var _distance := -1
 var _turn := 0.0
 var _save_problem := false
@@ -173,7 +180,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2(30,118)*k,0,Vector2.ONE*k)
 	var step: Dictionary = _story.stages[stage]
 	var ending := is_complete()
-	var expanded := ending or can_interact()
+	var expanded := ending or (can_interact() and _actions)
 	var h := 206 if expanded else 100
 	var style := StyleBoxFlat.new()
 	style.bg_color = INK

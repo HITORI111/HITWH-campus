@@ -202,7 +202,8 @@ func roster(test,main):
 	var contacts:int=role.met
 	user.key(KEY_J)
 	user.key(KEY_F)
-	q.check(role.met==contacts and not m.inspection_pending,"story doesn't have priority")
+	m.inspect()
+	q.check(role.met==contacts+1 and not m.inspection_pending,"distant tracking swallowed nearby contact")
 	user.key(KEY_J)
 	user.key(KEY_Z)
 	user.step(17,Vector3.ZERO)

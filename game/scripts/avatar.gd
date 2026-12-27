@@ -51,7 +51,7 @@ func warp(p:Vector3,yaw:float,depth:float):
 	actor.visible=third and not forced_hidden
 
 func tick(p:Vector3,change:Vector3,dt:float,rise:float,depth:float,flying:bool):
-	shore.update(world,p,change,dt,depth,actor.scale.y,flying,rise>.002)
+	if locomotion.terrain!=null:shore.update(world,p,change,dt,depth,actor.scale.y,flying,rise>.002)
 	if not third or flying:
 		actor.visible=false
 		return
@@ -104,12 +104,14 @@ func camera(m):
 	var hit:=space.cast_motion(query)
 	var distance:=offset.length()
 	if hit.size()>0 and hit[0]<1.:distance=maxf(.0,hit[0]*distance-.054)
+	distance=minf(distance,m.indoor.camera_limit())
 	last_view_distance=distance
 	if distance<camera_distance:camera_distance=distance
 	else:camera_distance=minf(distance,camera_distance+.087)
 	var p:=origin+offset.normalized()*camera_distance
-	var floor_y:=maxf(world.terrain_y(p.x,p.z),world.lakes.level_at(p.x,p.z))
-	p.y=maxf(p.y,floor_y+.207)
+	if not m.indoor.inside:
+		var floor_y:=maxf(world.terrain_y(p.x,p.z),world.lakes.level_at(p.x,p.z))
+		p.y=maxf(p.y,floor_y+.207)
 	if camera_distance<.66:
 		# In confined spaces don't put the lens inside a jacket or backpack.
 		var blend:=smoothstep(.21,.66,camera_distance)

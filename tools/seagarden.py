@@ -339,7 +339,12 @@ def _walks(paint,path):
     square=Polygon([grid(u,v) for u,v in [(-9,-9),(9,-9),(9,9),(-9,9)]])
     paint(square,BRICK)
     paths.append(square)
-    node("seagarden","望海园 · 台阶与坡道",*STRINGS,"landmark")
+    garden=node("seagarden","望海园 · 台阶与坡道",*STRINGS,"landmark")
+    # The two red landings are separate walkable planes. The stair treads
+    # remain tied to their modeled risers, while the landings receive an
+    # explicit controller support so the player does not dip into the DEM at
+    # the break between flights.
+    garden['walk_surfaces']=[]
     def step(u,v):
         x,z=grid(u,v)
         return x-STRINGS[0],ground(x,z)-ground(*STRINGS),z-STRINGS[1]
@@ -386,8 +391,61 @@ def _walks(paint,path):
             box(x+side*.211*E,y+.843,z+side*.211*N,.34,.157,.446,"1c3433",rot=ANGLE)
         box(x,y+.999,z,.937,.112,.502,"2b4143",rot=ANGLE)
         solid(x,y+.44,z,.937,1.078,.503,ANGLE)
-    # The red landing meets the existing outer semicircle face to face.
-    paint(Polygon([hillside(d,t) for d,t in [(16,-2.87),(22,-2.87),(22,2.87),(16,2.87)]]),BRICK)
+    # The red landings meet the stair flights face to face.  The first short
+    # landing closes the one-metre break between flights one and two that is
+    # visible in the stepped aerials; the longer upper landing is retained
+    # before the final flight.
+    for lo,hi in [(9.,10.),(16.,22.)]:
+        landing=Polygon([hillside(d,t) for d,t in [(lo,-2.87),(hi,-2.87),(hi,2.87),(lo,2.87)]])
+        paint(landing,BRICK)
+        paths.append(landing)
+        a=hillside(lo,0.)
+        b=hillside(hi,0.)
+        length=LineString([a,b]).length
+        theta=np.arctan2(b[1]-a[1],b[0]-a[0])
+        ga,gb=ground(*a),ground(*b)
+        garden['walk_surfaces'].append(dict(
+            center=[(a[0]+b[0])*.5,(a[1]+b[1])*.5],
+            span=[5.74,length],y=(ga+gb)*.5+.03,
+            yaw=float(theta-np.pi*.5),slope=float((gb-ga)/length)))
+
+    # One local frame, including the direction of rise, for both the
+    # visible stone and its continuous physical walking surface.
+    import garden_grade as gg
+    mx,mz=(gg.START+gg.FINISH)*.5
+    long=node("seagarden-long-stair","望海园 · 长阶",mx,mz,"landmark")
+    long.update(source="OSM 657768292 / view 21, inferred flights and width",
+                walk_surfaces=[],riser_counts=[q[1]for q in gg.FLIGHTS])
+    y0=long['pos'][1]
+    for j,(a,b,h0,h1,flight) in enumerate(gg.sections(ground)):
+        x0,z0=gg.START+gg.AXIS*((a+b)*.5)
+        h=(h0+h1)*.5
+        color=('cdc6b7','c9c3b4','c4bfb2')[j%3] if flight else 'bdaf97'
+        box(x0-mx,h+.015-y0-.263,z0-mz,gg.WIDTH,.526,b-a,color,12,gg.YAW)
+        long['walk_surfaces'].append(dict(center=[x0,z0],span=[gg.WIDTH,b-a],y=h+.015,
+            yaw=gg.YAW,slope=(h1-h0)/(b-a),flight=flight))
+    ribbon=gg.SPINE.buffer(gg.WIDTH*.5+.12,cap_style=2)
+    paint(ribbon,11)
+    paths.append(ribbon)
+    # Fit the edge stonework to the landings, leaving the side junction open.
+    node("long-stair-trim","望海园 · 踏步前缘与收边",mx,mz,"landmark")
+    for j,(a,b,h0,h1,flight) in enumerate(gg.sections(ground)):
+        def p(u,v,y):
+            x,z=gg.START+gg.AXIS*v+gg.SIDE*u
+            return (x-mx,y-y0,z-mz)
+        top=.5*(h0+h1)+.015
+        if flight:
+            box(*p(0.,a+.034,top+.004),gg.WIDTH,.021,.068,'eee6d6',12,gg.YAW)
+            for u in (-1.844,0.,1.844):
+                box(*p(u,(a+b)/2,top+.004),.018,.012,b-a-.012,'887f74',12,gg.YAW)
+        else:
+            n=max(1,round((b-a)/1.035))
+            for k in range(n):
+                box(*p(0,a+k*(b-a)/n,top+.004),gg.WIDTH,.011,.016,'918c81',12,gg.YAW)
+        if not flight and a<32<b:continue
+        for side in (-1.,1.):
+            u=side*(gg.WIDTH*.5-.077)
+            box(*p(u,(a+b)/2,top-.058),.176,.236,b-a+.007,'b3afa3',12,gg.YAW)
     return unary_union(paths)
 
 

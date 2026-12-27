@@ -14,31 +14,79 @@ button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}fig
 #places{display:flex;gap:11px;margin-top:14px;overflow-x:auto;padding-bottom:13px}#places button{padding:0;border-radius:6px;flex:1;min-width:114px;position:relative;border:3px solid transparent;overflow:hidden}#places button[aria-pressed=true]{border-color:#ce6829}#places img{width:100%;height:72px;display:block;object-fit:cover}
 article{padding:39px 0;display:grid;grid-template-columns:1fr 1fr;gap:7vw}footer{border-top:1px solid #d4ded4;padding-block:27px 53px;font-size:13px;color:#52685d}kbd{background:white;display:inline-block;padding:1px 7px;border:1px solid #c1cbc0;border-radius:4px}
 @media(max-width:680px){.intro{margin-top:32px;gap:12px}nav{font-size:14px}strong{font-size:11px}figcaption{padding:17px 11px 11px;gap:6px}figcaption span{font-size:15px}figcaption button{width:33px;height:33px}#screen{aspect-ratio:1.34}#places{gap:4px}#places button{min-width:81px}#places img{height:46px}article{grid-template-columns:1fr;padding-top:16px;gap:22px}.visit{font-size:14px;padding:7px 14px}}
+#groups{display:flex;gap:.38rem;flex-wrap:wrap;margin-bottom:1.1rem;align-items:center}
+#groups button{font-weight:540;font-size:15px;line-height:1.6;padding:7px 17px;border-radius:20px;border:1px solid #c2d1c6}
+#groups button[aria-pressed=true]{background:#154942;color:#fafbf6;border-color:#154942}
+#groups button:hover:not([aria-pressed=true]){background:#e3e9df}
+#places button{flex:0 0 128px}
+#places img{height:72px;width:100%;object-fit:cover}
+@media(max-width:680px){#groups button{font-size:14px;padding:4px 11px}#places button{flex:0 0 94px}#places img{height:55px}#screen{aspect-ratio:4/3}figcaption{background:linear-gradient(#0c272600,#061a17e8);padding-top:30px}figcaption span{line-height:1.33}#index{font-size:10px}}
+.details::before{content:'　·　'}
+@media(max-width:680px){.details{display:block}.details::before{display:none}#groups{display:grid;grid-template-columns:repeat(3,1fr)}#groups button{padding:5px 4px}.intro{margin:26px 0 20px}#screen{aspect-ratio:1.38}}
+@media(min-width:681px) and (max-height:940px){.intro{margin:23px 0 16px}h1{font-size:clamp(46px,4.8vw,64px)}#groups{margin-bottom:12px}#groups button{padding:5px 14px}}
 </style></head>
 <body>
 <nav><strong>HITWH　/　校园漫游</strong><a href="https://github.com/HITORI111/HITWH-campus">GitHub 项目 ↗</a></nav>
-<main><section class="intro"><div><h1>山海之间</h1><p>哈尔滨工业大学（威海）校园场景　·　0.6 校舍版　·　17 张实机画面</p></div><a class="visit" href="https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip">下载 Godot 工程 ↓</a></section>
-<figure><img id="screen" src="assets/main.jpg" alt="主楼正面与广场"><figcaption><small id="index"></small><span id="name" aria-live="polite">主楼正面与广场</span><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
+<main><section class="intro"><div><h1>山海之间</h1><p><span>哈尔滨工业大学（威海）校园场景</span><span class="details">0.7 室内版　·　40 张实机画面</span></p></div><a class="visit" href="https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip">下载 Godot 工程 ↓</a></section>
+<div id="groups" role="group" aria-label="按区域筛选实机画面"></div>
+<figure><img id="screen" src="assets/atrium.jpg" alt="图书馆二层中庭"><figcaption><small id="index"></small><span id="name" aria-live="polite">图书馆 · 二层中庭与采光顶</span><button id="back" aria-label="上一张">←</button><button id="next" aria-label="下一张">→</button></figcaption></figure>
 <div id="places" aria-label="场景预览"></div>
-<article><section><h2>在校园里走一圈</h2><p>下载后在本地运行。按 <kbd>B</kbd> 选“六公寓玻璃门”，沿中线穿过小中厅，走到内院。也可以到主楼北坡，在连桥上下分别走一次。<a href="https://github.com/HITORI111/HITWH-campus#运行">运行说明 ↗</a></p></section>
-<section><h2>怎样还原校园</h2><p>本版逐项核对了 79 个校内编号。依据实拍和公开图纸调整各楼外形、入口和地坪。部分楼只能看清屋顶或邻楼，遮挡部分按同片区风格暂拟。场景用于游戏开发，无法替代实际测绘或导航。</p></section></article></main>
+<article><section><h2>从二层中庭走到三层书架</h2><p>下载工程后在本地运行。按 <kbd>B</kbd> 再按 <kbd>9</kbd>，选图书馆。到门外后按 <kbd>F</kbd> 开门，按 <kbd>W</kbd> 进馆。沿玻璃楼梯上三层，站在书架端部按 <kbd>F</kbd> 借阅。按 <kbd>M</kbd> 查看楼层图。<a href="https://github.com/HITORI111/HITWH-campus#进楼试玩">其他楼栋怎么玩 ↗</a></p></section>
+<section><h2>这版开放了哪些楼</h2><p>M、G 楼各层，N 楼局部，图书馆二至三层，学子餐厅和六、十二、十三、十四公寓首层。这里展示的是游戏实机画面。室内按实拍、校方资料和现场描述拟合，房间顺序和部分设施位置仍待核对。楼层图仅供游戏使用。</p></section></article></main>
 <footer>个人开发项目，与学校官方地图无关。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）。包含经处理的 Copernicus 数据。原始拍摄素材不对外发布。</footer>
 <script>
-const shots=[["main","主楼正面与广场"],["bridge","主楼北坡 · 桥下通路"],["museum","校史馆与圆廊"],["teaching","B 楼 · 玻璃楼梯间"],["xuezi","学子路与远遥路口"],["dining","学子餐厅 · 中部凹进的入口"],["service","大服 · 两层内院与穿廊"],["six","六公寓 · 楼前小广场"],["lobby","六公寓 · 玻璃门和中厅"],["seven","七公寓 · 东门下沉广场"],["hill","十四公寓与坡道"],["library","图书馆 · 石砌花坛与台阶"],["activity","大活 · 通向窝窝咖啡的前场"],["north","北区校舍与海岸"],["street","学子路 · 林荫步道"],["lake","南门向北看主楼与日月湖"],["winter","主楼 · 冬日中轴线"]];
-const get=id=>document.getElementById(id);let i=0;
-for(const [j,[source,name]]of shots.entries()){
- const b=document.createElement('button'),img=new Image; img.src='assets/'+source+'.jpg';img.alt=name;b.title=name;b.onclick=()=>show(j);b.append(img);get('places').append(b)
+const shots=[["atrium","图书馆 · 二层中庭与采光顶","图书馆"],["landing","图书馆 · 楼梯平台与玻璃井","图书馆"],["stacks","图书馆 · 三层自然科学书架","图书馆"],["reading-hall","图书馆 · 临窗阅览区","图书馆"],["desk","图书馆 · 总服务台","图书馆"],["auditorium","图书馆 · 二层报告厅","图书馆"],["m104","明学楼 · M104 偏置走道","教学楼"],["m204","明学楼 · M204 中央走道","教学楼"],["enter","明学楼 · 第三人称进教室","教学楼"],["g202","功学楼 · G202 报告厅","教学楼"],["n335","宁学楼 · N335","教学楼"],["tables","学子餐厅 · 一层大厅","餐厅"],["windows","学子餐厅 · 供餐窗口","餐厅"],["cafe","学子餐厅 · 临窗侧厅（位置暂拟）","餐厅"],["study","六公寓 · 大自习室","公寓"],["corridor","六公寓 · 首层走廊","公寓"],["beds","十二公寓 · 蓝柜与高架床","公寓"],["wash","十二公寓 · 拱窗与洗漱槽","公寓"],["laundry","十三公寓 · 洗衣房","公寓"],["tower","十四公寓 · 首层寝室","公寓"],["fitness","十四公寓 · 健身区（位置暂拟）","公寓"],["pavilions","三元亭 · 三座亭子为拟合方案","校园"],["promenade","学子路 · 校核后的步行区","校园"],["main","主楼正面与广场","校园"],["bridge","主楼北坡 · 桥下通路","校园"],["museum","校史馆与圆廊","校园"],["teaching","B 楼 · 玻璃楼梯间","校园"],["xuezi","学子路与远遥路口","校园"],["dining","学子餐厅 · 中部凹进的入口","校园"],["service","大服 · 两层内院与穿廊","校园"],["six","六公寓 · 楼前小广场","校园"],["lobby","六公寓 · 玻璃门和中厅","校园"],["seven","七公寓 · 东门下沉广场","校园"],["hill","十四公寓与坡道","校园"],["library","图书馆 · 石砌花坛与台阶","校园"],["activity","大活 · 通向窝窝咖啡的前场","校园"],["north","北区校舍与海岸","校园"],["street","学子路 · 林荫步道","校园"],["lake","南门向北看主楼与日月湖","校园"],["winter","主楼 · 冬日中轴线","校园"]];
+const get=id=>document.getElementById(id)
+let active='全部',items=shots,i=0
+for(const category of ['全部','图书馆','教学楼','餐厅','公寓','校园']){
+ const button=document.createElement('button')
+ button.textContent=category
+ button.onclick=()=>filter(category)
+ get('groups').append(button)
+}
+function filter(category,source=''){
+ active=category
+ items=active==='全部'?shots:shots.filter(row=>row[2]===active)
+ for(const el of get('groups').children)el.setAttribute('aria-pressed',String(el.textContent===active))
+ const rail=get('places')
+ rail.replaceChildren()
+ for(const [j,[src,name]]of items.entries()){
+  const button=document.createElement('button'),img=new Image
+  img.src='assets/'+src+'.jpg'
+  img.alt=name
+  img.loading='lazy'
+  button.title=name
+  button.onclick=()=>show(j)
+  button.append(img)
+  rail.append(button)
+ }
+ show(Math.max(0,items.findIndex(row=>row[0]===source)))
 }
 function show(k){
- i=(k+shots.length)%shots.length;const [src,name]=shots[i];
- get('screen').src='assets/'+src+'.jpg';get('screen').alt=name;get('name').textContent=name;
- get('index').textContent=String(i+1).padStart(2,'0')+' / '+shots.length;
- [...get('places').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
- const rail=get('places'),current=rail.children[i];
- rail.scrollLeft=Math.max(0,current.offsetLeft-rail.offsetLeft-(rail.clientWidth-current.offsetWidth)/2);
- history.replaceState(null,'','#'+src)
+ i=(k+items.length)%items.length
+ const [src,name]=items[i]
+ const screen=get('screen')
+ screen.src='assets/'+src+'.jpg'
+ screen.alt=name
+ get('name').textContent=name
+ get('index').textContent=String(i+1).padStart(2,'0')+' / '+items.length
+ const rail=get('places'),current=rail.children[i]
+ for(const button of rail.children)button.setAttribute('aria-pressed',String(button===current))
+ rail.scrollLeft=Math.max(0,rail.scrollLeft+current.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-current.offsetWidth)/2)
+ if(location.protocol==='http:'||location.protocol==='https:')history.replaceState(null,'','#'+src)
 }
-get('back').onclick=()=>show(i-1);get('next').onclick=()=>show(i+1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1)});
-show(Math.max(0,shots.findIndex(x=>x[0]===location.hash.slice(1))));
+get('back').onclick=()=>show(i-1)
+get('next').onclick=()=>show(i+1)
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1)
+ if(e.key==='ArrowLeft')show(i-1)})
+let touch
+get('screen').addEventListener('touchstart',e=>{touch=e.touches[0]},{passive:true})
+get('screen').addEventListener('touchend',e=>{
+ if(!touch)return
+ const x=e.changedTouches[0].clientX-touch.clientX
+ const y=e.changedTouches[0].clientY-touch.clientY
+ if(Math.abs(x)>46&&Math.abs(x)>Math.abs(y)*1.6)show(i+(x<0?1:-1))
+ touch=null
+},{passive:true})
+filter('全部',location.hash.slice(1))
 </script></body></html>
