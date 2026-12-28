@@ -11,7 +11,7 @@ import numpy as np
 from shapely.geometry import Polygon,Point,box as rect
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-from buildkit import B,names,node,sign,solid,ground,box,tri,quad,cyl
+from buildkit import B,names,node,sign,ground,box
 from ning_approach import RISE,BASE
 
 ID=174337608
@@ -45,68 +45,6 @@ def ring(index,key=0):
 def floor_plate(level):
     return Polygon(ring(level)).intersection(rect(-500,-690,ENTRY[0],-540)).simplify(.015)
 
-def cladding(o,plate,bottom,height,levels):
-    from frontage5 import Skin
-    from architecture import panes,parapet
-    polygon=orient(plate,1)
-    pitch=height/levels
-    for ring0 in [polygon.exterior,*polygon.interiors]:
-        points=list(ring0.coords)
-        for j in range(len(points)-1):
-            f=Skin(o,j,points)
-            if f.length<.68:continue
-            east=abs(points[j][0]+343)<.001 and abs(points[j+1][0]+343)<.001
-            # The upper edge of the foundation is the outdoor walking plane.
-            if bottom+height>o['base_y'] and bottom+height>LANDING-o['pos'][1]+1.:
-                parapet(f,bottom+height,top=.23)
-            if east and levels==1:continue
-            if east:
-                # Clear the middle pair of leaves at the east vestibule.
-                for u,v in [(.21,f.c-1.23),(f.c+1.23,f.length-.21)]:
-                    panes(f,u,v,bottom+.21,bottom+height-.14,8,3,q=.125)
-                panes(f,f.c-1.23,f.c+1.23,bottom+2.6,bottom+height-.14,2,3,q=.125)
-                continue
-            count=max(1,round(f.length/3.96))
-            spacing=f.length/count
-            for row in range(levels):
-                start=bottom+pitch*row
-                f.slab(f.c,start+.25,f.length,.136,.248,'d2d5d1',.041,12)
-                for bay in range(count):
-                    centre=(bay+.5)*spacing
-                    width=spacing-(.41 if f.length>4 else .137)
-                    if width<.21:continue
-                    panes(f,centre-width/2,centre+width/2,start+.849,start+pitch-.476,
-                          3 if width>2.5 else 1,1,q=.105)
-                    f.slab(centre,start+.791,width+.09,.127,.227,'bdc4c2',.107,12)
-                    f.slab(centre,start+pitch-1.123,width,.049,.042,'596872',.133,12)
-
-def frontage(o,cap,main,crown,annex):
-    from architecture import parts
-    from roofs import faces
-    cladding(o,B[ID],cap-4.21,4.21,1)
-    cladding(o,main,cap,13.65,3)
-    cladding(o,crown,cap+13.65,4.11,1)
-    for wing in parts(annex):cladding(o,wing,cap,8.88,2)
-    x=ENTRY[0]-PIVOT[0]
-    # Freestanding lintel and a true round skylight above the main steps.
-    roof=rect(x-.033,-14.4,x+7.08,14.4).difference(Point(x+3.54,0).buffer(2.84,quad_segs=12))
-    for pts in faces(roof):
-        tri(*[(u,cap+13.374,v) for u,v in pts[::-1]],'e6e7e4',12)
-        tri(*[(u,cap+12.841,v) for u,v in pts],'d8d8d5',12)
-    for edge in (roof.exterior,*roof.interiors):
-        for (a,b),(c,d) in zip(edge.coords,list(edge.coords)[1:]):
-            quad((a,cap+12.841,b),(c,cap+12.841,d),(c,cap+13.374,d),(a,cap+13.374,b),'eeefeb',17)
-    for s in [-1,1]:
-        for j in range(3):
-            z=s*(9.53+j*1.965)
-            box(x+6.34,cap+6.42,z,.944,12.84,.873,'f4f3ee',17)
-        box(x+3.043,cap+6.42,s*14.061,6.26,12.84,.478,'e7e8e6',17)
-        box(x+.34,cap+4.48,s*1.289,.447,8.96,.18,'485968',12)
-    box(x+.145,cap+2.596,0,.22,.103,2.44,'38484f',12)
-    sign('宁学楼',x+.319,cap+2.907,-4.376,.416,'fff2cc',-pi/2)
-    box(x+.22,cap+2.893,-4.376,.123,.824,1.81,'42342d',12)
-    return o
-
 def apply():
     B[ID]=orient(floor_plate(1),1.)
     names[ID]='N楼'
@@ -138,8 +76,9 @@ def build():
        courts=[list(w.exterior.coords)[:-1] for w in wells],entry_level=1,
        entrance_xyz=[ENTRY[0],LANDING,ENTRY[1]],lecture_centre=[ENTRY[0]-56.468,CENTRE_Z-60.11])
     if not ART.exists():
+        from .ning_elevations import frontage
         o['decor_end']=len(o['verts'])
-        return frontage(o,cap,main,crown,annex)
+        return frontage(o,cap,B[ID],main,crown,annex)
     with np.load(ART) as src:
         visible=src['exterior'].copy()
         visible[:,:3]+=shift
