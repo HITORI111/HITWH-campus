@@ -1,19 +1,21 @@
 # 山海之间 · 哈工大（威海）校园漫游
 
-0.7 室内版用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园及部分校舍内部。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
+0.8 版用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园及部分校舍内部。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
+
+[目标](GOAL.md) · [待办](TODO.md) · [核验记录](DONE.md)
 
 ## 下载游戏
 
 去 [GitHub Releases 最新版](https://github.com/HITORI111/HITWH-campus/releases/latest) 展开 **Assets**。只需下载自己系统对应的一个 ZIP。游戏自带运行环境和校园地图，不需要另外安装 Godot、Python 或 Blender。
 
-| 电脑 | 0.7 直接下载 | 解压后打开 |
+| 电脑 | 0.8 直接下载 | 解压后打开 |
 | --- | --- | --- |
-| Windows 10 / 11，Intel 或 AMD x64 | [HITWH-0.7-Windows-x64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/HITWH-0.7-Windows-x64.zip) | `HITWH.exe` |
-| macOS 13 或更新版本，Apple 芯片（M 系列） | [HITWH-0.7-macOS-arm64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/HITWH-0.7-macOS-arm64.zip) | `威海校园.app` |
+| Windows 10 / 11，Intel 或 AMD x64 | [HITWH-0.8-Windows-x64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.8/HITWH-0.8-Windows-x64.zip) | `HITWH.exe` |
+| macOS 13 或更新版本，Apple 芯片（M 系列） | [HITWH-0.8-macOS-arm64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.8/HITWH-0.8-macOS-arm64.zip) | `威海校园.app` |
 
-[查看 0.7 发布页](https://github.com/HITORI111/HITWH-campus/releases/tag/v0.7) · [查看 40 张实机画面](https://hitori111.github.io/HITWH-campus/) · [查看 SHA-256 校验值](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/SHA256SUMS.txt)
+[查看 0.8 发布页](https://github.com/HITORI111/HITWH-campus/releases/tag/v0.8) · [查看历史实机画面](https://hitori111.github.io/HITWH-campus/) · [查看 SHA-256 校验值](https://github.com/HITORI111/HITWH-campus/releases/download/v0.8/SHA256SUMS.txt)
 
-GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提供源码。想直接玩，请选上表的压缩包。0.7 没有提供 Intel Mac 或 Windows ARM64 原生安装包。
+GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提供源码。想直接玩，请选上表的压缩包。0.8 没有提供 Intel Mac 或 Windows ARM64 原生安装包。
 
 [安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [GitHub 提交规范](CONTRIBUTING.md) · [版本发布](#打包和发布)
 
@@ -24,7 +26,7 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 ### Windows
 
 1. 在“设置 → 系统 → 系统信息”或“关于”中查看“系统类型”，确认电脑使用 x64 处理器和 64 位 Windows。
-2. 右键下载的 ZIP，选择**全部解压**。请先完整解压，再进入解压出的 `HITWH-0.7` 文件夹。
+2. 右键下载的 ZIP，选择**全部解压**。请先完整解压，再进入解压出的 `HITWH-0.8` 文件夹。
 3. 双击 **HITWH.exe**。系统隐藏扩展名时，选择类型为“应用程序”的 HITWH。请保留同目录的 `HITWH.pck`、说明和许可文件。移动游戏时整个文件夹一起移动。也可以给 EXE 创建桌面快捷方式。
 4. 窗口打开后，等校园和界面出现再操作。用鼠标左键单击画面即可继续控制角色。
 
@@ -52,7 +54,7 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 | 地图、退出游戏 | M，点击右下角“退出漫游” |
 | 返回日月湖广场 | R |
 | 室外跳跃、飞行或落地 | 空格跳跃，Tab 切换飞行，空格升高、Q 下降。到空地上方再落地 |
-| 室内看楼层图 | M 打开，↑ ↓ 翻页。上楼要实际走楼梯 |
+| 室内看楼层图 | M 打开，↑ ↓ 翻页。可走楼梯，或在客梯、扶梯前按 F |
 | 季节、昼夜、降雪 | T、N、F4 |
 | 活动、剧情跟踪、换装 | E、J、C |
 | 画质、帧时间、全屏、隐藏界面 | L、F3、F11、H |
@@ -62,7 +64,7 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 
 ### 更新与存档
 
-新版请解压到新目录，先确认能运行再移走旧版。两个平台的存档都在游戏目录之外。剧情保存在 `story.json`，角色装扮保存在 `campus-look-06.json`，画质设置保存在 `render-06.cfg`。0.7 沿用旧文件名。所在位置、门的开关、借书和取餐状态不跨次保存。
+新版请解压到新目录，先确认能运行再移走旧版。两个平台的存档都在游戏目录之外。剧情保存在 `story.json`，角色装扮保存在 `campus-look-06.json`，画质设置保存在 `render-06.cfg`。0.8 沿用旧文件名。所在位置、门的开关、借书和取餐状态不跨次保存。
 
 - Windows 按 `Win + R`，粘贴 `%APPDATA%\Godot\app_userdata\山海之间 · 哈工大（威海）`。
 - Mac 在 Finder 按 `Command + Shift + G`，粘贴 `~/Library/Application Support/Godot/app_userdata/山海之间 · 哈工大（威海）`。
@@ -92,13 +94,13 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 Windows PowerShell
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\HITWH-0.7-Windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\HITWH-0.8-Windows-x64.zip
 ```
 
 macOS 终端
 
 ```sh
-shasum -a 256 HITWH-0.7-macOS-arm64.zip
+shasum -a 256 HITWH-0.8-macOS-arm64.zip
 ```
 
 </details>
@@ -107,16 +109,22 @@ shasum -a 256 HITWH-0.7-macOS-arm64.zip
 
 | 楼栋 | 本版能走的区域 | 可以试的操作 |
 | --- | --- | --- |
-| M、G 楼 | M 楼四层 20 间，G 楼两层 6 间，均有两端楼梯 | 打开教室门，到讲台按 F 切换投影。G202 为报告厅 |
-| N 楼 | N114、N116、N335、N337，二层仅作通行 | 通过北侧入口上三层，原室外架空通道保留 |
-| 图书馆 | 大台阶接二层中庭、服务台、报告厅，沿中庭楼梯到三层 | 在书架端部借书，去阅览桌阅读，在自助机归还 |
-| 学子餐厅 | 一层正厅及临窗侧厅 | 窗口取餐，到座位按 F 放下餐盘，再按 F 用餐，到入口旁回收 |
-| 六公寓 | 首层中厅东西两翼、两间自习室和三处洗漱卫生区 | 穿楼玻璃门自动感应，也能手动开关。侧门可进走廊 |
-| 十二至十四公寓 | 十二公寓两翼、十三 A/B、十四 A/B/C 的首层 | 床下阅读灯、洗漱槽、洗衣机。十三公寓集中淋浴，十四公寓示例寝室带卫浴 |
+| 学子餐厅 | 一楼正厅、木屋卡座、面包房、水果超市和西餐区，二楼饺子园，三楼称重区和清真餐厅，四楼自选区和团圆厅 | 窗口按 F 取餐，对准座位按 F 坐下，再按 F 用餐。起身后到回收台按 F 归还餐盘 |
+| M、G 楼 | 明学楼四层 20 间，功学楼两层 6 间，均有两端楼梯 | 进 M104 或 G202，到讲台按 F 切换投影，再对准座位按 F 入座。左右键换座 |
+| 宁学楼 | 五层、双庭、二层东厅、N229 报告厅和南北廊 | 东门进二层，可乘梯到其他楼层 |
+| 其他教学科研楼 | A 至 F、探学楼、主楼、研学楼和探海楼的代表区域 | 走访教室和展廊。主楼和研学楼也有客梯 |
+| 图书馆 | 大台阶接二层中庭、服务台、报告厅，沿中庭楼梯到三层 | 书架端借书，阅览桌前阅读，自助机归还 |
+| 六、十二公寓 | 两翼均可走到六层。六公寓有六人寝室、通长书桌和两组上下铺 | 两道中厅门分别按 F 开关。到寝室内试阅读灯 |
+| 十三、十四公寓 | 首层公共区、楼上自习和寝室区，五栋均可上十三层 | 首层到二层乘梯，二至十三层也可走楼梯。去 13 层按 1、3，返回首层按 1 再按回车 |
+| 其他公寓 | 书院门厅、走廊、自习与示例寝室 | 沿走廊到折返楼梯，按 M 看楼层图 |
 
-**还原范围**　13 处入口对应 12 栋楼，六公寓两翼分列。表中房间数量为本版建模量。门牌、部分窗侧和功能分区有实拍或校方资料支持，房间次序、门扇动作、座位间距、窗口菜单和部分设施位置按游戏需要拟合。两栋十三公寓共用一套布局，三栋十四公寓共用另一套。楼层图仅供游戏使用。
+按 **B → 9**，选地点后按回车到门前。普通门用 **F** 手动开关。扶梯对准梯口按 **F**，客梯按 **F** 后点选楼层，或用方向键选择再按回车。选层时 Esc 取消，乘梯中 Esc 跳过行程。座位上按 F 或 WASD 起身。
+
+**还原范围**　33 处入口对应 32 栋楼，六公寓两翼分列。默认构建直接用仓库中的代码和输入生成游戏。部分教学楼与宿舍共用房型，房间位置、席位数量和菜单按游戏需要拟合。四楼团圆厅表现的是往年场景，楼层图仅供游戏使用。
 
 室内暂不支持飞行和跳跃。门、取餐和借书状态在当前室内卸载时清空。原有剧情、衣着和画质设置仍使用各自的存档。
+
+以下三图为 0.7 的历史画面。
 
 | M204 | G202 | 学子餐厅 |
 | --- | --- | --- |
@@ -124,14 +132,16 @@ shasum -a 256 HITWH-0.7-macOS-arm64.zip
 
 ## 这一版可以看什么
 
+- 按 **2** 到南门，看三拱、铁艺、门房和夜间照明。17 栋公寓中有 1,260 扇窗加入床架、台灯、盆栽等近景陈设。
+
 补拍地图的 79 个校内编号已逐栋核对。6 个校外编号保留作背景，未列入本轮复核。图像只能辨认屋顶和轮廓的楼，保留可替换的估计外形。
 
-- 按 **B → 北区生活 → 六公寓玻璃门**，穿过两组感应玻璃门和小中厅，到达内院。实际开门形式尚待核实。
+- 按 **B → 北区生活 → 六公寓玻璃门**，对准两道玻璃门分别按 F 开门，穿过中厅到达内院。
 - 走到九公寓前，隔着学子路看学子餐厅正门。按 **P** 在后面两处快递棚之间切换。
 - 按 **5** 查看十四公寓。十二公寓侧路与通向十三公寓的坡道分层。七公寓正门改在东面中心。
 - 主楼后有连桥和下层车道。按 **B** 查看主楼北坡、校史馆、研学楼、大服穿廊和教学区的独立视角。
 
-## 场景预览
+## 场景预览（0.7）
 
 | 学子路与远遥路口 | 大学生活动中心 |
 | --- | --- |
@@ -199,7 +209,7 @@ shasum -a 256 -c SHA256SUMS.txt
 如果已有 [Godot 4.8 标准导出模板](https://godotengine.org/download/archive/4.8-stable/)，将环境变量 `GODOT_TPZ` 指向该 `.tpz` 文件即可。脚本只提取 Windows x64 导出所需的文件。Mac 上会测试解压后的应用和 Windows 的资源包。要复核 Windows 原生程序，可在 Windows 的仓库根目录执行下面的命令。
 
 ```powershell
-python -B tools/verify_release.py .\dist\releases\HITWH-0.7-Windows-x64.zip
+python -B tools/verify_release.py .\dist\releases\HITWH-0.8-Windows-x64.zip
 ```
 
 在 Windows 电脑的项目根目录中也可以用 `python -B tools/build_release.py --target windows` 独立生成并验证 Windows ZIP。

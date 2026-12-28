@@ -16,6 +16,22 @@ func _walk(frames:int):
 	for j in frames:
 		m._step(Vector3.FORWARD,true,1./60.)
 
+# The same W walk now waits for a visible prompt at each closed door.
+# Charge waiting time separately so it cannot disguise a blocked approach.
+func _through_door(close:bool)->bool:
+	m.nearby()
+	var choice:Dictionary=m.focus.shown
+	if choice.get("kind")!="lobby" or choice.rec.open!=close:return false
+	q.check(choice.prompt.begins_with("F") and choice.action==("关闭玻璃门" if close else "打开玻璃门"),"manual door prompt")
+	var key:=InputEventKey.new()
+	key.keycode=KEY_F
+	key.pressed=true
+	m.handle_input(key)
+	m.inspect()
+	for j in 26:m._step(Vector3.ZERO,false,1./60.)
+	q.check(choice.rec.open!=close and choice.rec.amount==(0. if close else 1.),"F did not finish "+choice.id)
+	return true
+
 func run(owner_test,main):
 	q=owner_test
 	m=main
@@ -76,11 +92,20 @@ func run(owner_test,main):
 		if site.id=="n_entry":
 			m._place(-315,-592.5,PI/2,.015)
 			start=m.walker.position
-			_walk(360)
-			q.check(m.walker.position.x < -386.8 and not w.inside_building(m.walker.position),"obstructed N hall")
-			print("N portico passage ",start," to ",m.walker.position)
+			if not w.data.nodes.any(func(n):return n.id=="174337608" and n.has("entrance_xyz")):
+				_walk(360)
+				q.check(m.walker.position.x < -386.8 and not w.inside_building(m.walker.position),"obstructed N hall")
+				_walk(64)
+				q.check(m.walker.position.x > -390.,"N office wall missing")
+				continue
+			_walk(195)
+			m._view()
+			m.nearby()
+			q.check(absf(m.walker.position.x+342.67)<.133 and not w.inside_building(m.walker.position),"N east door threshold")
+			q.check(m.focus.shown.get("id","")=="door.n","N east door has no F action")
+			q.check(absf(m.walker.position.y-23.636)<.031,"N 2F east landing did not match the stairs "+str(m.walker.position))
 			_walk(64)
-			q.check(m.walker.position.x > -390.,"N office wall missing")
+			q.check(m.walker.position.x > -343.,"walked through closed N door")
 		elif site.group==2:
 			var gate:Node3D=w.registry["gate" if site.id=="south_gate" else site.id]
 			_walk(138)
@@ -122,7 +147,9 @@ func terrain_checks():
 		var mismatch:=false
 		var entered:=false
 		var lofted:=0.
+		var opened:=0
 		for j in range(route[4]):
+			if route[0]=="six" and _through_door(false):opened+=1
 			_walk(1)
 			var p:Vector3=m.walker.position
 			if w.inside_building(p):mismatch=true
@@ -147,7 +174,18 @@ func terrain_checks():
 		if str(route[0]).ends_with("7"):q.check(level< -2.31,"No 7 has no drop")
 		if route[0]=="six":q.check(m.zones.dispatch("six.court","inspect"),"missed inner yard")
 		m.yaw+=PI
-		_walk(route[4])
+		if route[0]=="six":
+			q.check(opened==2,"did not discover both lobby doors")
+			var closed:=0
+			for j in range(route[4]):
+				_walk(1)
+				for door in w.doors.pairs:
+					if door.open and door.frame.to_local(m.walker.position).z< -1.:
+						m.yaw-=PI
+						if _through_door(true):closed+=1
+						m.yaw+=PI
+			q.check(closed==2,"return walk did not close both doors")
+		else:_walk(route[4])
 		q.check(m.walker.position.distance_to(first)<.22,"not reversible "+route[0])
 	q.check(delta<.004,"physics floor mismatch")
 	print("Terrain collider rays ",sampled," worst difference ",delta," m")

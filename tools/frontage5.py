@@ -575,6 +575,7 @@ def enhance(o,i):
         import ball_hall
         return ball_hall.detail(o)
     if i==NORTH:
+        if 'entrance_xyz' in o:return None  # Rebuilt shell includes its glazing grid.
         import ning_details
         return ning_details.detail(o)
     if i not in TARGETS:return None

@@ -13,13 +13,14 @@ def check_player(command, cwd, label):
     with tempfile.TemporaryDirectory(prefix="hitwh-qa-") as logs:
         log = Path(logs) / "engine.log"
         args = [*command, "--headless", "--fixed-fps", "60", "--quit-after", "9000",
-                "--log-file", log.as_posix(), "--", "--verify", "--ridge-width"]
+                "--log-file", log.as_posix(), "--", "--verify", "--ridge-width", "--all-stops"]
         result = subprocess.run(args, cwd=cwd, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=420)
         output = result.stdout.decode("utf-8", "replace")
         report = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
         text = output + "\n" + report
-        checks = (r"(?m)^WORLD LOADED \d+", r"(?m)^Indoor (\d+) / \1 sites,",
+        checks = (r"(?m)^WORLD LOADED \d+", r"(?m)^Indoor 33 / 33 sites,",
+                  r"(?m)^DINING:", r"(?m)^CLASS: M104", r"(?m)^TRANSIT: 85 lift arrivals, 8 escalator rides",
                   r"(?m)^SAVE:", r"(?m)^TRANSITIONS ", r"(?m)^FAILURES: 0\s*$")
         if (result.returncode or not all(re.search(pattern, text) for pattern in checks)
                 or re.search(r"(?im)^(?:SCRIPT |FATAL )?ERROR:|^FAILURES: [1-9]", text)):
@@ -27,7 +28,7 @@ def check_player(command, cwd, label):
             raise RuntimeError(f"{label} failed or missing completion markers ({result.returncode})")
         print(label, "OK")
         for line in (report or output).splitlines():
-            if line.startswith(("WORLD LOADED ", "Indoor ", "FAILURES:", "SAVE:", "TRANSITIONS ")):
+            if line.startswith(("WORLD LOADED ", "Indoor ", "FAILURES:", "SAVE:", "TRANSITIONS ", "TRANSIT:", "CLASS:", "DINING:")):
                 print(line)
 
 

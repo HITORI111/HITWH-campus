@@ -3,6 +3,7 @@ The stair edges are visible in the 233.9 / 234.96 s flight. The physical
 pitch, rise and continuation under the glass are estimates in map metres.
 """
 import numpy as np
+REFERENCE=True  # Five-storey B19 is also built from code on a clean checkout.
 WEST,EAST=-336.,-332.
 LEFT,RIGHT=-604.08,-573.96
 BASE=22.50
@@ -24,6 +25,15 @@ def grade(h,x,z):
     t=np.clip((EAST-d)/(EAST-WEST),0.,1.)
     target=BASE+RISE*t
     h[sl]+=blend*(target-h[sl])
+    if not REFERENCE:return h
+    # The 1F south entrance sits 4.21 m below the 2F east threshold.
+    # Blend only along the exposed lower wings. Keep the east apron fixed.
+    sl=np.s_[1100-682:1101-536,800-491:801-343]
+    u=x[:,sl[1]];v=z[sl[0],:]
+    side=ramp(-490.,-467.,u)*ramp(-346.,-376.,u)
+    lower=ramp(-615.,-569.,v)*ramp(-537.,-554.,v)
+    west=ramp(-431.,-459.,u)*ramp(-642.,-625.,v)*ramp(-537.,-554.,v)
+    h[sl]+=side*np.maximum(lower,west)*(BASE+RISE-4.80-h[sl])
     return h
 
 def steps(site):

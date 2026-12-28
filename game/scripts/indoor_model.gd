@@ -20,11 +20,14 @@ var dark:=-1
 var season:=-1
 var detail:=-1
 var source
+var study
+var lift_rig:Dictionary={}
 var record:Dictionary
 var layout:Dictionary
 var shapes:Dictionary={}
 var floor_ray:=PhysicsRayQueryParameters3D.new()
 var floor_space:PhysicsDirectSpaceState3D
+var placards:Dictionary={}
 var facing:Transform3D
 var moving:Array[Dictionary]=[]
 var blackout:StandardMaterial3D
@@ -48,10 +51,10 @@ func _chunk(stream:FileAccess,info:Array,offset:int)->PackedByteArray:
 	stream.seek(start)
 	return stream.get_buffer(size).decompress(total,FileAccess.COMPRESSION_DEFLATE)
 
-func _piece(stream:FileAccess,part:Dictionary)->bool:
+func mesh_for(stream:FileAccess,part:Dictionary)->ArrayMesh:
 	var n:=int(part.buffer[0])
 	var data:=_chunk(stream,part.buffer,1)
-	if data.size()!=n*40 or n<3:return false
+	if data.size()!=n*40 or n<3:return null
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=source._field(data,0,n,12,PackedVector3Array())
@@ -59,6 +62,11 @@ func _piece(stream:FileAccess,part:Dictionary)->bool:
 	arrays[Mesh.ARRAY_COLOR]=source._field(data,24*n,n,16,PackedColorArray())
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+func _piece(stream:FileAccess,part:Dictionary)->bool:
+	var mesh:=mesh_for(stream,part)
+	if mesh==null:return false
 	mesh.surface_set_material(0,glass if part.glass else material)
 	var id:String=part.name
 	if id.begins_with("leaf."):
@@ -127,8 +135,8 @@ func _collisions():
 		var a:float=row[5]
 		var b:=Basis(Vector3.UP,row[6])*Basis(Vector3.RIGHT,atan(a))
 		_box(floor_body,pos(row)-b.y*.025,b,Vector3(row[3],.05,row[4]*sqrt(1.+a*a)))
-	if not layout.faces.is_empty():
-		var tris:=PackedVector3Array()
+	if study!=null or not layout.faces.is_empty():
+		var tris:PackedVector3Array=study.faces if study!=null else PackedVector3Array()
 		for v in layout.faces:tris.append(pos(v))
 		var shape:=ConcavePolygonShape3D.new()
 		shape.backface_collision=true
@@ -136,6 +144,15 @@ func _collisions():
 		var obj:=CollisionShape3D.new()
 		obj.shape=shape
 		floor_body.add_child(obj)
+	if study!=null and not study.walls.is_empty():
+		# Camera and line-of-sight probes include STEP. The capsule itself
+		# only uses WALL, with its floor support limited to navigable cells.
+		var shell:=ConcavePolygonShape3D.new()
+		shell.backface_collision=true
+		shell.set_faces(study.walls)
+		var boundary:=CollisionShape3D.new()
+		boundary.shape=shell
+		floor_body.add_child(boundary)
 	floor_ray.collision_mask=STEP
 	floor_ray.hit_back_faces=true
 
@@ -153,7 +170,16 @@ func _label(item:Array):
 	label.visibility_range_end=item[7]
 	label.visibility_range_end_margin=1.
 	label.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_finish(_group(item[8]),label,ROOM)
+	var parent:=_group(item[8])
+	if layout.has("repeat"):
+		var ix:=clampi(floori(item[2]/layout.repeat),0,layout.floors.size()-1)
+		if not placards.has(ix):
+			var bundle:=Node3D.new()
+			bundle.visible=ix==0
+			parent.add_child(bundle)
+			placards[ix]=bundle
+		parent=placards[ix]
+	_finish(parent,label,ROOM)
 
 func _door(rec:Dictionary,is_front:bool):
 	var node:=Node3D.new()
@@ -173,6 +199,7 @@ func _door(rec:Dictionary,is_front:bool):
 			_draw(body,mesh,TRANSOM if is_front else ROOM)
 		door.bodies.append(body)
 	doors[rec.id]=door
+	if layout.has("repeat"):node.visible=int(rec.level)==0
 	if is_front:front=door
 	_slide(door,0.)
 
@@ -202,7 +229,7 @@ func toggle(d:Dictionary,feet:Vector3)->bool:
 func advance(feet:Vector3,dt:float):
 	for i in range(moving.size()-1,-1,-1):
 		var door:Dictionary=moving[i]
-		if not door.open and _occupied(door,feet):door.open=true
+		if not door.open and _occupied(door,feet):continue
 		var end:=1. if door.open else 0.
 		_slide(door,move_toward(door.progress,end,dt*(2.41 if door.entry else 3.1)))
 		if door.progress==end:moving.remove_at(i)
@@ -218,6 +245,30 @@ func _screen(item:Dictionary):
 	var inst:=_draw(root,mesh)
 	inst.position=pos(item.data.screen)
 	inst.rotation.y=item.angle
+	if item.data.get("projection",false):
+		var slide:=ShaderMaterial.new()
+		slide.shader=preload("res://scripts/lecture.gdshader")
+		slide.set_shader_parameter("aspect",mesh.size.x/mesh.size.y)
+		mesh.material=slide
+		for line in [
+			["大 学 物 理     /     运动学",.054,.93,.063,"fff7e7"],
+			[item.id.get_slice(".",0),.864,.93,.061,"fff7e7"],
+			["匀速圆周运动",.082,.623,.112,"123f46"],
+			["x = r cos(ωt)",.086,.399,.083,"21505a"],
+			["y = r sin(ωt)",.086,.249,.083,"21505a"],
+			["x",.925,.412,.055,"284446"],["y",.775,.802,.055,"284446"]]:
+			var label:=Label3D.new()
+			label.font=source.font
+			label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+			label.outline_size=0
+			label.modulate=Color(line[4])
+			label.font_size=96
+			label.pixel_size=mesh.size.y*line[3]/96.
+			label.position=Vector3((line[1]-.5)*mesh.size.x,(line[2]-.5)*mesh.size.y,.009)
+			label.double_sided=false
+			label.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			_finish(inst,label,ROOM)
+			label.text=line[0]
 	inst.visible=false
 	screens[item.id]=inst
 
@@ -225,7 +276,8 @@ func begin(site,entry:Dictionary,plan:Dictionary)->bool:
 	record=entry
 	source=site
 	layout=plan
-	loading=FileAccess.open("res://data/interiors.bin",FileAccess.READ)
+	if plan.has("chunk"):study=preload("res://scripts/study_model.gd").new()
+	loading=FileAccess.open("res://data/studies.bin" if study!=null else "res://data/interiors.bin",FileAccess.READ)
 	if loading==null:return false
 	root=Node3D.new()
 	root.name="Interior"
@@ -234,18 +286,22 @@ func begin(site,entry:Dictionary,plan:Dictionary)->bool:
 	root.rotation.y=entry.yaw
 	facing=site.registry[entry.host].global_transform*root.transform
 	material.shader=PAINT
+	material.set_shader_parameter("aged",entry.key.begins_with("d6"))
+	material.set_shader_parameter("dining",entry.key=="food")
+	material.set_shader_parameter("repeat_height",float(plan.get("repeat",0.)))
 	glass.shader=GLASS
 	weather()
 	return true
 
 func _lightmap()->bool:
 	var ao:=_chunk(loading,layout.occlusion,0)
-	var count:int=layout.floors.size()
+	var count:int=layout.get("lit_floors",layout.floors.size())
 	if ao.size()!=512*512*count*3:return false
 	var img:=Image.create_from_data(512,512*count,false,Image.FORMAT_RGB8,ao)
 	var bounds:Array=layout.bounds
 	var breaks:=Vector4(1000,1000,1000,1000)
-	for i in count:breaks[i]=layout.floors[i][1]
+	for i in mini(count,4):breaks[i]=layout.floors[i][1]
+	if count>4:material.set_shader_parameter("story_pitch",float(layout.floors[2][1]-layout.floors[1][1]))
 	material.set_shader_parameter("baked",ImageTexture.create_from_image(img))
 	material.set_shader_parameter("limits",Vector4(bounds[0],bounds[1],bounds[2],bounds[3]))
 	material.set_shader_parameter("elevation",breaks)
@@ -259,7 +315,17 @@ func prepare(budget_us:int)->bool:
 	var deadline:=Time.get_ticks_usec()+budget_us
 	while not ready:
 		if stage==0:
-			if not _lightmap():return false
+			if study!=null:
+				if not study.prepare(self,deadline):return false
+				if study.progress<4:return true
+				material.set_shader_parameter("limits",Vector4(-100,-100,200,200))
+				material.set_shader_parameter("decks",1.)
+				material.set_shader_parameter("to_room",facing.affine_inverse())
+				material.set_shader_parameter("baked",ImageTexture.create_from_image(Image.create_empty(1,1,false,Image.FORMAT_RGB8)))
+				if layout.has("occlusion") and not _lightmap():return false
+				dark=-1
+				weather()
+			elif not _lightmap():return false
 			stage=1
 		elif stage==1 and cursor<layout.parts.size():
 			if not _piece(loading,layout.parts[cursor]):return false
@@ -289,9 +355,15 @@ func prepare(budget_us:int)->bool:
 			cursor+=1
 		else:
 			_door({"id":"exit","title":record.title,"mesh":layout.frame,"p":[0,0,0],"angle":.0,
-				"width":layout.entry[0],"height":layout.entry[1],"level":0,"locked":false},true)
+				"width":layout.entry[0],"height":layout.entry[1],"level":layout.get("entry_level",0),"locked":false},true)
 			for it in layout.items:
 				if it.kind=="lecture":_screen(it)
+			for lift in layout.get("lifts",[]):
+				if not lift.has("groups"):continue
+				lift_rig[lift.id]=[]
+				for row in lift.groups:
+					var group:Node3D=rooms[row[0]]
+					lift_rig[lift.id].append([group,row[1],int(row[2]),int(row[3]),group.position])
 			ready=true
 		if Time.get_ticks_usec()>deadline:break
 	return true
@@ -307,6 +379,9 @@ func weather():
 	dark=int(source.dark)
 	season=source.season
 	detail=int(source.trial_on)
+	if study!=null and study.progress>=4:
+		study.solid.set_shader_parameter("dark",float(dark))
+		study.solid.set_shader_parameter("season",float(season))
 	material.set_shader_parameter("dark",float(dark))
 	material.set_shader_parameter("season",float(season))
 	material.set_shader_parameter("full",detail==1)
@@ -325,8 +400,11 @@ func dispose():
 	templates.clear()
 	doors.clear()
 	rooms.clear()
+	lift_rig.clear()
 	moving.clear()
 	screens.clear()
 	shapes.clear()
+	placards.clear()
 	floor_space=null
+	study=null
 	source=null

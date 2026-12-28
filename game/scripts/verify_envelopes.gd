@@ -74,6 +74,9 @@ func run(test,main):
 			p.y=maxf(rec.cap_y*.4,rec.base_y+.4)
 			qa.check(touches(base.to_global(p),rec.id),"empty prism "+rec.id)
 			volumes+=1
+		if rec.id=="174337608" and rec.has("entrance_xyz"):
+			upper_expected[rec.id]=3
+			qa.check(rec.levels==5 and rec.courts.size()==2 and rec.entry_level==1,"B19 five levels, two courts, east landing")
 		if upper_expected.has(rec.id):
 			qa.check(rec.get("upper_tiers",[]).size()==upper_expected[rec.id],"wing count "+rec.id)
 			upper_expected.erase(rec.id)

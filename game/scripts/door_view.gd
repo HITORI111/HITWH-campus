@@ -75,7 +75,7 @@ func dispose():
 
 static func lobby_frame(host:Node3D,pose:Transform3D,title:String,font:Font)->Node3D:
 	# An idle side door must read as a door, even before the wing loads.
-	# Original wall and automatic through doors retain their own collisions.
+	# Original wall and manual through doors retain their own collisions.
 	var base:=Node3D.new()
 	host.add_child(base)
 	base.global_transform=pose
@@ -164,3 +164,58 @@ static func warmup(site:Node):
 			batch.multimesh=multi
 			tile.add_child(batch)
 	RenderingServer.frame_post_draw.connect(tile.queue_free,CONNECT_ONE_SHOT)
+
+static func idle_portal(host:Node3D,pose:Transform3D,w:float,h:float,caption:String,font:Font)->Node3D:
+	# A glass threshold must already be visible before the interactive room
+	# is streamed. The static surround remains after its leaves are replaced.
+	var surround:=Node3D.new()
+	host.add_child(surround)
+	surround.global_transform=pose
+	var pair:=Node3D.new()
+	surround.add_child(pair)
+	var clear:=caption.is_empty()
+	var parts:=[]
+	var grey:=Color("35444a")
+	var trim:=Color("a8b3b1")
+	for side in [-1.,1.]:
+		parts.append([surround,Vector3(side*(w*.5+.052),h*.5,-.042),Vector3(.103,h,.173),grey])
+		parts.append([pair,Vector3(side*w*.25,h*.5,0),Vector3(w*.5-.053,h-.093,.017),
+			Color(.286,.424,.475,.245) if clear else Color("385560")])
+		parts.append([pair,Vector3(side*.028,h*.5,.016),Vector3(.056,h,.046),grey])
+		parts.append([pair,Vector3(side*.119,1.19,.064),Vector3(.036,.636,.04),trim])
+		for y in [.879,1.493]:parts.append([pair,Vector3(side*.119,y,.034),Vector3(.047,.043,.074),grey])
+	for y in [.056,h-.047]:
+		parts.append([pair,Vector3(0,y,.016),Vector3(w,.092,.051),grey])
+	parts.append([pair,Vector3(0,1.083,.024),Vector3(w,.054,.019),Color("306577")])
+	parts.append([surround,Vector3(0,h+.061,-.047),Vector3(w+.214,.122,.204),grey])
+	if not clear:
+		for s in [-1.,1.]:
+			parts.append([surround,Vector3(s*(w*.5+.152),h*.5,-.112),Vector3(.157,h,.46),trim])
+		parts.append([surround,Vector3(0,h+.327,-.107),Vector3(w+.463,.442,.396),Color("244e56")])
+		parts.append([surround,Vector3(0,h+.604,.192),Vector3(w+.872,.113,1.003),trim])
+		var signboard:=Label3D.new()
+		signboard.font=font
+		signboard.text=caption
+		signboard.pixel_size=.232/92.
+		signboard.font_size=92
+		signboard.position=Vector3(0,h+.33,.107)
+		signboard.outline_size=0
+		surround.add_child(signboard)
+	var paints:={}
+	for part in parts:
+		var color:Color=part[3]
+		if not paints.has(color):
+			var paint:=StandardMaterial3D.new()
+			paint.albedo_color=color
+			if color.a<1.:paint.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+			paint.roughness=.235
+			paints[color]=paint
+		var item:=MeshInstance3D.new()
+		var mesh:=BoxMesh.new()
+		mesh.size=part[2]
+		mesh.material=paints[color]
+		item.mesh=mesh
+		item.position=part[1]
+		item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		part[0].add_child(item)
+	return pair

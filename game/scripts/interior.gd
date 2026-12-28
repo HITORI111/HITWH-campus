@@ -9,13 +9,16 @@ const GUIDE:={
 	"n":"一层和三层 · 4 间教室",
 	"lib":"二层中庭 · 三层阅览区",
 	"food":"一层 · 供餐窗口与侧厅",
-	"d6e":"首层 · 东自习室与寝室",
-	"d6w":"首层 · 西自习室与西厅",
-	"d12":"首层 · 拱窗厅与两翼寝室",
+	"d6e":"六层 · 东自习室与寝室",
+	"d6w":"六层 · 西自习室与西厅",
+	"d12":"六层 · 拱窗厅与两翼寝室",
 	"d13":"首层 · 公共淋浴与洗衣房",
 	"d14":"首层 · 寝室卫浴与健身区",
 }
 var app
+var bays:=preload("res://scripts/window_sets.gd").new()
+var seats:=preload("res://scripts/study_seat.gd").new()
+var lift:=preload("res://scripts/lift.gd").new()
 var entries:Dictionary={}
 var markers:Dictionary={}
 var layouts:Dictionary={}
@@ -51,8 +54,24 @@ func setup(main):
 	app.cam.cull_mask=MODEL.OUTSIDE|MODEL.PLAYER|MODEL.TRANSOM
 	var content=JSON.parse_string(FileAccess.get_file_as_string("res://data/interiors.json"))
 	if not content is Dictionary or content.get("version")!=1:return
+	var adapted:Dictionary={"sites":{},"entries":[]}
+	if FileAccess.file_exists("res://data/studies.json") and FileAccess.file_exists("res://data/studies.bin"):
+		var doc=JSON.parse_string(FileAccess.get_file_as_string("res://data/studies.json"))
+		if doc is Dictionary and doc.get("version")==1 and doc.has("sites"):adapted=doc
 	layouts=content.layouts
-	for id in ["m","g","n","lib","food","d6e","d6w","d12","d13a","d13b","d14a","d14b","d14c"]:
+	for k in adapted.sites:
+		var spec:Dictionary=adapted.sites[k]
+		spec.images=adapted.textures
+		layouts[{"apt13a":"d13","apt14a":"d14"}.get(k,k)]=spec
+	bays.setup(app.world,content.get("windows",{}))
+	var order:=["m","g","n","lib","food","d6e","d6w","d12","d13a","d13b","d14a","d14b","d14c"]
+	for rec in content.entries:
+		if rec.key not in order:order.append(rec.key)
+	for rec in adapted.get("entries",[]):
+		if rec.key not in order:
+			order.append(rec.key)
+			content.entries.append(rec)
+	for id in order:
 		var r:Dictionary={}
 		for rec in content.entries:
 			if rec.key==id:r=rec
@@ -60,8 +79,20 @@ func setup(main):
 		entries[r.key]=r
 		if r.key.begins_with("d6"):
 			lobby[r.key]=WINDOW.lobby_frame(app.world.registry[r.host],anchor(r),("东" if r.key=="d6e" else "西")+" 侧 走 廊",app.world.font)
+		if r.key in ["n","d","f"] and (r.key!="n" or layouts.n.get("entry_level",0)==1):
+			var span:Array=layouts[r.layout].entry
+			var label:String={"n":"","d":"D 楼    教学入口","f":"F 楼    实验教室"}[r.key]
+			lobby[r.key]=WINDOW.idle_portal(app.world.registry[r.host],anchor(r),span[0],span[1],label,app.world.font)
+		var hint:String=GUIDE.get(r.layout,"")
+		if r.key=="food" and layouts.food.floors.size()==4:hint="四层 · 扶梯、客梯和特色餐厅"
+		if layouts[r.layout].has("titles"):
+			hint=str(layouts[r.layout].floors.size())+" 层    ·    "+str(layouts[r.layout].titles[layouts[r.layout].entry_level])
+			if r.key=="n":hint="五层 · 东门进二层，双庭、报告厅和客梯"
+			if r.layout in ["d13","d14"]:hint="13 层    ·    自习区、寝室、客梯"
+		elif r.layout in ["d6e","d6w","d12"] and layouts[r.layout].floors.size()==1:
+			hint=hint.replace("六层","首层")
 		var point:={"id":"entry_"+r.key,"group":8,"name":r.title,"target":r.key,
-			"hint":GUIDE[r.layout],"pitch":-.135}
+			"hint":hint,"pitch":-.135}
 		refresh(point)
 		markers[r.key]=app.world.data.tour.size()
 		app.world.data.tour.append(point)
@@ -106,7 +137,7 @@ func _side(value:bool):
 	app.hud.interior=self if inside else null
 	app.hud.refresh_indoor()
 	if inside:
-		level=0
+		level=int(plan.get("entry_level",0))
 		app.hud.notify(active.record.title+"    ·    F 交互    M 楼层图")
 		app.story.tick(app.walker.position,app.cam,true)
 	else:
@@ -114,6 +145,8 @@ func _side(value:bool):
 	crossed.emit(active.record.region,inside)
 
 func reset():
+	lift.reset(self)
+	seats.reset(self)
 	cancel()
 	interval=.0
 	if active==null:return
@@ -211,10 +244,8 @@ func _build(r:Dictionary)->bool:
 		return false
 	active=prepared
 	prepared=null
-	active.attach()
-	window=WINDOW.new()
-	window.create(active)
 	plan=active.layout
+	seats.setup(self)
 	front_key=r.key
 	if lobby.has(front_key):lobby[front_key].visible=false
 	for group in active.rooms:
@@ -227,9 +258,34 @@ func _build(r:Dictionary)->bool:
 			var group:String="class."+a.id
 			if active.rooms.has(group):surfaces[a.id]=active.rooms[group]
 	_update_visibility()
+	active.attach()
+	window=WINDOW.new()
+	window.create(active)
 	return true
 
+func _reading_light():
+	if active==null:return
+	var point:=Vector3(0.,-100.,0.)
+	for item in plan.items:
+		if item.kind=="lamp" and item.data.has("bulb") and state.has(item.id) and item.id==zone+".light":
+			point=MODEL.pos(item.data.bulb)
+			break
+	active.material.set_shader_parameter("reading",point)
+
 func _update_visibility():
+	if plan.has("escalators"):
+		for j in plan.floors.size():
+			active.rooms["canteen."+str(j)].visible=absi(level-j)<=1
+	if not plan.get("lifts",[]).is_empty() or front_key.begins_with("apt"):
+		for j in plan.floors.size():
+			var name:="residence."+str(j)
+			if active.rooms.has(name):active.rooms[name].visible=absi(j-level)<=1
+	if plan.has("repeat"):
+		for k in active.placards:active.placards[k].visible=absi(k-level)<=1
+		for k in plan.floors.size():
+			var storey:String="storey."+str(k)
+			if active.rooms.has(storey):active.rooms[storey].visible=absi(k-level)<=1
+		for door in active.doors.values():door.frame.visible=absi(int(door.spec.level)-level)<=1
 	for id in surfaces:
 		var obj:Node3D=surfaces[id]
 		# A classroom includes its enclosing wall. Keep the envelope and
@@ -259,11 +315,13 @@ func _locate():
 		last_room=zone
 		zone=name
 		level=index
+		if active.study!=null:active.study.show_floor(level)
+		_reading_light()
 		_update_visibility()
 		app.hud.queue_redraw()
 
 func tick(dt:float):
-	if active==null:return
+	if active==null or lift.active():return
 	local=active.root.to_local(app.walker.position)
 	if not inside and passage and not active.front.open and local.z>.546:
 		passage=false
@@ -292,6 +350,22 @@ func camera_limit()->float:
 func _transit(goal:Vector3)->bool:
 	var q:Vector3=active.root.to_local(goal)
 	return absf(q.x)<active.aperture-.321 and q.z> -1. and q.z<.86 and absf(q.y)<.54
+
+func approach_velocity(velocity:Vector3,dt:float)->Vector3:
+	# The capsule can brush an open jamb while the player looks around.
+	# Slide at walking speed until the *whole* capsule fits. Preserve
+	# intentional strafing, stationary poses and the closed-door sweep.
+	if active==null or not active.front.open or active.front.progress<1.:return velocity
+	if inside or passage or app.rise>.002 or dt<=0. or absf(local.y)>.51 or local.z<0. or local.z>1.26:return velocity
+	var limit:float=active.aperture-.349
+	var overlap:float=absf(local.x)-limit
+	if overlap<=.0 or overlap>.169:return velocity
+	var normal:Vector3=active.facing.basis.z
+	var tangent:Vector3=active.facing.basis.x*signf(local.x)
+	var forward:float=-velocity.dot(normal)
+	if forward<=.0 or absf(velocity.dot(tangent))>forward*.16:return velocity
+	var lateral:=minf(overlap/dt,forward*.34)
+	return (-normal*forward-tangent*lateral).limit_length(velocity.length())
 
 func walk(axis:Vector3,fast:bool,dt:float)->bool:
 	if active==null or app.flying:return false
@@ -383,7 +457,9 @@ func _offer(kind:String,key:String,r:Dictionary,title:String,score:float,action:
 
 func _verb(it:Dictionary)->String:
 	match it.kind:
-		"lecture":return "打开放映" if active.screens[it.id].visible else "关闭放映"
+		"lecture":
+			var on:bool=active.screens[it.id].visible==it.data.get("projection",false)
+			return "关闭放映" if on else "打开放映"
 		"meal":return "查看窗口" if state.has("meal") or state.has("empty") else "取餐"
 		"dine":
 			if state.has("table"):return "用餐" if state.table==it.id else "查看餐位"
@@ -401,15 +477,18 @@ func _verb(it:Dictionary)->String:
 	return "查看"
 
 func focus()->Dictionary:
-	var result:Dictionary={}
+	if lift.active():return {}
+	if not seats.current.is_empty():return seats.offer(self)
+	var result:Dictionary=lift.offer(self)
+	if not result.is_empty():return result
 	if not inside:
 		for pair in app.world.doors.pairs:
 			if not pair.frame.is_visible_in_tree():continue
 			var near:Vector3=pair.frame.to_local(app.walker.position)
 			if absf(near.x)>1.59 or absf(near.y)>.53 or absf(near.z)>2.68:continue
 			var reach:=_sight(pair.frame.to_global(Vector3.UP*1.19),2.68,pair.owner,true)
-			if reach>=0.:
-				result=_offer("lobby",pair.id,pair,"六公寓中厅",reach,"关闭玻璃门" if pair.hold>0. else "打开玻璃门")
+			if reach>=0. and reach<result.get("score",INF):
+				result=_offer("lobby",pair.id,pair,"六公寓中厅",reach,"关闭玻璃门" if pair.open else "打开玻璃门")
 		for k in entries:
 			var r:Dictionary=entries[k]
 			if not app.world.registry[r.host].visible:continue
@@ -439,14 +518,23 @@ func focus()->Dictionary:
 		var score:=_sight(at,it.reach,"_fixture")
 		if score<.0 or score>=result.get("score",INF):continue
 		result=_offer("fixture",front_key+".item."+it.id,it,it.title,score,_verb(it))
-	return result
+	return result if not result.is_empty() else seats.offer(self)
 
 func operate(choice:Dictionary):
 	var r:Dictionary=choice.rec
 	var door:Dictionary={}
 	match choice.kind:
+		"seat":
+			seats.operate(self,choice)
+			return
+		"escalator":
+			lift.board(self,choice)
+			return
+		"lift":
+			lift.show(self,choice)
+			return
 		"lobby":
-			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,"open" if r.override==1 else "close")
+			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,"open" if r.open else "close")
 			else:app.hud.notify("请先让开玻璃门")
 			return
 		"outside":
@@ -474,10 +562,11 @@ func use(it:Dictionary)->String:
 		"lecture":
 			var screen:MeshInstance3D=active.screens[it.id]
 			screen.visible=not screen.visible
-			action="projector.off" if screen.visible else "projector.on"
-			line="投影已关闭" if screen.visible else "正在放映课程"
+			var on:bool=screen.visible==it.data.get("projection",false)
+			action="projector.on" if on else "projector.off"
+			line="正在放映课程" if on else "投影已关闭"
 		"meal":
-			if state.has("empty"):line="请先把餐盘送到门旁的回收台"
+			if state.has("empty"):line="请先把餐盘送到回收台"
 			elif state.has("meal"):line="已取餐    "+state.meal
 			else:
 				action="meal.collect"
@@ -534,6 +623,7 @@ func use(it:Dictionary)->String:
 			action=it.kind+(".on" if on else ".off")
 			if on:state[it.id]=true
 			else:state.erase(it.id)
+			if it.kind=="lamp":_reading_light()
 			if active.rooms.has("fx."+it.id):active.rooms["fx."+it.id].visible=on
 			line=it.data.get("on","已开启") if on else it.data.get("off","已关闭")
 		"water":action="water.fill"

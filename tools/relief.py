@@ -52,6 +52,7 @@ def refine(lo):
     key=hashlib.sha256(lo.tobytes())
     for src in ('relief','hydro','garden_grade','songhai','ridge_plan','ridge_grade','geo','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
         key.update((ROOT/'tools'/(src+'.py')).read_bytes())
+    key.update(b'ning-5' if (ROOT/'sources/ning-shell.npz').is_file() else b'ning-legacy')
     key.update((ROOT/'sources/osm.json').read_bytes())
     key.update((ROOT/'tools/site_variants.json').read_bytes())
     key.update((ROOT/'tools/vista.py').read_bytes())

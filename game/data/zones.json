@@ -26,7 +26,7 @@
   {"id": "door.1302.0", "anchor": "1302", "radius": 4.8, "actions": ["inspect", "talk"], "entrance": 0},
   {"id": "door.museum.0", "anchor": "museum", "offset": [16.65, 0, -3.0], "radius": 4.8, "actions": ["inspect", "talk"]},
   {"id": "wowo", "anchor": "657768297", "offset": [-12.094, 0, 2.561], "radius": 8, "actions": ["inspect", "talk"]},
-  {"id": "n.court", "anchor": "174337608", "offset": [-7.0, 0, 0.5], "radius": 18, "actions": ["inspect", "talk"]},
+  {"id": "n.court", "anchor": "174337608", "offset": [22.0, 1.136, 0.5], "radius": 18, "actions": ["inspect", "talk"]},
   {"id": "library.stone", "anchor": "north_library_apron", "offset": [-19, 0, 0], "radius": 9, "actions": ["inspect", "talk"]},
   {"id": "dining.steps", "anchor": "174334433", "offset": [-43.794, 0, 7.48], "radius": 6, "actions": ["inspect", "talk"]},
   {"id": "ebikes", "anchor": "north_ebikes", "offset": [0, 0, 0], "radius": 15, "actions": ["inspect", "talk"]},

@@ -74,7 +74,7 @@ func execute(m):
 		m.wardrobe.show_closet()
 		m.wardrobe.try_on(look)
 		return
-	elif kind in ["outside","leaf","fixture","lobby"]:
+	elif kind in ["outside","leaf","fixture","lobby","lift","escalator","seat"]:
 		m.indoor.operate(shown)
 	elif kind=="student":
 		var line:String=m.students.talk(m.contact,m.walker.position)
