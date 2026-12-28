@@ -20,6 +20,7 @@ var outer_material:=ShaderMaterial.new()
 var skyline:=Node3D.new()
 var skin := ShaderMaterial.new()
 var hall:=ShaderMaterial.new()
+var portal_stone:=ShaderMaterial.new()
 var woven:=ShaderMaterial.new()
 var lakes:=preload("res://scripts/lakes.gd").new()
 var flora:=preload("res://scripts/flora.gd").new()
@@ -214,7 +215,7 @@ func _draw(stream:FileAccess,rec:Dictionary,info:Dictionary):
 			part.visibility_range_end_margin=49.
 			skyline.add_child(part)
 		return
-	mesh.surface_set_material(0,granite if rec.id=="motto" else hall if rec.id=="main" else skin)
+	mesh.surface_set_material(0,granite if rec.id=="motto" else hall if rec.id=="main" else portal_stone if rec.id=="gate" else skin)
 	if rec.kind=="prototype":
 		var k:String=rec.id.trim_suffix("_far")
 		_batch(mesh,data.instances.get(k,[]),rec.id,0)
@@ -328,6 +329,7 @@ func set_trial(enabled:bool):
 		else:node.visible=enabled
 	skin.set_shader_parameter("realism",enabled)
 	hall.set_shader_parameter("realism",enabled)
+	portal_stone.set_shader_parameter("realism",enabled)
 	soil.set_shader_parameter("realism",enabled)
 	quality_changed.emit(enabled)
 
@@ -542,7 +544,7 @@ func set_climate(index:int,is_night:bool):
 	dark=is_night
 	flora.climate(season,dark)
 	lakes.climate(season,dark)
-	for material in [soil,skin,sky,granite,hall,outer_material]:
+	for material in [soil,skin,sky,granite,hall,portal_stone,outer_material]:
 		material.set_shader_parameter("season",float(season))
 		material.set_shader_parameter("dark",float(dark))
 	var snow := season==3
@@ -587,6 +589,8 @@ func nearby_lamps(camera_pos:Vector3):
 func _ready():
 	woven.shader=preload("res://scripts/woven.gdshader")
 	skin.shader=preload("res://scripts/surface.gdshader")
+	portal_stone.shader=skin.shader
+	portal_stone.set_shader_parameter("gate_lighting",true)
 	hall.shader=skin.shader
 	hall.set_shader_parameter("facade_wash",true)
 	data=JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))

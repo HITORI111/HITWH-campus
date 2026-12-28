@@ -4,6 +4,7 @@ uniform float season = 1.0;
 uniform float dark = 0.0;
 uniform bool realism=true;
 uniform bool facade_wash=false;
+uniform bool gate_lighting=false;
 varying vec3 pos;
 varying vec3 norm;
 varying vec3 local_pos;
@@ -122,7 +123,7 @@ void fragment(){
     }
     // Recessed windows have explicit reveals and UVs for just the clear opening.
     // The reflection is an analytic approximation of the tree belt, not ray tracing.
-    if(id==16. || id==37. || id==39. || (realism && id==1. && abs(norm.y)<.24)){
+    if(id==16. || id==41. || id==37. || id==39. || (realism && id==1. && abs(norm.y)<.24)){
         vec3 dir=normalize(pos-CAMERA_POSITION_WORLD);
         vec3 outward=normalize(norm);
         if(dot(dir,outward)>0.)outward=-outward;
@@ -141,11 +142,12 @@ void fragment(){
         street=mix(street,vec3(.26,.247,.238),lawn);
         vec3 reflection=mix(street,mix(vec3(.601,.749,.851),vec3(.154,.381,.578),smoothstep(-.12,.63,bounce.y)),sky);
         reflection*=1.-dark*.86;
-        if(id==16.){
+        if(id==16. || id==41.){
             // Parallax is confined to the room behind each framed window.
             float choice=hash(floor(COLOR.rb*1600.)+vec2(variant,floor(COLOR.g*2900.)));
             vec2 inner=UV+vec2(dot(dir,vec3(outward.z,0.,-outward.x))*.132,dir.y*.164)/max(.33,edge);
             float gather=.094+.347*choice;
+            if(id==41.)gather=.037+.214*choice;
             float curtain=1.-smoothstep(gather,gather+.019,min(inner.x,1.-inner.x));
             float pleats=.79+.141*cos(87.*inner.x+choice*6.)+.047*cos(170.*inner.x);
             vec3 cloth=mix(vec3(.335,.295,.217),vec3(.393,.418,.413),choice)*pleats;
@@ -155,6 +157,10 @@ void fragment(){
             float occlusion=smoothstep(.0,.096,min(min(UV.x,1.-UV.x),min(UV.y,1.-UV.y)));
             col=mix(room*vec3(.684,.821,.911),reflection*vec3(.704,.871,.968),fresnel+.095)*(.65+.35*occlusion);
             EMISSION=dark*step(.566,choice)*vec3(1.,.626,.289)*(.21+.53*(1.-curtain))*(1.-.57*lintel);
+            if(id==41.){
+                col=mix(col,reflection*vec3(.34,.42,.52),.44);
+                EMISSION*=.63;
+            }
         }else if(id==39.){
             // Blue-grey refraction glass on the dining stair, much darker
             // than the recessed curtain wall on the library. The long bright
@@ -345,6 +351,20 @@ void fragment(){
         if(n.y<0.)n=-n;
         NORMAL=normalize(mat3(VIEW_MATRIX)*n);
         gloss=.168;
+    }
+    if(gate_lighting){
+        vec3 q=abs(local_pos);
+        float radius=min(abs(q.x-6.70),abs(q.x-13.28));
+        float uplight=exp(-radius*radius/(.55+.062*q.y));
+        float hood=1.-smoothstep(4.3,6.3,q.z);
+        float wash=exp(-abs(q.y-10.96)*.61)*.32+uplight*.48;
+        float v=min(abs(q.x-9.959),abs(q.x-3.031));
+        float patch=exp(-v*v*.34-pow(min(q.z,abs(q.z-3.4)),2.)*.66);
+        float rooflight=hood*patch*(.16+.56*abs(norm.y));
+        col*=1.-.17*hood*(1.-smoothstep(5.1,8.2,q.y));
+        if(id==0.||id==12.){
+            EMISSION+=dark*col*vec3(1.21,.736,.394)*(rooflight+wash+.033);
+        }
     }
     if(facade_wash){
         // Warm architectural uplights on H (358853967 at 05:18), with

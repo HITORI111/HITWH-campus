@@ -377,7 +377,8 @@ func run(q,m,section:String):
 			if not include.is_empty() and not key.begins_with(include):continue
 			var v:Array=shots[key].camera
 			var climate:int=int(shots[key].get("season",1))
-			if m.world.season!=climate:m.world.set_climate(climate,false)
+			var night:bool=shots[key].get("night",false)
+			if m.world.season!=climate or m.world.dark!=night:m.world.set_climate(climate,night)
 			camera.set_meta("inspection_roll",v[7] if v.size()>7 else .0)
 			camera.fov=v[6]
 			m._place(v[1],v[2],v[3],v[4])

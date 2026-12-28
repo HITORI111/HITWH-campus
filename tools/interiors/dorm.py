@@ -2,6 +2,7 @@
 Photo features are separated from hypothetical bay assignments.
 """
 from .fixtures import *
+from . import belongings as props, six_beds, stack
 
 H=3.207
 TURQ='508691'
@@ -47,9 +48,7 @@ def bunk(m,style,sgn):
         m.pipe((-.439,t*.984,2.184),(.439,t*.984,2.184),.025,steel,ALU)
         for x in [-.434,0.,.434]:m.b(x,t*.984,1.974,.029,.029,.424,steel,ALU)
     m.b(0,0,1.792,.949,2.009,.131,steel,ALU)
-    m.b(0,0,1.906,.894,1.943,.118,'d3e1e6' if modern else 'cadae1',TEXTILE)
-    m.b(0,-.696,2.017,.623,.377,.108,'f0eeea',LINEN)
-    m.b(0,.432,2.009,.886,.886,.119,'6e9198' if sgn>0 else '8191a7',TEXTILE)
+    props.quilt(m,0,0,1.858,(style+sgn)%6)
     x=-sgn*.444
     m.pipe((x,-.916,2.186),(x,.357,2.186),.026,steel,ALU)
     for v in (-.916,-.588,-.261,.065,.357):m.b(x,v,1.974,.036,.036,.424,steel,ALU)
@@ -67,9 +66,11 @@ def bunk(m,style,sgn):
         m.b(-sgn*.401,-.349+t*.417,.657,.033,.147,.031,SILVER,ALU)
     m.b(sgn*.298,-.318,1.211,.233,1.254,.037,BIRCH,WOOD)
     m.b(sgn*.374,-.319,1.179,.059,1.253,.863,IVORY,LINEN)
-    for i in range(6):
-        m.b(sgn*.251,-.796+.06*i,1.348,.134,.057,.238+.046*cos(i*1.9),[NAVY,TILE,GREEN,WINE,SAND,ICE][i],LINEN)
-    m.b(0,-.242,.826,.289,.373,.035,'5d6775',LINEN,.093)
+    with m.frame(sgn*.268,-.322,0,-sgn*pi/2):
+        props.books(m,-.497,0,1.23,11 if sgn==1 else 9,style+sgn,True)
+        props.books(m,.164,0,1.23,6,style,True)
+    for v in (-.93,.257):m.b(sgn*.267,v,1.443,.211,.035,.481,BIRCH,WOOD)
+    m.b(sgn*.298,-.328,1.674,.233,1.254,.034,BIRCH,WOOD)
     m.b(-sgn*.251,-.327,.421,.343,.367,.069,'b2b4a8',LINEN)
     for i in [-1,1]:
         m.b(-sgn*.251,-.327+i*.145,.218,.268,.031,.434,STEEL,ALU)
@@ -77,25 +78,37 @@ def bunk(m,style,sgn):
 
 SAND='bfaa81'
 def bedroom(m,key,w,l,style=6):
-    n=2 if l>5.06 else 1
-    for side in (-1,1):
-        for j in range(n):
-            x=side*(w*.5-.638)
-            d=1.297+2.14*j
-            m.instance('bed.%d.%d'%(style,side),lambda b:bunk(b,style,side),x,d)
-            m.block(x-side*.112,d,.982,1.225,2.052,2.069)
-            m.block(x-side*.667,d+.665,.847,.197,.531,1.734)
+    if style==6:
+        x0,d0=six_beds.furnish(m,key,w)
+        m.instance('six.patina.'+str(round(w,3)),lambda b:six_beds.old_room(b,w,l,sum(key.encode())),0,0)
+    else:
+        x0,d0=-(w*.5-.638),1.297
+        n=2 if l>5.06 else 1
+        for side in (-1,1):
+            for j in range(n):
+                x=side*(w*.5-.638)
+                d=1.297+2.14*j
+                m.instance('bed.%d.%d'%(style,side),lambda b:bunk(b,style,side),x,d)
+                theme=(j*2+(side>0)+sum(key.encode()))%4
+                m.instance('desktop.'+str(theme),lambda b:props.desk_things(b,theme),x,d-.331,.805,-side*pi/2)
+                m.block(x-side*.112,d,.982,1.225,2.052,2.069)
+                m.block(x-side*.667,d+.665,.847,.197,.531,1.734)
+        m.sections[-1].update(occupants=2*n,upper=2*n,lower=0,stools=2*n)
     m.b(0,l*.5,H-.34,.395,.395,.053,'f0ebdc',LAMP)
     panel(m,0,1.729,H,1.231)
     if l>4.2:panel(m,0,4.229,H,1.231)
-    side=-1
-    with m.frame(side*(w*.5-.638),1.3):
+    with m.frame(x0,d0):
         m.b(.189,-.076,1.62,.132,.659,.056,'c3c8c9',ALU)
         with m.group('fx.'+key+'.light'):
             m.b(.189,-.076,1.572,.137,.584,.041,LIT,LAMP)
-            m.b(.06,-.32,.824,.169,.236,.024,'fff4bd',LAMP)
             m.b(-.394,.647,1.289,.068,.049,.064,'f9db94',LAMP)
-        m.target(key+'.light',.69,-.074,1.384,'lamp','床下阅读灯',data={'on':'床下阅读灯已开启','off':'床下阅读灯已关闭'})
+        m.target(key+'.light',.697,0,1.391,'lamp','床下阅读灯',data={'on':'床下阅读灯已开启','off':'床下阅读灯已关闭','bulb':m.pos(.113,-.056,1.473)})
+    if key in ('A0.0','La1','L2','R1'):
+        m.shot('desk.'+key,(.027,1.635,1.419),(x0,1.333,1.115),61.)
+        m.shot('aisle.'+key,(-.085,.202,1.488),(-.047,l-.359,1.292),68.)
+        if style==6:
+            m.shot('stools',(.576,4.982,1.413),(x0,2.393,1.084),65.)
+            m.shot('bunks',(-.459,.29,1.548),(1.11,2.695,1.198),71.)
     if style==12 and l>=6.22:
         cut=l-1.184
         m.wall((-w/2,cut),(w/2,cut),H,openings=[(w/2,1.05,2.25)],width=.103)
@@ -103,6 +116,8 @@ def bedroom(m,key,w,l,style=6):
         for s in (-1.,1.):
             window(m,s*(w*.257+.237),cut-.098,w*.249,.784,1.476,heat=True)
         arch(m,0,l-.157,1.839,2.79,.347,False)
+        m.instance('balcony.hangers',lambda b:props.drying_rail(b,0,0,0,2.42,2),0,l-.717,2.876)
+        m.instance('sill.plant',lambda b:props.plant(b,0,0,0,.92),-.744,l-.342,.342)
         m.shot('arches.'+key,(0,l-3.571,1.492),(0,l,1.42),64)
     elif style==14:
         private(m,key,w,l)
@@ -111,6 +126,10 @@ def bedroom(m,key,w,l,style=6):
         m.b(0,l-.278,2.851,1.198,.223,.323,IVORY,ALU)
         m.b(0,l-.404,2.796,1.017,.029,.067,STEEL,ALU)
         if style==13:m.b(0,l-.452,2.831,.117,.014,.059,'7396ab',ALU)
+        for sign in [-1,1]:
+            m.instance('bed.curtain',lambda b:props.curtain(b,0,0,.0,.373,2.14,'758d9a'),sign*.979,l-.505,.612)
+        m.instance('sill.plant',lambda b:props.plant(b,0,0,0,.92),.662,l-.341,.935)
+        m.b(0,l-.447,2.713,2.599,.061,.055,STEEL,ALU)
     m.shot('beds.'+key,(.112,.419,1.51),(-.594,min(4.47,l),1.411),73)
     m.shot('back.'+key,(-.153,min(4.856,l-.644),1.582),(.29,.624,1.234),71)
 
@@ -262,18 +281,20 @@ def room(m,key,title,width,depth,kind,style=6):
     h=H
     w=width
     l=depth
+    if kind=='limit':title='楼梯间'
     label=title if kind!='bed' else '寝 室'
-    m.zone(key,title,-w/2,0,w/2,l,{'wash':'wash','study':'study'}.get(kind,'room'))
+    m.zone(key,title,-w/2,0,w/2,l,{'wash':'wash','study':'study','limit':'stair'}.get(kind,'room'))
     door=1.17 if kind=='bed' else 1.543
-    locked=kind=='limit'
     m.wall((-w/2,0),(w/2,0),h,'eaeae2',[(w*.5,door,2.203)],width=.151)
-    m.door(key,0.,0.,label,door,2.203,style='glass' if kind=='study' else 'blue' if style in (12,13,14) else 'oak',locked=locked)
+    m.door(key,0.,0.,label,door,2.203,style='glass' if kind=='study' else 'blue' if style in (12,13,14) else 'oak')
     for side in [-1,1]:
         m.b(side*(w+door)*.25,-.101,.611,(w-door)*.5-.16,.067,1.081,'89a6b5' if style==6 else 'a8b7b9',LINEN)
         m.b(side*(w+door)*.25,-.149,1.171,(w-door)*.5-.13,.051,.051,SLATE,ALU)
         m.wall((side*(w*.5-.039),0),(side*(w*.5-.039),l),h,width=.085)
     m.wall((-w/2,l),(w/2,l),h)
-    if locked:return
+    if kind=='limit':
+        stack.stairwell(m,key,w,l)
+        return
     with m.group('class.'+key):
         if kind=='bed':bedroom(m,key,w,l,style)
         elif kind=='study':study(m,key,w,l)
@@ -310,8 +331,9 @@ def corridor(m,length,style,prefix=''):
 def six(west=False):
     m=Model('d6w' if west else 'd6e','六公寓 · '+('西区' if west else '东区'),[('1F',0.)],1.916,2.418)
     l=55.423 if west else 60.216
-    m.floor(-7.133,0,7.133,l,tone='b9b7ac',k=STONE)
-    m.ceiling(-7.133,0,7.133,l,H)
+    a,b=(26.44,32.69) if west else (30.241,34.791)
+    stack.plates(m,7.133,l,a+.114,b-.114,-1,H,'b9b7ac')
+    with m.group('upper.rim'):m.b(0,0,H/2,m.entry[0]+.02,.152,H,PLASTER)
     m.rim(.0,.0,14.263,H)
     corridor(m,l,6,'main')
     deep=5.663
@@ -338,7 +360,7 @@ def six(west=False):
             room(m,'stairs','上层暂未开放',wide,deep,'limit')
         m.wall((7.13,0),(7.13,wide),H)
         window(m,6.998,wide*.5,wide*.71,.717,1.947,-pi/2,heat=False)
-        m.sign(1.675,.212,2.263,'西   厅' if west else '一   层',1.446,.48,NAVY,pi)
+        m.sign(1.675,.212,2.263,'西   厅' if west else '东   厅',1.446,.48,NAVY,pi)
         bench(m,6.446,wide*.493,wide*.517,-pi/2)
         dispenser(m,'water',2.736,wide-.535)
         panel(m,4.116,wide*.559,H,1.498)
@@ -354,6 +376,7 @@ def twelve():
     m.floor(-29.846,0,30.889,front,tone='aaa79f',k=STONE)
     m.ceiling(-29.846,0,30.889,front,H)
     m.rim(.0,.0,14.072,H)
+    with m.group('upper.rim'):m.b(0,0,H/2,m.entry[0]+.02,.152,H,PLASTER)
     m.wall((-4.48,front),(-19.822,front),H)
     m.wall((4.48,front),(20.876,front),H)
     m.wall((-29.846,0),(-29.846,front),H)
@@ -385,8 +408,8 @@ def twelve():
         m.sign(s*3.494,front-.246,1.681,'←  洗漱间' if s<0 else '洗衣房  →',1.751,.524,SLATE)
         with m.frame(x,front):
             length=end-front;label='L' if s<0 else 'R'
-            m.floor(-8.544,.0,8.544,length,tone='beb9b0',k=STONE)
-            m.ceiling(-8.544,.0,8.544,length,H)
+            bay=n//2
+            stack.plates(m,8.544,length,bay*length/n+.114,(bay+1)*length/n-.114,1,H,'beb9b0')
             m.wall((-1.469,length),(1.469,length),H)
             arch(m,0,length-.18,1.875)
             corridor(m,length,12,label)

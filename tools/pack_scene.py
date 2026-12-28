@@ -100,6 +100,15 @@ def write(directory=DATA):
     coll=sum(c['contact']for c in draws.values())
     print('Scene packets',len(draws),'draws',len(ground),'land tiles',before,'vertex references',after,'unique vertices,',coll//3,'extra collision triangles',destination.stat().st_size,'runtime bytes')
 
+def unpack(data,b):
+    """Recreate the original triangle stream, including its pane UVs."""
+    n=b['n'];c=b['count'];m=10+2*b['uv']
+    fields=[np.frombuffer(data,'<f4',n*(j-i),offset=n*i*4).reshape(n,j-i)
+             for i,j in ((0,3),(3,6),(6,10),(10,12))if i<m]
+    if not b['uv']:fields.append(np.zeros((n,2),'<f4'))
+    indices=np.frombuffer(data,'<i4',c,offset=n*m*4)
+    return np.column_stack(fields)[indices]
+
 def check(directory=DATA):
     info=json.loads((directory/'render.json').read_text())
     d=json.loads((directory/'world.json').read_text())
@@ -121,12 +130,8 @@ def check(directory=DATA):
             assert f.tell()==b['at'] and b['count']==rec['count']
             data=read(b)
             n=b['n'];c=b['count'];m=10+2*b['uv']
-            fields=[np.frombuffer(data,'<f4',n*(j-i),offset=n*i*4).reshape(n,j-i)
-                     for i,j in ((0,3),(3,6),(6,10),(10,12))if i<m]
-            if not b['uv']:fields.append(np.zeros((n,2),'<f4'))
-            indices=np.frombuffer(data,'<i4',c,offset=n*m*4)
             source_rows=source(stream,rec)
-            assert np.array_equal(np.column_stack(fields)[indices],source_rows),k
+            assert np.array_equal(unpack(data,b),source_rows),k
             assert len(data)==4*(n*m+c+3*b['contact'])
             if rec['kind']=='building':
                 expected=contacts(rec,source_rows)

@@ -1,6 +1,6 @@
 """Build door registry, static panels, floor and interaction data, separate from the outdoor bake."""
 from .model import *
-from . import teaching,leaves,acceptance,library,canteen,dorm
+from . import teaching,leaves,acceptance,library,canteen,dorm,bays,stack
 
 def portals(world):
     nodes={o['id']:o for o in world['nodes']}
@@ -51,12 +51,14 @@ def save(folder=None):
             r=model.write(stream)
             r['frame']=model.entrance_template
             r['routes']=acceptance.Route(model).trace()
+            stack.expand(model,r)
             layouts[key]=r
             print(key,len(r['doors']),'doors',len(r['areas']),'areas',len(r['items']),'targets',
                   sum(p['buffer'][0]for p in r['parts'])//3,'base faces')
+        scenery=bays.compile_sets(out,stream)
     for entry in entries:entry['layout']=aliases.get(entry['key'],entry['key'])
     entries=[e for e in entries if e['layout'] in builds]
-    manifest=dict(version=1,layouts=layouts,entries=entries)
+    manifest=dict(version=1,layouts=layouts,entries=entries,windows=scenery)
     assert len({r['key']for r in entries})==len(entries)
     dst=out/'interiors.json'
     def compact(v):

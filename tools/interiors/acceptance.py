@@ -2,6 +2,7 @@
 No transforms are applied to the player by the route player.
 """
 from .model import *
+from . import stack
 
 class Route:
     def __init__(self,m):
@@ -80,7 +81,9 @@ class Route:
         for name,kind in [('bath1','wash'),('study','study'),('wc1','wc'),('A0.0','bed'),('B0.0','bed')]:
             self.dormvisit(name,kind)
         end=self.by_id['stairs']['p'][1]
-        self.walk((0,end),['locked','stairs'],(2.438,end),['use','water'],(0,end))
+        self.walk((0,end))
+        stack.travel(self,'stairs')
+        self.walk((2.438,end),['use','water'],(0,end))
         if self.m.key=='d6w':
             self.dormvisit('bath2','wash')
             self.dormvisit('wc2','wc')
@@ -98,9 +101,11 @@ class Route:
             self.walk((x,5.682),(x,11.147))
             self.dormvisit(side+'a0',kind)
             self.dormvisit(side+'b0','wc')
-            for ident in sorted((q for q in self.by_id if q.startswith(side) and q.endswith(tuple('0123456789')) and '.' not in q and q[2:]!='0' and not self.by_id[q]['locked']),key=lambda k:self.by_id[k]['p'][1]):
+            for ident in sorted((q for q in self.by_id if q.startswith(side) and q.endswith(tuple('0123456789')) and '.' not in q and q[2:]!='0' and q!=side+'b'+str(n) and not self.by_id[q]['locked']),key=lambda k:self.by_id[k]['p'][1]):
                 self.dormvisit(ident,'laundry' if ident=='La10' else 'wash' if ident=='Ra9' else 'bed')
-            self.walk((x,self.by_id[side+'b'+str(n)]['p'][1]),['locked',side+'b'+str(n)],(x,end),(x,5.66))
+            self.walk((x,self.by_id[side+'b'+str(n)]['p'][1]))
+            stack.travel(self,side+'b'+str(n))
+            self.walk((x,end),(x,5.66))
         self.walk((0,5.66))
         return self.steps
     def tower(self):

@@ -228,10 +228,11 @@ class Model:
                 layers.append(distribution)
             maps.append(np.clip(np.stack(layers,axis=-1),0,255).astype('u1'))
         return np.concatenate(maps),[float(x)for x in [*lo,*size]]
-    def write(self,stream):
-        def packet(data):
-            raw=zlib.compress(data,5);a=stream.tell();stream.write(raw)
-            return [a,len(raw),len(data)]
+    @staticmethod
+    def packet(stream,data):
+        raw=zlib.compress(data,5);a=stream.tell();stream.write(raw)
+        return [a,len(raw),len(data)]
+    def meshes(self,stream):
         def geometry(tri):
             p=np.array([v[0]for v in tri],dtype='<f4')
             colors=np.array([v[1]for v in tri],dtype='u1')
@@ -247,7 +248,7 @@ class Model:
             norm=normals.repeat(3,axis=0)
             col=colors.repeat(3,axis=0).astype('<f4')*(1./255.)
             assert np.isfinite(v).all() and np.isfinite(norm).all()
-            return [n*3,*packet(v.tobytes()+norm.tobytes()+col.tobytes())]
+            return [n*3,*self.packet(stream,v.tobytes()+norm.tobytes()+col.tobytes())]
         parts=[]
         for key,polys in self.groups.items():
             if not polys:continue
@@ -263,9 +264,12 @@ class Model:
                 for start in range(0,len(data),6200):
                     parts.append(dict(name=key,glass=trans,buffer=geometry(data[start:start+6200]),
                                       sections=self.partition.get(key,{})))
+        return parts
+    def write(self,stream):
+        parts=self.meshes(stream)
         ao,box=self.lighting()
         return dict(name=self.title,floors=self.floors,entry=self.entry,confidence=self.confidence,
-                    parts=parts,occlusion=packet(ao.tobytes()),bounds=box,
+                    parts=parts,occlusion=self.packet(stream,ao.tobytes()),bounds=box,
                     faces=self.faces,walls=self.hit,support=self.support,labels=self.labels,doors=self.doors,
                     items=self.items,areas=self.sections,plan=self.land,views=self.preview,
                     paths=self.checks)

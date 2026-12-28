@@ -25,6 +25,7 @@ var layout:Dictionary
 var shapes:Dictionary={}
 var floor_ray:=PhysicsRayQueryParameters3D.new()
 var floor_space:PhysicsDirectSpaceState3D
+var placards:Dictionary={}
 var facing:Transform3D
 var moving:Array[Dictionary]=[]
 var blackout:StandardMaterial3D
@@ -48,10 +49,10 @@ func _chunk(stream:FileAccess,info:Array,offset:int)->PackedByteArray:
 	stream.seek(start)
 	return stream.get_buffer(size).decompress(total,FileAccess.COMPRESSION_DEFLATE)
 
-func _piece(stream:FileAccess,part:Dictionary)->bool:
+func mesh_for(stream:FileAccess,part:Dictionary)->ArrayMesh:
 	var n:=int(part.buffer[0])
 	var data:=_chunk(stream,part.buffer,1)
-	if data.size()!=n*40 or n<3:return false
+	if data.size()!=n*40 or n<3:return null
 	var arrays:=[]
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX]=source._field(data,0,n,12,PackedVector3Array())
@@ -59,6 +60,11 @@ func _piece(stream:FileAccess,part:Dictionary)->bool:
 	arrays[Mesh.ARRAY_COLOR]=source._field(data,24*n,n,16,PackedColorArray())
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+func _piece(stream:FileAccess,part:Dictionary)->bool:
+	var mesh:=mesh_for(stream,part)
+	if mesh==null:return false
 	mesh.surface_set_material(0,glass if part.glass else material)
 	var id:String=part.name
 	if id.begins_with("leaf."):
@@ -153,7 +159,16 @@ func _label(item:Array):
 	label.visibility_range_end=item[7]
 	label.visibility_range_end_margin=1.
 	label.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_finish(_group(item[8]),label,ROOM)
+	var parent:=_group(item[8])
+	if layout.has("repeat"):
+		var ix:=clampi(floori(item[2]/layout.repeat),0,layout.floors.size()-1)
+		if not placards.has(ix):
+			var bundle:=Node3D.new()
+			bundle.visible=ix==0
+			parent.add_child(bundle)
+			placards[ix]=bundle
+		parent=placards[ix]
+	_finish(parent,label,ROOM)
 
 func _door(rec:Dictionary,is_front:bool):
 	var node:=Node3D.new()
@@ -173,6 +188,7 @@ func _door(rec:Dictionary,is_front:bool):
 			_draw(body,mesh,TRANSOM if is_front else ROOM)
 		door.bodies.append(body)
 	doors[rec.id]=door
+	if layout.has("repeat"):node.visible=int(rec.level)==0
 	if is_front:front=door
 	_slide(door,0.)
 
@@ -234,13 +250,15 @@ func begin(site,entry:Dictionary,plan:Dictionary)->bool:
 	root.rotation.y=entry.yaw
 	facing=site.registry[entry.host].global_transform*root.transform
 	material.shader=PAINT
+	material.set_shader_parameter("aged",entry.key.begins_with("d6"))
+	material.set_shader_parameter("repeat_height",float(plan.get("repeat",0.)))
 	glass.shader=GLASS
 	weather()
 	return true
 
 func _lightmap()->bool:
 	var ao:=_chunk(loading,layout.occlusion,0)
-	var count:int=layout.floors.size()
+	var count:int=layout.get("lit_floors",layout.floors.size())
 	if ao.size()!=512*512*count*3:return false
 	var img:=Image.create_from_data(512,512*count,false,Image.FORMAT_RGB8,ao)
 	var bounds:Array=layout.bounds
@@ -328,5 +346,6 @@ func dispose():
 	moving.clear()
 	screens.clear()
 	shapes.clear()
+	placards.clear()
 	floor_space=null
 	source=null

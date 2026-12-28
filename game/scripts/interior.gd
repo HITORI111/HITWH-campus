@@ -9,13 +9,14 @@ const GUIDE:={
 	"n":"一层和三层 · 4 间教室",
 	"lib":"二层中庭 · 三层阅览区",
 	"food":"一层 · 供餐窗口与侧厅",
-	"d6e":"首层 · 东自习室与寝室",
-	"d6w":"首层 · 西自习室与西厅",
-	"d12":"首层 · 拱窗厅与两翼寝室",
+	"d6e":"六层 · 东自习室与寝室",
+	"d6w":"六层 · 西自习室与西厅",
+	"d12":"六层 · 拱窗厅与两翼寝室",
 	"d13":"首层 · 公共淋浴与洗衣房",
 	"d14":"首层 · 寝室卫浴与健身区",
 }
 var app
+var bays:=preload("res://scripts/window_sets.gd").new()
 var entries:Dictionary={}
 var markers:Dictionary={}
 var layouts:Dictionary={}
@@ -52,6 +53,7 @@ func setup(main):
 	var content=JSON.parse_string(FileAccess.get_file_as_string("res://data/interiors.json"))
 	if not content is Dictionary or content.get("version")!=1:return
 	layouts=content.layouts
+	bays.setup(app.world,content.get("windows",{}))
 	for id in ["m","g","n","lib","food","d6e","d6w","d12","d13a","d13b","d14a","d14b","d14c"]:
 		var r:Dictionary={}
 		for rec in content.entries:
@@ -229,7 +231,22 @@ func _build(r:Dictionary)->bool:
 	_update_visibility()
 	return true
 
+func _reading_light():
+	if active==null:return
+	var point:=Vector3(0.,-100.,0.)
+	for item in plan.items:
+		if item.kind=="lamp" and item.data.has("bulb") and state.has(item.id) and item.id==zone+".light":
+			point=MODEL.pos(item.data.bulb)
+			break
+	active.material.set_shader_parameter("reading",point)
+
 func _update_visibility():
+	if plan.has("repeat"):
+		for k in active.placards:active.placards[k].visible=absi(k-level)<=1
+		for k in plan.floors.size():
+			var storey:String="storey."+str(k)
+			if active.rooms.has(storey):active.rooms[storey].visible=absi(k-level)<=1
+		for door in active.doors.values():door.frame.visible=absi(int(door.spec.level)-level)<=1
 	for id in surfaces:
 		var obj:Node3D=surfaces[id]
 		# A classroom includes its enclosing wall. Keep the envelope and
@@ -259,6 +276,7 @@ func _locate():
 		last_room=zone
 		zone=name
 		level=index
+		_reading_light()
 		_update_visibility()
 		app.hud.queue_redraw()
 
@@ -534,6 +552,7 @@ func use(it:Dictionary)->String:
 			action=it.kind+(".on" if on else ".off")
 			if on:state[it.id]=true
 			else:state.erase(it.id)
+			if it.kind=="lamp":_reading_light()
 			if active.rooms.has("fx."+it.id):active.rooms["fx."+it.id].visible=on
 			line=it.data.get("on","已开启") if on else it.data.get("off","已关闭")
 		"water":action="water.fill"

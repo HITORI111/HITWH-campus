@@ -47,6 +47,25 @@ def build(data,objects,collection,paint):
         shared[off]=mesh
         return mesh
 
+    # The preview shader compresses depth on a viewing ray. Keep the full
+    # set in Blender for editing, with a separate collection for soloing it.
+    if catalog.get('windows'):
+        preview=collection('窗景 · 按外墙展开')
+        preview.hide_viewport=True
+        preview.hide_render=True
+        stock={p['name']:geometry('窗景',p) for p in catalog['windows']['parts']}
+        for host,slots in catalog['windows']['sites'].items():
+            facade=sub(preview,host+' · 窗后陈设')
+            for style,items in slots.items():
+                for x,y,z,a,w,h,seed in items:
+                    cut=bpy.data.objects.new(host+' · '+style,stock[style])
+                    facade.objects.link(cut)
+                    cut.parent=objects[host]
+                    cut.location=(x,-z,y)
+                    cut.rotation_euler.z=a
+                    cut.scale=(w,1,h)
+                    cut['window_seed']=seed
+
     count=doors=instances=0
     for rec in catalog['entries']:
         plan=catalog['layouts'][rec['layout']]

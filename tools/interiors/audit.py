@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 import numpy as np
 
 DATA = Path(__file__).resolve().parents[2] / 'game/data'
-FLOORS = dict(m=4, g=2, n=3, food=1, lib=2, d6e=1, d6w=1, d12=1, d13=1, d14=1)
+FLOORS = dict(m=4, g=2, n=3, food=1, lib=2, d6e=6, d6w=6, d12=6, d13=1, d14=1)
 
 def _surface(world,entry,layout,node):
     x,_,z=np.add(entry['local'],node['pos'])
@@ -66,17 +66,39 @@ def _plan(key,p):
             assert op[1] in identifiers
             tested.add(op[1])
     rooms=[o for o in p['areas']if o['kind']=='room' and o['title']!='上层暂未开放']
-    assert all(r['id'] in visited for r in rooms)
-    assert all(d['id']in tested for d in p['doors'] if '.stall.' not in d['id'])
+    # A repeated room needs the same relative geometry and unique state on
+    # every floor. Walk every base room, all flights, and a top-floor room.
+    assert all(r['id'] in visited for r in rooms if r['level']==0 or 'repeat' not in p)
+    assert all(d['id'] in tested for d in p['doors'] if '.stall.' not in d['id']
+               and (d['level']==0 or 'repeat' not in p))
+    if 'repeat' in p:
+        assert set(range(len(heights))) == {op[1] for op in p['routes'] if op[0]=='floor'} | {0}
+        assert any(r['level']==len(heights)-1 and r['id'] in visited for r in rooms)
+        for kind in ('items','doors','areas'):
+            by_id={a['id']:a for a in p[kind]}
+            originals=[a for a in p[kind] if not a['level']]
+            assert len(by_id)==len(originals)*len(heights)
+            for level,y in enumerate(heights[1:],1):
+                for original in originals:
+                    copy=by_id[f"f{level+1}."+original['id']]
+                    assert copy['level']==level
+                    if kind=='areas':assert copy['poly']==original['poly']
+                    else:assert np.allclose(np.subtract(copy['p'],original['p']),[0,0,y],atol=1e-5)
     if key in {'m','g','n'}:
         assert len(rooms)=={'m':20,'g':6,'n':4}[key]
         assert all(a['id']+'.screen' in tested for a in rooms)
     if key.startswith('d6'):
-        assert sum(a['title']=='洗漱间' for a in p['areas'])==(2 if key=='d6w' else 1)
-        assert sum(a['kind']=='study' for a in p['areas'])==1
+        seats=next(part['sections'] for part in p['parts'] if part['name']=='six.stool')
+        desks=next(part['sections'] for part in p['parts'] if part['name']=='six.worktop')
+        for room in (a for a in p['areas'] if a['title']=='寝室' and a['level']==0):
+            group='class.'+room['id']
+            assert len(seats[group])==room['stools']==room['occupants']==6
+            assert len(desks[group])==1 and room['upper']==4 and room['lower']==2
+        assert sum(a['title']=='洗漱间' for a in p['areas'] if a['level']==0)==(2 if key=='d6w' else 1)
+        assert sum(a['kind']=='study' for a in p['areas'] if a['level']==0)==1
     if key.startswith('d'):
         assert any(a['id']=='lifts' for a in p['items'])==(key in ('d13','d14'))
-        assert all(a['id']+'.light' in tested for a in p['areas'] if a['title']=='寝室')
+        assert all(a['id']+'.light' in tested for a in p['areas'] if a['title']=='寝室' and a['level']==0)
     if key=='lib':
         assert [t[0] for t in p['floors']]==['2F','3F']
         assert [a['seats'] for a in p['areas'] if 'seats'in a]==[168]
@@ -90,7 +112,7 @@ def apertures(k,p,solid):
     floor=np.concatenate(solid,axis=0).astype('d')
     lo,hi=floor.min(axis=1),floor.max(axis=1)
     failed=[]
-    for spec in p['doors']+[{'id':'exit','width':p['entry'][0],'angle':0.,'p':[0,0,0]}]:
+    for spec in [r for r in p['doors'] if not p.get('repeat') or r['level']==0]+[{'id':'exit','width':p['entry'][0],'angle':0.,'p':[0,0,0]}]:
         x,d,h=spec['p']
         origin=np.asarray([x,h+1.23,-d])
         nearby=np.all((lo<origin+.831)&(hi>origin-.831),axis=1)
@@ -136,13 +158,35 @@ def audit():
             v=read(packet)
             assert n>0 and n%3==0 and n*40==len(v)
             assert np.isfinite(np.frombuffer(v,'<f4')).all()
-            if not part['glass'] and not part['sections'] and not part['name'].startswith(('leaf.','fx.')):
+            # Check the canonical meshes at level zero. Other floors reuse
+            # these same surfaces and doorways with the shifts checked above.
+            static_mesh=not part['sections'] or (p.get('repeat') and part['name'].startswith(('structure','class.','flight.')))
+            if not part['glass'] and static_mesh and not part['name'].startswith(('leaf.','fx.')):
                 static.append(np.frombuffer(v,'<f4',count=n*3).reshape(-1,3,3))
             for rows in part['sections'].values():
                 assert np.asarray(rows).shape[1]==4
                 assert np.isfinite(np.asarray(rows)).all()
         apertures(k,p,static)
-        assert len(read(p['occlusion']))==512*512*len(p['floors'])*3
+        assert len(read(p['occlusion']))==512*512*p.get('lit_floors',len(p['floors']))*3
+    sets=data['windows']
+    templates={part['name'] for part in sets['parts']}
+    assert len(templates)==6
+    for part in sets['parts']:
+        n,*packet=part['buffer']
+        buf=read(packet)
+        assert len(buf)==n*40 and np.isfinite(np.frombuffer(buf,'<f4')).all()
+        assert np.frombuffer(buf,'<f4',count=n*3).reshape(-1,3)[:,2].max()<=0
+    total=0
+    for host,groups in sets['sites'].items():
+        used=set()
+        assert set(groups)<=templates
+        for placements in groups.values():
+            for x,y,z,r,w,h,seed in placements:
+                assert (x,y,z) not in used and y>3.75 and w>0 and h>0 and 0<=seed<=1
+                used.add((x,y,z))
+        total+=len(used)
+    assert total>0 and set(sets['sites'])<={n['id'] for n in world['nodes']}
+    print('Exterior-only dormitory sets:',len(sets['sites']),total,'panes')
     assert len(raw)==cursor
     nodes={r['id']:r for r in world['nodes']}
     sites={}

@@ -25,8 +25,9 @@ def pane(f,u,y,w,h,z,glass,room=True):
     a,b=y-h*.5,y+h*.5
     # Local +u runs left as seen from outside. Use the same outward
     # normal and UV convention as the other detailed campus glazing.
-    triangle(p(r,a,z),p(l,a,z),p(l,b,z),glass,16 if room else 19,(0,0),(1,0),(1,1))
-    triangle(p(r,a,z),p(l,b,z),p(r,b,z),glass,16 if room else 19,(0,0),(1,1),(0,1))
+    material=16 if room else 41 if w>=1.75 else 19
+    triangle(p(r,a,z),p(l,a,z),p(l,b,z),glass,material,(0,0),(1,0),(1,1))
+    triangle(p(r,a,z),p(l,b,z),p(r,b,z),glass,material,(0,0),(1,1),(0,1))
 def band(f,u,y,w,h,out,shade,front=FILLET):
     # A U-profile with a lit front arris and darker internal cheeks.
     l,r=u-w/2,u+w/2
