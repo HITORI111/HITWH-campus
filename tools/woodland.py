@@ -321,7 +321,7 @@ def library():
 def views(models,atlas,leaves):
     # Produce the material masks with a small local rasteriser. A single
     # process is used, including on machines with many available cores.
-    compiler=shutil.which('c++') or shutil.which('clang++')
+    compiler=next((shutil.which(c) for c in ('c++','g++','clang++','cl') if shutil.which(c)),None)
     if not compiler:raise RuntimeError('An offline rebuild of forest views requires C++17')
     source=Path(__file__).with_name('forest_views.cpp')
     command=bytearray(atlas.tobytes())
@@ -342,8 +342,12 @@ def views(models,atlas,leaves):
         if not skip:winter+=1
     assert winter*17<=256
     with tempfile.TemporaryDirectory() as d:
-        executable=Path(d)/'views'
-        subprocess.run([compiler,'-O3','-std=c++17',source,'-o',executable],check=True)
+        executable=Path(d)/('views.exe' if os.name=='nt' else 'views')
+        if Path(compiler).stem.lower()=='cl':
+            args=['/nologo','/O2','/std:c++17','/EHsc',source,'/Fe:'+str(executable)]
+        else:
+            args=['-O3','-std=c++17',source,'-o',executable]
+        subprocess.run([compiler,*args],cwd=d,check=True)
         r=subprocess.run([executable],input=command,stdout=subprocess.PIPE,check=True)
     result=np.frombuffer(r.stdout,'u1').reshape(len(models),17,2,128,128,4)
     tiles=np.zeros((256,128,128,4),dtype='u1')

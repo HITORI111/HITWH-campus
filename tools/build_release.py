@@ -192,6 +192,17 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
     elif platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("Use Apple silicon macOS or Windows x64")
+    # The public checkout omits baked data. Both native CI jobs use this entry point.
+    if not (ROOT / "tools/public_tree.py").exists():
+        from rebuild import check_index, rebuild
+        if os.getenv("GITHUB_ACTIONS"):
+            check_index()
+        rebuild()
+        if os.getenv("GITHUB_ACTIONS"):
+            dirty = subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)
+            if dirty:
+                raise SystemExit("Build changed source files or created unignored files:\n" +
+                                 dirty.decode("utf-8", "replace"))
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="hitwh-build-") as tmp, \

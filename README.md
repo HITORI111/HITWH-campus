@@ -15,7 +15,7 @@
 
 GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提供源码。想直接玩，请选上表的压缩包。0.7 没有提供 Intel Mac 或 Windows ARM64 原生安装包。
 
-[安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [版本发布](#打包和发布)
+[安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [参与开发](CONTRIBUTING.md) · [版本发布](#打包和发布)
 
 ![图书馆中庭](docs/assets/atrium.jpg)
 
@@ -145,12 +145,20 @@ shasum -a 256 HITWH-0.7-macOS-arm64.zip
 
 ## 从源码运行
 
-只玩游戏可跳过本节。项目已包含生成好的地图和室内数据。修改脚本或打开场景无需重建模型。
+只想试玩请下载上面的系统包。源码保留建模程序、字体和原始输入。首次打开 Godot 前先在本机生成校园、室内、人物、动物和配套索引。
 
-1. [下载公开项目源码](https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip) 并解压，或克隆本仓库。
-2. 下载 [Godot 4.8 标准版](https://godotengine.org/download/archive/4.8-stable/)。Windows 选 x86_64，Apple 芯片 Mac 选 arm64。项目使用 GDScript，无需 .NET 版。
-3. 打开 Godot 项目管理器，点“导入”，选中 `game/project.godot`。等待首次导入结束，按 F5 运行。主场景为 `res://campus.tscn`。
-4. Apple 芯片 Mac 安装 Xcode 命令行工具后，还可以在仓库根目录执行 `./开发版漫游.command`。首次运行会下载并核验引擎。Windows 请使用上面的导入方式。
+1. 安装 64 位 Python 3.11（支持 3.9–3.12）与 C++17 编译器。macOS 安装 Xcode 命令行工具，Windows 安装带 C++ 桌面开发组件的 Visual Studio Build Tools 并打开 **x64 Native Tools Command Prompt**，或使用已加入 PATH 的 MinGW-w64 g++。
+2. 在终端执行下列命令。也可[下载 main 源码 ZIP](https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip)，解压后在项目根目录执行最后一行。Windows 把最后一行换成 `py -3.11 tools/rebuild.py`。
+
+```sh
+git clone --depth 1 https://github.com/HITORI111/HITWH-campus.git
+cd HITWH-campus
+python3 tools/rebuild.py
+```
+
+3. 脚本在 `.bake-cache/` 建立隔离环境并安装依赖，首次需要联网。成功后用 [Godot 4.8 标准版](https://godotengine.org/download/archive/4.8-stable/) 导入 `game/project.godot`，按 F5 运行。Apple 芯片 Mac 也可直接执行 `./开发版漫游.command`，它会检查资源并准备引擎。
+
+更新代码后再运行重建命令，输入和生成结果都未变时会跳过。若上次中断，重新运行即可。需要完整重算时加 `--force`。具体分工和提交约定见[协作指南](CONTRIBUTING.md)。
 
 ## 打包和发布
 
@@ -170,7 +178,7 @@ git push origin "refs/tags/v$version"
 
 ### 在本机复现双平台打包
 
-需要 Apple 芯片 Mac、Xcode 命令行工具和 Python 3.9 或以上版本。运行下面的命令。引擎和官方导出模板首次下载约 1.4 GB，下载后会核对 SHA-256。
+按上面的源码环境准备 Apple 芯片 Mac。打包脚本会自动检查和重建资源。运行下面的命令。引擎和官方导出模板首次下载约 1.4 GB，下载后会核对 SHA-256。
 
 ```sh
 python3 -B tools/build_release.py
@@ -198,19 +206,19 @@ Get-Content -LiteralPath $log -Tail 12
 
 ## 建模和复测
 
-在项目根目录下安装 `tools/requirements.txt` 里的依赖后可以用 Python 重建场景。公开版使用已提取的题字轮廓、校训石字形和相对机位表，保留照片所有者的原始文件在项目之外。Apple 芯片 Mac 还可运行以下检查。
+日常开发使用 `tools/rebuild.py`。如需单独运行建模检查，可另建虚拟环境。公开版使用已提取的题字轮廓、校训石字形和相对机位表，保留照片所有者的原始文件在项目之外。Apple 芯片 Mac 还可运行以下检查。
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r tools/requirements.txt
-.venv/bin/python -B tools/bake.py
+python3 tools/rebuild.py --force
 .venv/bin/python -B tools/roof_audit.py --baked
 .venv/bin/python -B tools/garden_audit.py
 .venv/bin/python -B tools/interiors/audit.py
 ./开发版漫游.command --headless --fixed-fps 60 -- --verify
 ```
 
-只修改室内时可以单独运行 `python3 -B tools/bake_interiors.py`。室内母版在 `tools/interiors/`，门和房间相对各自楼体定位。运行 `./开发版漫游.command --headless --fixed-fps 60 -- --verify --indoor` 检查入口与路线。
+只修改室内时可以在上述虚拟环境中单独运行 `.venv/bin/python -B tools/bake_interiors.py`。室内母版在 `tools/interiors/`，门和房间相对各自楼体定位。运行 `./开发版漫游.command --headless --fixed-fps 60 -- --verify --indoor` 检查入口与路线。
 
 `game/scripts` 包含移动、交互、地图和渲染逻辑。`tools` 包含建筑、地形、角色和场景生成程序。`sources` 保存底图和地形输入。重建会改写本地的生成数据。
 
