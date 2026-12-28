@@ -122,7 +122,7 @@ def package_windows(work, source, folder, release):
             raise RuntimeError("Godot failed to import or export")
     if digest(exe) != digest(template) or len(list(build.rglob("*.exe"))) != 1:
         raise RuntimeError("Expected a single unmodified Windows x86_64 release player")
-    for doc in ("GODOT-LICENSE.txt", "GODOT-COPYRIGHT.txt"):
+    for doc in ("GODOT-LICENSE.txt", "GODOT-COPYRIGHT.txt", "NOTO-SANS-SC-LICENSE.txt"):
         shutil.copy2(ROOT / "docs" / doc, build / doc)
     guide = (ROOT / "docs/PLAY.md").read_text(encoding="utf-8")
     (build / "README.txt").write_bytes(guide.replace("\n", "\r\n").encode("utf-8-sig"))

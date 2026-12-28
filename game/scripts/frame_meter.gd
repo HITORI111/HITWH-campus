@@ -10,7 +10,7 @@ var last:=0
 var p95:=.0
 var mean_fps:=.0
 var interval:=.0
-var font:=SystemFont.new()
+var font := preload("res://scripts/campus_font.gd").get_face(560)
 var world
 var samples:=0
 
@@ -18,8 +18,6 @@ func setup(site):
 	world=site
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-	font.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
-	font.font_weight=560
 	world.quality_changed.connect(func(_q:bool):reset())
 	hide()
 	set_process(false)

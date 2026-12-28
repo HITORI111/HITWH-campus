@@ -33,8 +33,8 @@ var page:=0
 var current:=0
 var row:=0
 var draft:Dictionary
-var _face:=SystemFont.new()
-var _bold:=SystemFont.new()
+var _face := preload("res://scripts/campus_font.gd").get_face(400)
+var _bold := preload("res://scripts/campus_font.gd").get_face(650)
 var _hover:=""
 var _turning:=false
 var _scale:=1.
@@ -46,10 +46,6 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	z_index=27
 	hide()
-	for f in [_face,_bold]:
-		f.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
-		f.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-	_bold.font_weight=650
 	resized.connect(_layout)
 	_layout()
 
@@ -355,4 +351,4 @@ func _draw():
 	_button(RESET,"还原套装","reset")
 	_button(SHUFFLE,"随机搭配" if page==0 else "随机本页","random")
 	_button(CANCEL,"取消","close")
-	_button(APPLY,"穿上   ↵","apply",true)
+	_button(APPLY,"穿上  回车","apply",true)

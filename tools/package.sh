@@ -38,7 +38,7 @@ cp game/{campus.tscn,project.godot} "$res/game/"
 # rsync excludes them at the source so the bundle never needs a second copy.
 rsync -a --exclude='*.uid' --exclude='.DS_Store' --exclude='*.tmp' --exclude='geometry.bin' \
     --exclude='terrain.bin' --exclude='trees.bin' game/scripts game/data "$res/game/"
-cp docs/GODOT-{LICENSE,COPYRIGHT}.txt "$res/"
+cp docs/GODOT-{LICENSE,COPYRIGHT}.txt docs/NOTO-SANS-SC-LICENSE.txt "$res/"
 cp docs/PLAY.md "$res/README.md"
 codesign --force --sign - "$bundle"
 codesign --verify --strict "$bundle"

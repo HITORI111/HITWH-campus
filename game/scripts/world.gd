@@ -35,7 +35,7 @@ var heights: PackedFloat32Array
 var detail: PackedFloat32Array
 var voids := {}
 var surfaces: PackedByteArray
-var font := SystemFont.new()
+var font := preload("res://scripts/campus_font.gd").get_face(400)
 var outlines := {}
 var sky := ShaderMaterial.new()
 var env := Environment.new()
@@ -585,7 +585,6 @@ func nearby_lamps(camera_pos:Vector3):
 		if k<near.size():lights[k].position=near[k]
 
 func _ready():
-	font.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 	woven.shader=preload("res://scripts/woven.gdshader")
 	skin.shader=preload("res://scripts/surface.gdshader")
 	hall.shader=skin.shader

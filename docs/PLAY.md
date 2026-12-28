@@ -2,7 +2,7 @@
 
 ## 启动
 
-Windows 10/11（x64）请先右键 ZIP 选择“全部解压”，打开解压后的文件夹，双击 HITWH.exe。整个文件夹可以移动，请保留同名的 HITWH.pck、DLL 和子目录。无需安装 Godot、Python 或 Blender。
+Windows 10/11（x64）请先右键 ZIP 选择“全部解压”，打开解压后的文件夹，双击 HITWH.exe。整个文件夹可以移动，请保留同名的 HITWH.pck 和其他文件。无需安装 Godot、Python 或 Blender。
 
 Apple 芯片 Mac（macOS 13 及以上）请先解压，再双击“威海校园.app”。应用使用本地临时签名，未经 Apple 公证。若系统无法验证开发者，请先确认下载来源和校验值，看系统是否提供针对该应用的“仍要打开”选项。
 
@@ -28,4 +28,4 @@ Apple 芯片 Mac（macOS 13 及以上）请先解压，再双击“威海校园.
 
 下载与详细运行指南 https://github.com/HITORI111/HITWH-campus
 问题反馈 https://github.com/HITORI111/HITWH-campus/issues
-引擎许可与第三方声明见同目录 GODOT-LICENSE.txt 和 GODOT-COPYRIGHT.txt。地图数据 © OpenStreetMap contributors（ODbL），含经处理的 Copernicus 数据。角色资源含 MakeHuman CC0 素材的派生数据。
+引擎许可与第三方声明见同目录 GODOT-LICENSE.txt 和 GODOT-COPYRIGHT.txt。字体为 Noto Sans SC，许可见 NOTO-SANS-SC-LICENSE.txt。地图数据 © OpenStreetMap contributors（ODbL），含经处理的 Copernicus 数据。角色资源含 MakeHuman CC0 素材的派生数据。

@@ -25,8 +25,8 @@ func show_actions(value:bool):
 var _distance := -1
 var _turn := 0.0
 var _save_problem := false
-var _face := SystemFont.new()
-var _bold := SystemFont.new()
+var _face := preload("res://scripts/campus_font.gd").get_face(400)
+var _bold := preload("res://scripts/campus_font.gd").get_face(650)
 
 const INK := Color("173c3cf5")
 const PALE := Color("fffaf0")
@@ -36,9 +36,6 @@ const GOLD := Color("ffc084")
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for f in [_face, _bold]:
-		f.font_names = PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
-	_bold.font_weight = 650
 	hide()
 
 func setup(world) -> void:
