@@ -6,6 +6,7 @@ const VIEWS:={"m":"M204.rear","g":"G202.rear","n":"N335.rear","lib":"atrium","fo
 var m
 var test
 var manager
+const STUDIES:={"m":"m104","g":"g202","n":"n335","b":"b301","a":"row","h":"hall","d13a":"sample0","d14a":"sample013"}
 var report:=[]
 var path:=""
 var samples:=108
@@ -58,10 +59,17 @@ func run(q,main):
 	var tree=m.get_tree()
 	var args:=OS.get_cmdline_user_args()
 	var selected:Dictionary=VIEWS.duplicate()
+	for k in selected:
+		if manager.layouts[manager.entries[k].layout].has("chunk") and k in STUDIES:selected[k]=STUDIES[k]
 	for arg in args:
 		if arg.begins_with("--indoors="):
 			selected.clear()
-			for k in arg.trim_prefix("--indoors=").split(","):selected[k]=VIEWS[k]
+			for k in arg.trim_prefix("--indoors=").split(","):
+				if not manager.entries.has(k):
+					test.check(false,"unknown benchmark entrance "+k)
+					continue
+				var adapted:bool=manager.layouts[manager.entries[k].layout].has("chunk")
+				selected[k]=STUDIES.get(k,"") if adapted else VIEWS.get(k,"")
 		if arg.begins_with("--samples="):samples=clampi(int(arg.trim_prefix("--samples=")),24,1200)
 	path=OS.get_environment("CAMPUS_QA")+"/interior-timing.json"
 	test.check(DisplayServer.get_name()!="headless" and Engine.max_fps==60,"requires a rendered 60 Hz viewport")
@@ -85,7 +93,8 @@ func run(q,main):
 			var stamp:=before
 			var transition:=[]
 			var began:=Time.get_ticks_usec() if manager.active!=null else 0
-			for j in 30:
+			for j in 300:
+				if j>=30 and manager.pending.is_empty():break
 				m._step(Vector3.ZERO,false,1./60.)
 				await tree.process_frame
 				var now:=Time.get_ticks_usec()
@@ -105,8 +114,9 @@ func run(q,main):
 				m._step(Vector3.FORWARD,false,1./60.)
 			test.check(manager.inside,"benchmark crossed the portal "+str(k))
 			if not manager.inside:continue
+			var found:=false
 			for v in manager.plan.views:
-				if v[0]!=selected[k]:continue
+				if selected[k]!="" and v[0]!=selected[k]:continue
 				var a:Vector3=manager.active.facing*manager.MODEL.pos(v[1])
 				var delta:Vector3=manager.active.facing*manager.MODEL.pos(v[2])-a
 				m.walker.position=a-Vector3.UP*1.68
@@ -115,8 +125,10 @@ func run(q,main):
 				m.cam.fov=v[3]
 				manager.tick(0.)
 				m._view()
+				found=true
 				await sample(k+"-"+v[0])
 				break
+			test.check(found,"missing timed view "+str(k))
 			m.cam.fov=68.
 			m.travel(0)
 			for j in 6:await tree.process_frame

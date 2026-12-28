@@ -257,7 +257,7 @@ def study(m,key,w,l):
             desk(m,x,z,w*.292,.899,'dbba88',metal='4b5b60')
             m.b(x,z,1.023,w*.287,.052,.512,'b0bfc6',LINEN)
             for s in [-1,1]:
-                for k in [-1,0,1]:seat(m,x+.884*k,z+.631*s,pi if s>0 else .0,'54727b')
+                for k in ([-1,0,1] if w>8. else [0]):seat(m,x+.884*k,z+.631*s,pi if s>0 else .0,'54727b')
             m.b(x-.543,z+.239,.787,.234,.276,.035,'527f92',LINEN,.14)
             panel(m,x,z,H-.103,.319,2.)
             m.b(x,z,1.323,w*.283,.064,.056,STEEL,ALU)
@@ -464,7 +464,7 @@ def lifts(m,x,d,a):
         m.b(0,-.177,1.119,.224,.131,.449,GREY,ALU)
         m.label(0,-.262,1.146,'–',.128,'ffae7e')
         m.target('lifts',0,-.309,1.187,'notice','电梯',data={'line':'当前仅开放首层，电梯暂不运行。'})
-def tower(number):
+def tower(number,bank=None):
     # 13A/B: entry near the right end of the long block. 14A/B/C:
     # near the left. Do not centre the lobby on a repeating corridor.
     low=number==13
@@ -482,10 +482,15 @@ def tower(number):
     m.rim(0,0,7.856,H)
     beyond=xmax if low else xmin
     m.wall((beyond,0),(-direction*gap,0),H)
-    m.wall((beyond,0),(beyond,width),H)
+    if bank:
+        # The shaft supplies the frame, moving panels, display and car.
+        m.wall((beyond,0),(beyond,width),H,openings=[(r['y'],1.74,2.516)for r in bank])
+        for r in bank:
+            m.block(r['x'],r['y'],1.246,.076,1.776,2.492)
+    else:m.wall((beyond,0),(beyond,width),H)
     m.wall((xmin,width),(xmax,width),H,openings=[(-xmin,1.618,2.191)])
-    m.door('stairs',0,width,'上层暂未开放',1.618,2.191,style='silver',locked=True)
-    lifts(m,beyond+direction*.193,across+.461,-pi/2 if low else pi/2)
+    m.door('stairs',0,width,'楼梯封闭 · 请乘客梯' if bank else '上层暂未开放',1.618,2.191,style='silver',locked=True)
+    if not bank:lifts(m,beyond+direction*.193,across+.461,-pi/2 if low else pi/2)
     m.zone('hall','首层门厅',xmin,0,xmax,width,'hall')
     for x in (direction*2.91,-direction*3.219):
         for d in [3.4,width-3.481]:

@@ -351,6 +351,9 @@ func _draw() -> void:
 	if not _ready_data or _places.is_empty():
 		return
 	var wh := size / _hud_scale
+	if interior!=null and interior.lift.active():
+		interior.lift.draw(self,interior)
+		return
 	if map_open:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("051f23a8"))
 		draw_set_transform(_corner,0,Vector2.ONE*_hud_scale)

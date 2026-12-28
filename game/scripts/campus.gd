@@ -268,6 +268,7 @@ func _inspect_images():
 
 func _view():
 	avatar.camera(self)
+	if not indoor.seats.current.is_empty():cam.position=indoor.seats.current.pos
 	indoor.lens()
 	hud.update_state(walker.position,yaw,flying,SEASONS[world.season],world.dark,EVENTS[event_index])
 
@@ -311,6 +312,10 @@ func _input(ev:InputEvent):
 	handle_input(ev)
 
 func handle_input(ev:InputEvent):
+	if indoor.lift.active():
+		indoor.lift.handle(indoor,ev)
+		get_viewport().set_input_as_handled()
+		return
 	if evidence.visible:
 		evidence.handle(ev)
 		get_viewport().set_input_as_handled()
@@ -336,6 +341,12 @@ func handle_input(ev:InputEvent):
 		_capture(true)
 	if not ev is InputEventKey or not ev.pressed or ev.echo:return
 	var key=ev.keycode
+	if not hud.map_open and not indoor.seats.current.is_empty():
+		if key in [KEY_LEFT,KEY_RIGHT]:
+			indoor.seats.change(indoor,1 if key==KEY_RIGHT else -1)
+			return
+		if key in [KEY_V,KEY_C,KEY_Z,KEY_X]:
+			indoor.seats.stand(indoor)
 	if key==KEY_0 or key==KEY_P:
 		var front=world.data.map.service_views[1]
 		var rear=world.data.map.service_views[2]
@@ -507,7 +518,13 @@ func _sweep(delta:Vector3):
 		if normal.y<-.5:jump_speed=minf(0,jump_speed)
 
 func _step(axis:Vector3,fast:bool,dt:float):
+	if indoor.lift.active():
+		indoor.lift.advance(indoor,dt)
+		return
 	world.doors.tick(walker.position,dt)
+	if not indoor.seats.current.is_empty():
+		if axis.x==0. and axis.z==0.:return
+		indoor.seats.stand(indoor)
 	indoor.tick(dt)
 	if indoor.walk(axis,fast,dt):return
 	var old:=walker.position
@@ -522,6 +539,7 @@ func _step(axis:Vector3,fast:bool,dt:float):
 	else:
 		var pace:=WATER_MOTION.pace(avatar.third,fast,immersion)
 		var vel:=Vector3(axis.x,0,axis.z).limit_length().rotated(Vector3.UP,yaw)*pace
+		vel=indoor.approach_velocity(vel,dt)
 		dest+=vel*dt
 		dest=students.steer(old,dest)
 		jump_speed-=17.*dt

@@ -97,9 +97,9 @@ func select_group(idx: int) -> void:
 	_current = posmod(idx, TITLES.size())
 	_index = 0
 	_hover = -1
-	_cols = 1 if _count() <= 7 else 2
+	_cols = 1 if _count() <= 7 else 3 if _count()>24 else 2
 	_rows = ceili(float(_count())/_cols)
-	_pitch = clampf(464.0/maxi(_rows,1),44,96)
+	_pitch = minf(464.0/maxi(_rows,1),96.)
 	_pins.clear()
 	for i in range(_count()):
 		var p := _anchor(i)
@@ -129,7 +129,8 @@ func _tab(index: int) -> Rect2:
 	return Rect2(650+index*interval,159,interval-5,50)
 
 func _card(i: int) -> Rect2:
-	return Rect2(650+(i%_cols)*339,224+floorf(float(i)/_cols)*_pitch,669 if _cols==1 else 330,_pitch-5)
+	var gap:=678./_cols
+	return Rect2(650+(i%_cols)*gap,224+floorf(float(i)/_cols)*_pitch,gap-9.,_pitch-5)
 
 func _hit(pt: Vector2) -> int:
 	if CROSS.has_point(pt):
@@ -166,13 +167,13 @@ func _input(event: InputEvent) -> void:
 					_accept()
 			_: return
 		if total>0 and step!=0:
-			if step==2 and _index+2>=total:
-				if _index+2==total and total%2==1:
+			if _cols>1 and step==_cols and _index+_cols>=total:
+				if _index/_cols<(total-1)/_cols:
 					_index=total-1
 				else:
-					_index=mini(_index%2,total-1)
-			elif step==-2 and _index<2:
-				_index=mini((ceili(total*.5)-1)*2+_index,total-1)
+					_index=mini(_index%_cols,total-1)
+			elif _cols>1 and step==-_cols and _index<_cols:
+				_index=mini((_rows-1)*_cols+_index,total-1)
 			else:
 				_index=posmod(_index+step,total)
 			_hover=-1
@@ -336,7 +337,7 @@ func _draw() -> void:
 			_text(item.name,at+Vector2(50,y-3),18,INK,true,267)
 			_text(item.hint,at+Vector2(50,y+18),14,DIM,false,267)
 		else:
-			_text(item.name,at+Vector2(50,y+6),17,INK,true,265)
+			_text(item.name,at+Vector2(50,y+6),16 if _cols==3 else 17,INK,true,rect.size.x-53.)
 	if _count()==0:
 		_text("这个分组还没有地点。",Vector2(654,263),19,DIM)
 	else:

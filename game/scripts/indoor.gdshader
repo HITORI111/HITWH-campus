@@ -4,11 +4,13 @@ uniform mat4 to_room;
 uniform vec4 limits;
 uniform vec4 elevation;
 uniform float decks;
+uniform float story_pitch=0.;
 uniform sampler2D baked : filter_linear, repeat_disable;
 uniform float dark = 0.;
 uniform float season = 1.;
 uniform bool full = true;
 uniform bool aged = false;
+uniform bool dining = false;
 uniform float repeat_height=0.;
 varying vec3 part;
 uniform vec3 reading = vec3(0.,-100.,0.);
@@ -50,6 +52,10 @@ void fragment(){
     vec2 uv=side.y>.68 ? p.xz : side.x>side.z ? p.zy : p.xy;
     float level=p.y>=elevation.w-.081 ? 3.:p.y>=elevation.z-.081 ? 2.:p.y>=elevation.y-.081 ? 1.:0.;
     float h=p.y-elevation[int(level)];
+    if(story_pitch>0. && p.y>=elevation.y-.081){
+        level=clamp(1.+floor((p.y-elevation.y+.081)/story_pitch),1.,decks-1.);
+        h=p.y-elevation.y-(level-1.)*story_pitch;
+    }
     if(repeat_height>.01)h=mod(h+.074,repeat_height)-.074;
     vec2 chart=clamp((p.xz*vec2(1.,-1.)-limits.xy)/limits.zw,vec2(.002),vec2(.998));
     vec3 light=texture(baked,vec2(chart.x,(chart.y+level)/decks)).rgb;
@@ -149,6 +155,28 @@ void fragment(){
             c*=.984+.035*cloud+.041*micro;
         }
         c=c*energy+vec3(.936,.959,1.)*highlight*ambient;
+    }
+    if(dining){
+        // Broad light pools stay fixed in the hall. Add a small stone grain
+        // and the grazing reflection of ceiling strips to the existing finish.
+        float stone=mist(uv*5.8)+.63*mist(uv*13.3+cloud*1.83)-.815;
+        if(kind==1.){
+            float seams=grout(uv*1.383,.005);
+            c*=vec3(.977,.954,.913)*(.948+.074*stone-.104*seams);
+            vec3 beamDir=reflect(-aim,face);
+            vec2 overhead=p.xz+beamDir.xz*max(0.,3.68-h)/max(.18,beamDir.y);
+            vec2 delta=abs(fract((overhead-vec2(3.793,-16.729))/vec2(5.54,3.2845)+.5)-.5);
+            float gloss=exp(-dot(delta*vec2(9.,4.),delta*vec2(9.,4.)));
+            c+=vec3(.105,.096,.078)*gloss*ambient*(.36+.64*edge)*near_field;
+        }else if(kind==9.){
+            c*=.956+.109*stone-.105*grout(uv*vec2(1.231,1.811),.004);
+        }else if(kind==8.){
+            c*=vec3(1.039,1.004,.95)*(.948+.028*stone);
+        }
+        if(kind!=5. && kind!=6.){
+            c*=1.-.24*light.r*exp(-max(0.,h)*2.255);
+            c+=vec3(.082,.036,.009)*lamp*c;
+        }
     }
     if(aged && kind!=5. && kind!=6.) {
         float s=mist(uv*5.7)*.43+mist(uv*19.3)*.32+mist(uv*71.)*.17+.08*cloud;

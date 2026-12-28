@@ -50,6 +50,8 @@ class Model:
         self.order=[]
         self.prototype=False
         self.emission=[]
+        self.seating=[[] for _ in floors]
+        self.lifts=[]
         self.partition={}
     def pos(self,x,d,h=0.):
         u,v,z,a=self.T
@@ -272,4 +274,5 @@ class Model:
                     parts=parts,occlusion=self.packet(stream,ao.tobytes()),bounds=box,
                     faces=self.faces,walls=self.hit,support=self.support,labels=self.labels,doors=self.doors,
                     items=self.items,areas=self.sections,plan=self.land,views=self.preview,
+                    seats=self.seating if any(self.seating) else [],lifts=self.lifts,
                     paths=self.checks)

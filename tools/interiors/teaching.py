@@ -136,7 +136,7 @@ def lecture(m,tag,w,L,H,style='lecture',window_side=0,offset=0.,single=False):
         sw=min(w*.611,10.8) if red else min(8.34,w*.594)
         m.target(tag+'.screen',podium,L-2.133,1.37,'lecture',tag+' 讲台',reach=3.1,
             data=dict(screen=m.pos(0 if red else sw*.233,L-.616,2.45 if red else 2.06),
-                      width=sw if red else sw*.505,height=3.46 if red else 2.16))
+                      width=sw if red else sw*.505,height=3.46 if red else 2.16,projection=True))
         rows=max(5,min(13,int((L-4.25)/(.98 if red else 1.079))))
         spacing=min(1.221,(L-4.97)/rows)
         step=.0 if flat else min(.138,1.313/rows)
@@ -165,6 +165,7 @@ def lecture(m,tag,w,L,H,style='lecture',window_side=0,offset=0.,single=False):
                         x=u0+width*(c+.5)/count
                         tone=('823044' if (j+index)%3 else '70283f') if red else '3e76ae' if flat else 'bb965d' if tag=='M104' else 'cca975'
                         seat(m,x,-.181,0,tone,1 if red else 0,False)
+                        m.seating[m.level].append([*m.pos(x,-.181),-m.T[3],-.092])
                     if not red:
                         ndesk=max(1,round(count/3.))
                         for k in range(ndesk):

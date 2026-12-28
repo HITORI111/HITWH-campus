@@ -12,6 +12,11 @@ func setup(id:String,data:Dictionary):
 	closed=data.loop
 	var points:=PackedVector2Array()
 	for p in data.vertices:points.append(Vector2(p[0],p[1]))
+	# The existing 0.7 LFS roster crosses two doors that now require F.
+	# Clip just that old path to its last eight metres in the courtyard.
+	# Rebuilt and custom rosters already supply their own complete route.
+	if id=="six" and points==PackedVector2Array([Vector2(-196.4,-341.43),Vector2(-201.86,-323.08),Vector2(-207.56,-303.44)]):
+		points=PackedVector2Array([points[2].move_toward(points[1],8.),points[2]])
 	start=points[0]
 	bounds=Rect2(start,Vector2.ZERO)
 	curve.bake_interval=.125
