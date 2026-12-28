@@ -162,7 +162,17 @@ python3 tools/rebuild.py
 
 ## 打包和发布
 
-[Desktop builds](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml) 在针对 `main` 的拉取请求和每次 `main` 更新时构建两个平台。手动测试可在该页面选择 **Run workflow**。成功后在当次运行的 **Artifacts → desktop-macos / desktop-windows** 下载，测试包保留 14 天。玩家通常只需要 [Releases](https://github.com/HITORI111/HITWH-campus/releases)。
+[Desktop builds](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml) 按改动类型运行。
+
+| 触发条件 | 检查与产物 |
+| --- | --- |
+| 向 `main` 提交或更新 PR | 在 Linux 上检查提交文件、Python 语法和 JSON，重建资源并确认工作区干净。不打包游戏。 |
+| 推送到 `main` 或手动选择 **Run workflow** | 分别在 macOS 和 Windows 打包、解压并测试，保留构建产物。 |
+| 推送 `v*` 标签 | 运行双平台完整检查，核对版本和校验值后发布。 |
+
+PR 和主分支推送若只改 Markdown 或 `docs/`，会跳过游戏工作流。混合代码改动仍会触发检查。标签和手动运行不受此限制。需要在合并前测试安装包时，手动选择对应分支运行工作流。
+
+双平台构建成功后在当次运行的 **Artifacts → desktop-macos / desktop-windows** 下载，测试包保留 14 天。玩家通常只需要 [Releases](https://github.com/HITORI111/HITWH-campus/releases)。
 
 发布者在 `game/project.godot` 更新 `config/version`，同步说明和版本下载链接，提交并合并。在最新的 `main` 上创建对应的版本标签。假设配置里已经写入下一个版本，可用以下命令读取它并发布。
 
