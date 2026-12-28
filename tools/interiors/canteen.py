@@ -1,222 +1,289 @@
-"""Xuezi 1F. Main hall anchored to the central entrance across Dorm 9.
-The wooden seating bay, counters, sample food and relative spans are estimates.
+"""Xuezi. Native, rebuildable version of the four-storey dining programme.
+
+The doorway and B05 envelope remain campus anchors. Keep the paired incline
+pitches and shared entrance axis of the reference, fitting the side rooms and
+the rear stair to the narrower return of the existing game building.
 """
-from .fixtures import *
-GOLD='f3bc30'
-H=4.078
-SIDE=-17.35
-D=54.175
-SAGE='336e66'
-def dining_set(m):
-    # Four moulded shells on paired common feet, not four school chairs.
-    m.b(0,0,.755,1.413,.804,.071,'f3f2ed',LINEN)
-    m.b(0,0,.693,1.274,.711,.083,'393936',ALU)
-    for j in [-1.,1.]:
-        m.b(j*.54,0,.183,.105,1.697,.118,INK,ALU)
-        m.b(j*.54,0,.407,.107,.173,.546,INK,ALU)
-        for s in [-1.,1.]:
-            with m.frame(j*.352,s*.657,0,pi if s>0 else 0):
-                m.b(j*s*(-.074),0,.226,.103,.124,.427,'363c3f',ALU)
-                m.b(0,0,.404,.397,.251,.091,INK,ALU)
-                profile=[(.226,.451),(.19,.473),(-.131,.441),(-.186,.474),(-.232,.54),(-.237,.658),(-.27,.855),(-.251,.872)]
-                for i in range(len(profile)-1):
-                    a,b=profile[i:i+2]
-                    for k in range(-2,2):
-                        def v(n,pt):
-                            return n*.117,pt[0]+(.052*(n/2)**2 if i>3 else .0),pt[1]+(.029*(n/2)**2 if i<=3 else .0)
-                        m.quad(v(k,a),v(k+1,a),v(k+1,b),v(k,b),GOLD,LINEN)
-                    for side in [-2,2]:
-                        p,q=v(side,a),v(side,b)
-                        m.pipe(p,q,.016,'deb231',LINEN,4)
-                m.pipe((-.228,-.207,.871),(.228,-.207,.871),.016,'ffdb67',LINEN,6)
-def tray(m,key,x,d,a=0):
-    with m.frame(x,d,.799,a),m.group('fx.'+key):
-        m.b(0,0,.021,.491,.304,.041,'8d999b',ALU)
-        for x0,d0,w,l,c in [(-.121,0,.201,.237,'fffae8'),(.112,.069,.185,.103,'9b5934'),(.112,-.07,.182,.102,'598035')]:
-            m.b(x0,d0,.049,w,l,.024,'abb6b9',ALU)
-            for k in range(6):
-                m.cyl(x0+w*.264*cos(k*2.4),d0+l*.231*sin(k*2.4),.077,.047,.051,c,LINEN,6,r2=.033)
-        for j in range(2):m.b(.296+.025*j,.0,.015,.013,.304,.013,WALNUT,WOOD,.041)
-def places(m):
-    for row in range(12):
-        d=9.242+row*3.49
-        for j,u in enumerate((-14.47,-12.566,-10.672,-7.023,-5.127,-3.231)):
-            m.instance('yellow.seats',dining_set,u,d)
-            m.block(u,d,.406,1.428,1.889,.813)
-            key='seat.%02d.%d'%(row,j+1)
-            m.target(key,u,d-.581,1.01,'dine','用餐位',reach=1.889)
-            if row%3==0 and j%2==0:
-                m.b(u-.518,d,.877,.146,.171,.178,'bc8056',WOOD)
-                m.b(u-.518,d,.982,.087,.086,.108,WHITE,LINEN)
-            tray(m,key,u+.086,d-.124)
-    m.shot('seats',(-8.487,6.382,1.542),(-.624,27.611,1.614),66)
-    m.shot('near-tables',(-7.982,12.982,1.549),(.216,20.191,1.492),61)
-    m.shot('tables',(-1.494,29.07,1.456),(-11.425,23.418,1.093),64)
-    m.zone('dining','一层正厅',-17.27,5.97,-1.1,51.517,'lobby')
-def stalls(m):
-    menus=['家常套餐','盖饭','面食','米线','小炒','水饺','汤粥','馄饨','早餐','主食']
-    with m.frame(3.487,29.208,0,-pi/2):
-        m.wall((-22.25,3.396),(22.25,3.396),H)
-        m.b(.0,2.683,.467,44.421,1.142,.936,'bbbcbd',ALU)
-        m.b(.0,2.686,.969,44.431,1.176,.084,SILVER,ALU)
-        for i,label in enumerate(menus):
-            with m.frame((4.5-i)*4.447):
-                m.b(0,0,.473,4.446,1.232,.936,'b1b6b7',ALU,hit=True)
-                m.b(0,-.614,.54,4.428,.034,.666,'d2d8d8',ALU)
-                m.b(0,-.647,.122,4.448,.048,.207,'6a6f71',ALU)
-                m.b(0,-.034,.973,4.445,1.363,.089,SILVER,ALU)
-                m.b(0,-.119,.998,4.43,1.23,.047,'b8c1c5',ALU)
-                m.b(0,.279,2.221,4.329,.061,1.516,'adc5c4',GLASS)
-                m.b(0,.227,1.475,4.433,.068,.083,STEEL,ALU)
-                m.b(0,.163,3.464,4.433,.422,1.213,'949ea2',ALU)
-                m.b(0,-.136,3.143,4.421,.377,.618,'715c51' if i%2==0 else '7a6851',WOOD)
-                for s in [-1.,1.]:
-                    m.b(s*2.17,.26,1.97,.087,.14,2.13,SILVER,ALU)
-                    m.b(s*1.856,-.113,2.096,.033,.063,2.106,SILVER,ALU)
-                    m.b(s*1.856,-.353,1.541,.306,.167,.375,INK,ALU)
-                    m.b(s*1.856,-.444,1.542,.256,.038,.207,'43858d',DIFFUSE)
-                    m.b(s*1.856,-.462,1.461,.156,.025,.029,'87c4a1',LAMP)
-                for j in range(5):
-                    x=(j-2)*.656
-                    m.b(x,-.162,1.025,.61,.753,.025,'667577',ALU)
-                    m.b(x,-.163,1.033,.553,.707,.044,'cad0cb',ALU)
-                    m.b(x,-.112,1.072,.143,.139,.049,'7e898c',ALU)
-                    m.b(x,-.111,1.111,.119,.047,.018,'b4b9bc',ALU)
-                    if j%2==0:
-                        for k in range(4):m.cyl(x,2.491,1.042+.036*k,.187,.039,IVORY,LINEN)
-                # The open slot under the glass, trays, stacked dishes,
-                # working surface, payment pads and the kitchen behind it.
-                m.b(0,3.231,2.179,4.431,.118,2.276,'dce0db',BATH)
-                m.b(0,2.708,2.949,3.928,.932,.147,'a9b5b4',ALU)
-                m.b(0,3.146,2.241,3.951,.126,.814,'637377',ALU)
-                for j in range(22):
-                    m.b((j-10.5)*.169,3.067,2.244,.063,.04,.711,'a6b3b3',ALU)
-                m.b(0,2.226,2.899,3.959,.143,.326,'818b8d',ALU)
-                for s in [-1,1]:
-                    m.b(s*1.514,2.088,1.777,.674,.556,1.41,'839594',ALU)
-                    m.b(s*1.514,1.789,1.684,.579,.05,.812,'354c55',ALU)
-                    m.b(s*1.514,1.713,2.142,.483,.053,.045,SILVER,ALU)
-                    m.b(s*1.514,1.734,2.318,.293,.04,.097,'527b73',DIFFUSE)
-                    m.cyl(.586*s,2.259,1.157,.36,.336,'79898a',ALU,16)
-                    m.cyl(.586*s,2.259,1.344,.359,.071,'bac5c2',ALU,16,r2=.281)
-                    m.b(.586*s,2.259,1.417,.201,.082,.071,'303e41',ALU)
-                    for k in range(4):m.b(1.32*s,-.649,.294+k*.114,.815,.048,.028,'7e8d8d',ALU)
-                if i%2:
-                    m.b(.0,.23,2.236,1.827,.053,.57,'f3ede1',LINEN)
-                    m.label(0,.181,2.28,label,.179,NAVY,dist=8)
-                    m.b(.0,.147,2.073,1.317,.038,.025,'8c4d34',LINEN)
-                m.sign(0,-.377,3.154,'%02d   /   '%(i+1)+label,2.716,.495,SAGE if i%2 else '8d4c37',size=.21)
-                m.b(0,.301,2.769,4.403,.455,.047,'909ca2',ALU)
-                m.b(0,.21,2.716,3.913,.171,.033,LIT,LAMP)
-                m.target('window.'+str(i+1),.0,-.779,1.301,'meal',str(i+1)+' 号窗口',data={'menu':label})
-        m.shot('queue',(20.,-2.644,1.613),(-3.,-1.209,1.455),62)
-        m.shot('counter',(-12.3,-3.154,1.582),(-10.545,.22,1.737),68)
-    m.zone('windows','供餐窗口',-1.02,6.97,3.44,51.201,'hall')
-def overhead(m):
-    for ix in range(4):
-        x=.036-ix*6.467
-        if ix==3:continue
-        m.b(x,D/2,H-.163,.853,D,.327,IVORY,WALL)
-        for j in range(7):
-            d=7.497+j*6.98
-            m.b(x,d,H*.5,.712,.769,H,'d7d3cb',BATH,hit=True)
-            m.b(x,d,.221,.794,.833,.441,'895951',STONE)
-            m.b(x,d,H-.52,.831,.906,.238,'beb9ac',STONE)
-            m.b(x,d,H-.22,.944,1.021,.444,'e3dfd7',WALL)
-            if ix==0:
-                m.sign(x+.397,d,2.218,'排 队 取 餐',.722,.484,BLUE,pi/2,.096)
-                m.b(x,d-.411,1.955,.523,.046,.764,'758e92',ALU)
-                for k in range(4):m.b(x,d-.442,1.721+k*.089,.38,.016,.032,'cededf',LINEN)
-    for j in range(8):
-        d=.517+j*6.98
-        m.b(-6.78,d,H-.202,21.04,.614,.411,IVORY)
-        for side in (-1.,1.):
-            for k in range(3):
-                x=-3.221-6.459*k
-                panel(m,x,d+.036+side*1.87,H,1.241,.507,pi/2)
-                m.cyl(x+1.94,d+.05+side*2.491,H-.056,.111,.116,LIT,LAMP,9)
-        panel(m,2.172,d+3.39,H,2.113,.46)
-        if j<7:
-            m.b(-6.539,d+3.416,H-.134,21.15,.337,.303,'e4e1d8')
-            for k in range(3):
-                m.b(-2.718-k*6.456,d+3.416,H-.302,1.711,.144,.051,WHITE,LAMP)
-    for j in range(7):
-        d=7.497+j*6.98
-        for ix in range(3):m.b(.036-ix*6.467,d,.005,1.517,1.514,.01,'966f5c',STONE)
-def booths(m):
-    # The windowed side room is based on a separately photographed fit-out.
-    # Keep it independent so its floor assignment can be revised.
-    m.wall((SIDE,7.41),(SIDE,D),H,'d7dad3',[(4.871,2.23,2.362),(41.82,2.23,2.362)])
-    for i,d in enumerate([12.281,49.23]):
-        m.door('side'+str(i),SIDE,d,'侧厅',2.23,2.362,pi/2,'glass')
-    for s in (-1.,1.):
-        m.wall((-27.711,7.41 if s<0 else D),(SIDE,7.41 if s<0 else D),H,'43758a')
-    m.wall((-27.708,7.41),(-27.708,D),H)
-    daylight(m,(-27.594,(7.41+D)/2),D-7.48,12,.243,3.426,pi/2,False)
-    m.floor(-27.71,7.41,SIDE,D,tone='c9bda6')
-    m.ceiling(-27.71,7.41,SIDE,D,H,'ebe6da')
-    m.zone('side','临窗侧厅',-27.52,7.526,-17.61,D,'room')
-    for i in range(9):
-        d=10.182+i*5.06
-        with m.frame(-25.233,d,0,pi/2):
-            for sign in [-1.,1.]:
-                for j in range(7):
-                    u=sign*1.637
-                    v=(j-3)*.112
-                    m.b(u,v,1.091,.071,.061,2.18,OAK,WOOD)
-                    m.pipe((u,v,2.142),(0,v,2.967),.057,OAK,WOOD,5)
-                m.block(sign*1.639,0,1.064,.113,.8,2.126)
-                m.b(sign*1.291,.0,.277,.539,1.593,.548,OAK,WOOD,hit=True)
-                m.b(sign*1.305,.0,.572,.544,1.611,.095,'a18668',LINEN)
-            desk(m,.0,0,1.436,.84,PALE,metal=WALNUT)
-            m.target('booth'+str(i),0,-.615,1.04,'dine','临窗座位')
-            tray(m,'booth'+str(i),.0,-.178)
-            m.pipe((0,0,2.302),(0,0,3.971),.019,INK,ALU)
-            m.cyl(0,0,2.27,.192,.249,'f8deaa',LAMP,12,r2=.074)
-        if i in (0,8):continue
-        with m.frame(-19.36,d):
-            desk(m,.0,0,1.398,.814,'dab987',metal=OAK)
-            for sign in [-1.,1.]:
-                for u in [-.36,.36]:seat(m,u,.728*sign,pi if sign>0 else 0,PALE)
-            m.cyl(0,0,2.776,.172,.381,LIT,LAMP,12)
-            for j in range(10):
-                a=tau*j/10
-                m.pipe((.232*cos(a),.232*sin(a),2.614),(.13*cos(a),.13*sin(a),2.992),.014,OAK,WOOD,5)
-            m.pipe((0,0,3.),(0,0,4.093),.013,DARK,ALU)
-    for i in range(6):
-        x=-26.337+i*1.398
-        m.b(x,52.491,.588,1.38,.814,1.172,'55936b',LINEN,hit=True)
-        for s in [-1,1]:
-            for t in (0.,.494):
-                m.b(x+.336*s,52.083,.327+t,.603,.038,.414,'357553',LINEN)
-        m.b(x,52.43,1.209,1.391,.992,.085,PALE,WOOD)
-    m.shot('window',(-21.851,10.686,1.578),(-25.067,21.385,1.533),69)
+from .dining_furniture import *
+from .dining_transit import RISE, START, END, EDGE, LANDING, SOUTH, escalators, lift_bank, register_lift
+
+TITLES=['大厅与西餐区','大厅与饺子园','称重区与清真餐厅','自选餐厅与团圆厅']
+SIDES=['欧雅轩西餐厅','馨香饺子园','清真餐厅','团圆厅 · 2021']
+MENUS=[
+    ['小份菜','小份菜','大众菜','大众菜','面点','主食','家常菜','汤粥','盖饭','面食'],
+    ['砂锅米线','风味小炒','小份菜','馄饨','面条','米饭','水饺','拌面','汤粥','小炒'],
+    ['蘸水菜','盖饭','麻辣烫','风味小炒','主食','拌饭','拉面','小份菜','蒸菜','汤粥'],
+    ['早午餐','自选热菜','面点','主食','时蔬','风味小炒','粗粮','凉菜','甜品','汤粥']]
+H=RISE-.212
+WEST=-17.61
+EAST=6.62
+HALL=14.72
+REAR=48.92
+# Each staircase is a pair of sloping supports with a shared intermediate landing.
+STAIRS=[('south',-15.073,4.266,3.71,6.17),('west',1.433,63.172,4.,7.048)]
+
+class DiningHall(Model):
+    def __init__(self):
+        super().__init__('food','学子餐厅',[(str(i+1)+'F',i*RISE) for i in range(4)],2.015,2.431)
+        register_lift(self,'south','学子餐厅 · 南侧客梯',SOUTH,LANDING)
+        self.belts=[]
+
+    def write(self,stream):
+        result=super().write(stream)
+        result.update(titles=TITLES,escalators=self.belts)
+        return result
+
+def footprint(i):
+    return unary_union([rect(-6.15,0,6.15,2.09),rect(WEST,1.94,11.785,12.114),
+        rect(WEST,12.11,9.71,HALL),rect(WEST,HALL,EAST,REAR),
+        rect(-12.18 if i==2 else -3.7,REAR,EAST,57.86),rect(-3.7,57.86,EAST,72.327),
+        rect(5.99,67.174,20.426,78.796)])
+
+def plate(i):
+    p=footprint(i)
+    if i in (1,2):p=p.difference(rect(-EDGE,START,EDGE,END))
+    if i:
+        for name,x,d,w,length in STAIRS:p=p.difference(rect(x-w/2,d,x+w/2,d+length))
+    return p
+
+def shell(m):
+    i=m.level
+    base=footprint(i)
+    m.slab(plate(i),0,'d8d3c9',FLOOR)
+    ceiling=base
+    if i<2:ceiling=ceiling.difference(rect(-EDGE,START,EDGE,END))
+    if i<3:
+        for _,x,d,w,l in STAIRS:ceiling=ceiling.difference(rect(x-w/2,d,x+w/2,d+l))
+    m.slab(ceiling,H+.17,'f3efe5',CEIL,False)
+    ring=list(base.exterior.coords)
+    for a,b in zip(ring,ring[1:]):
+        if a[1]==b[1]==0 and not i:m.rim(0,0,12.3,H)
+        else:m.wall(a,b,RISE,'e4e0d7',width=.161)
+    if i:daylight(m,(0,.158),12.,5,.122,3.46,pi,False)
+    else:
+        for s in [-1.,1.]:daylight(m,(s*3.71,.136),4.91,2,.28,3.168,pi,False)
+    daylight(m,(WEST+.145,31.846),33.29,10,.525,2.918,pi/2,False)
+    daylight(m,(11.613,7.01),9.84,4,.488,2.94,-pi/2,False)
+    daylight(m,(1.465,72.164),8.42,3,.154,3.308,0,False)
+    daylight(m,(13.26,78.655),13.945,5,.211,3.292,0,False)
+    for which,x,d,w,l in STAIRS:
+        if i<3:stairs(m,which+'.'+str(i),x,d,RISE,w,l,glass=True)
+        else:stair_cap(m,x,d,H,w,l,glass=True)
+        # Glass railing along the rear edge and both open well sides.
+        for s in (-1,1):rail(m,(x+s*w/2,d),(x+s*w/2,d+l),0,glass=True)
+        rail(m,(x-w/2,d+l),(x+w/2,d+l),0,glass=True)
+        m.sign(x-w*.319,d-.084,2.771,('海景步梯' if which=='west' else '南侧步梯')+'   '+str(i+1)+'F',2.155,.414,TEAL)
+    lift_bank(m,m.lifts[0])
+    escalators(m)
+    m.zone('foyer.'+str(i),'东厅' if i==3 else '扶梯中庭',-5.98,0,5.98,HALL,'lobby')
+    m.zone('bank.'+str(i),'客梯厅',-17.41,1.982,-8.62,4.196,'hall')
+    for x in [-6.51,6.02]:
+        for d in [3.152,6.926,11.777]:panel(m,x,d,H,1.184)
+    for x in [-3.213,0,3.213]:
+        panel(m,x,1.493,H,1.09,.268,pi/2)
+        panel(m,x,13.16,H,1.09,.268,pi/2)
+    if i>=2:lights(m,-4.8,3,4.8,11,H,3.1,1.63)
+    panel(m,-11.244,3.138,H,1.65,.28,pi/2)
+
+def shopfront(m,key,title,x,d,lo,hi,angle):
+    # Pocket glass doors let the player look through the shopfront from the hall.
+    with m.frame(x,d,0,angle):
+        w=1.766
+        m.door(key,0,0,title,w,2.283,style='glass')
+        for s,limit in ((-1,lo),(1,hi)):
+            width=limit-w*.5
+            center=s*(w*.5+width/2)
+            m.b(center,0,1.222,width,.071,2.45,'8ca1a1',GLASS,hit=True)
+            for j in range(3):m.b(s*(w*.5+j*width/2),0,1.228,.061,.084,2.46,INK,ALU)
+            for z in (.073,1.089,2.371):m.b(center,0,z,width,.083,.071,INK,ALU)
+        m.b((hi-lo)/2,0,3.171,hi+lo,.143,1.485,'c6a47a',WOOD)
+
+def pantry(m):
+    # Fruit bins and a red refrigerator facing the aisle.
+    shopfront(m,'fruit','学子水果超市',-8.52,10.989,3.572,3.684,pi/2)
+    m.wall((WEST,7.417),(-8.52,7.417),H,openings=[(2.54,4.1,H)])
+    m.wall((WEST,10.556),(-12.78,10.556),H)
+    m.wall((-12.78,7.417),(-12.78,10.556),H)
+    m.wall((WEST,HALL),(-8.52,HALL),H)
+    m.zone('fruit.store','水果超市',-17.468,10.651,-8.614,14.57)
+    for j in range(2):
+        x=-10.559-j*3.218
+        m.b(x,13.2,.393,2.469,.832,.781,WALNUT,WOOD,hit=True)
+        m.instance('dining.fruit',lambda v:produce(v,False),x,13.2)
+    for j in range(3):
+        with m.frame(-16.962,11.29+j*1.065,0,pi/2):
+            m.b(0,0,1.04,1.024,.678,2.08,WINE,ALU,hit=True)
+            m.b(0,-.343,.934,.938,.043,1.726,'cedbdb',LINEN)
+            for k in range(4):
+                m.b(0,-.44,.271+k*.387,.91,.176,.035,SILVER,ALU)
+                for t in range(7):
+                    m.cyl((t-3)*.122,-.427,.415+k*.387,.047,.248,[RUST,BLUE,TEAL,BRASS][(k+j)%4],DIFFUSE,6)
+            m.sign(0,-.354,1.965,'冷藏饮品',.931,.188,RUST,size=.106)
+            m.b(0,-.539,.966,.962,.018,1.715,'a6c4c3',GLASS)
+    m.target('fruit.counter',-10.56,12.67,1.011,'meal','果蔬台',data={'menu':'时令水果'})
+    m.sign(-11.42,14.578,2.661,'新鲜水果    /    称重区',2.91,.488,GREEN)
+    lights(m,-16.7,10.72,-8.6,14.6,H,2.72,1.641)
+    m.shot('market',(-9.137,11.177,1.594),(-14.659,12.653,1.371),68)
+    shopfront(m,'bread','学子面包房',6.934,4.082,2.029,2.05,-pi/2)
+    m.zone('bread.store','学子面包房',7.01,2.,11.68,6.06)
+    m.wall((6.934,6.111),(11.72,6.111),H)
+    with m.frame(10.503,4.13,0,-pi/2):
+        m.b(0,0,.362,2.737,1.12,.748,'af7549',WOOD,hit=True)
+        m.instance('dining.bread',lambda v:produce(v,True),0,0)
+        m.b(0,-.512,1.121,2.708,.038,.767,ICE,GLASS)
+        for s in [-1,1]:m.b(s*1.339,-.51,1.126,.053,.042,.749,STEEL,ALU)
+        m.b(0,-.247,1.548,2.737,.631,.073,WALNUT,WOOD)
+        m.b(0,-.461,1.501,2.598,.071,.029,'ffdea1',LAMP)
+        m.sign(0,-.279,2.609,'现烤面包    蛋挞',2.678,.481,'8a5632')
+        m.target('bread.counter',0,-.587,1.101,'meal','烘焙柜',data={'menu':'面包和蛋挞'})
+    pendant(m,8.489,4.116,2.556,H)
+    m.shot('bread',(6.968,4.12,1.595),(10.533,4.06,1.409),64)
+
+def annex(m):
+    i=m.level
+    name='wing.'+str(i)
+    if i==0:pantry(m)
+    else:
+        m.wall((WEST,10.68),(-8.52,10.68),H)
+        m.wall((-8.52,10.68),(-8.52,HALL),H)
+        m.wall((WEST,HALL),(-8.52,HALL),H,openings=[(4.97,2.294,H)])
+        for x in (-15.7,-10.227):
+            place(m,x,12.679,BAMBOO)
+            pendant(m,x,12.679,2.18,H)
+        m.wall((6.934,1.96),(6.934,6.111),H)
+        m.wall((6.934,6.111),(11.72,6.111),H)
+    shopfront(m,'side'+str(i),SIDES[i],6.934,9.074,2.981,2.963,-pi/2)
+    m.wall((6.934,12.055),(11.774,12.055),H)
+    m.zone(name,SIDES[i],7.01,6.14,11.7,11.993)
+    if i<3:
+        counter(m,'special.'+str(i),10.527,8.985,['叉烧饭','手工水饺','清真盖饭'][i],1,tone=[RUST,GOLD,GREEN][i])
+        for d in (7.264,10.956):
+            place(m,8.223,d,[BAMBOO,JADE,GREEN][i])
+            pendant(m,8.223,d,2.327,H)
+        m.shot(['western','jiaozi','halal'][i],(7.157,9.059,1.634),(10.64,9.261,1.664),69)
+    else:
+        m.cyl(9.79,9.13,.732,1.173,.118,'984138',TEXTILE,32,True)
+        m.cyl(9.79,9.13,.357,.37,.708,WALNUT,WOOD)
+        m.block(9.79,9.13,.481,2.319,2.319,.978)
+        for j in range(8):
+            a=tau*j/8
+            x,d=rot((0,-1.443),9.79,9.13,a)
+            seat(m,x,d,a,CLAY)
+            set_seat(m,x,d,a,.63)
+            x,d=rot((0,.516),9.79,9.13,a)
+            dish(m,x,d,.79,['d49e49','52854e','a94623'][j%3],'ecd9ab')
+        pendant(m,9.79,9.13,2.353,H)
+        m.sign(9.016,11.94,2.152,'团圆饭   ·   2021',3.586,.692,WINE,size=.303)
+        m.shot('reunion',(6.87,7.618,1.646),(9.412,9.855,1.332),70)
+    if i==3:
+        for x in [-2.461,2.461]:
+            for d in [5.238,8.411]:
+                place(m,x,d,CLAY)
+                pendant(m,x,d,2.281,H)
+        for x in [-4.421,4.421]:
+            for k in range(14):m.b(x,5.2+k*.241,1.42,.081,.096,2.84,WALNUT,WOOD,hit=True)
+        m.shot('eastHall',(.0,1.491,1.659),(.0,8.5,1.438),69)
+
+def hall(m):
+    i=m.level
+    m.zone('hall.'+str(i),TITLES[i],-17.41,HALL,2.261,REAR,'lobby')
+    m.zone('queue.'+str(i),'取餐窗口',2.317,17.219,6.472,48.46,'hall')
+    # Keep a clear aisle from the atrium through to the return and stair hall.
+    m.sign(.0,14.53,3.038,str(i+1)+' F     /     '+TITLES[i],4.632,.546,'815a36',size=.246)
+    for x in [-1.984,1.984]:m.pipe((x,14.537,3.288),(x,14.537,H),.017,INK,ALU)
+    for j in range(10):
+        key=('' if not i else f'f{i+1}.')+'window.'+str(j+1)
+        counter(m,key,5.495,18.151+3.17*j,MENUS[i][j],j+1,tone=[GOLD,RUST,GREEN,WINE][i])
+    returns(m,'return2' if not i else f'f{i+1}.return',5.695,15.341,-pi/2)
+    m.sign(3.962,14.531,2.973,'供餐窗口   →',2.576,.415,TEAL,size=.196)
+    m.sign(-5.754,14.569,2.957,'南侧客梯   →',2.586,.414,NAVY,pi,.19)
+    m.label(-5.754,14.523,2.957,'←   南侧客梯',.19,WHITE)
+    # Stone posts, ceiling beams, recessed lamps and pools under wicker pendants.
+    for j in range(6):
+        d=15.021+6.569*j
+        m.b(-5.485,d,H-.141,24.19,.372,.288,'eee9db',WALL)
+        for x in [-11.914,-4.759,2.426]:
+            m.b(x,d,H/2,.524,.519,H,'d2c6b2',STONE,hit=True)
+            m.b(x,d,.125,.568,.56,.246,'8b6d57',STONE)
+            m.b(x,d,H-.312,.615,.618,.222,IVORY,WALL)
+            if x>0:
+                m.sign(x,d-.326,1.837,'取餐区',.589,.311,TEAL,size=.115)
+        if j<5:
+            for x in [-8.97,-1.515]:
+                divider(m,x,d)
+            for k in range(4):
+                x=-14.646+5.541*k
+                pendant(m,x,d+3.273,2.637,H)
+            for x in [-12.73,-5.852,3.793]:
+                for dt in [1.708,4.938]:panel(m,x,d+dt,H,.945,.183)
+    for x in [-11.914,-4.759,2.426]:
+        m.b(x,31.62,H-.106,.236,34.421,.209,IVORY,WALL)
+    # Pairs of tables leave a transverse walk at every structural bay.
+    for j in range(10):
+        d=16.795+3.2845*j
+        for col,x in enumerate([-15.939,-13.79,-10.366,-8.228,-6.107,-3.175,-1.048,1.089]):
+            if not i and col==0 and j in (1,2,3):
+                booth(m,x,d)
+                continue
+            if i==3 and col>=6:continue
+            tone=(BAMBOO if col<5 else JADE) if not i else [JADE,'c17c49',JADE,CLAY][i]
+            place(m,x,d,tone)
+    # A quiet terracotta wayfinding stripe between the counters and tables.
+    for j in range(18):
+        m.b(3.508+(.192 if j%2 else -.192),17.129+1.769*j,.004,.583,.583,.007,'b88f78',STONE)
+    if i==3:
+        for j in range(4):
+            counter(m,'buffet.'+str(j),.298,19.633+j*7.168,['自选主食','家常热菜','现拌凉菜','汤品'][j],j+1,tone=WINE)
+        m.shot('buffet',(-1.686,15.629,1.579),(.118,20.485,1.213),65)
+    if i==0:
+        m.shot('seats',(-4.437,16.052,1.618),(-2.436,28.946,1.442),66)
+        m.shot('gable',(-12.667,23.414,1.584),(-16.513,22.386,1.319),72)
+        m.shot('counter',(3.248,16.258,1.606),(5.22,19.179,1.572),68)
+        m.shot('queue',(3.449,16.068,1.684),(4.893,25.817,1.497),62)
+    m.shot('dining'+str(i+1),(1.72,16.174,1.554),(-5.96,28.94,1.386),66)
+
+def rear(m):
+    i=m.level
+    m.zone('lounge.'+str(i),'西侧休息区',-3.544,49.,6.416,57.78,'hall')
+    for x in [-2.251,5.102]:
+        for d in [51.523,54.751]:place(m,x,d,CLAY if i==3 else BAMBOO)
+        divider(m,x,56.776)
+    if i==2:
+        m.zone('weigh','自选称重',-12.03,49.06,-3.847,57.694)
+        counter(m,'weigh',-7.961,56.615,'自选称重',1,angle=0,tone=GREEN)
+        for x in [-10.615,-5.293]:
+            m.b(x,53.259,.439,1.126,3.467,.885,PALE,WOOD,hit=True)
+            for j in [-1,1]:m.instance('dining.serving',pans,x,53.259+j*.733,.914,pi/2)
+        m.shot('weigh',(-7.6,49.443,1.624),(-8.16,53.646,1.23))
+        lights(m,-12.,49,-4,57.8,H)
+    for x in [-2.21,4.98]:
+        bench(m,x,60.963,2.768)
+        m.sign(x,61.18,2.388,'海景步梯',2.948,.459,NAVY)
+    for d in [52.,57.8,62.,66.5,70.83]:
+        panel(m,-2.766,d,H);panel(m,5.342,d,H)
+    for j in range(4):
+        place(m,8.853+3.25*j,74.1,BAMBOO)
+        pendant(m,8.853+3.25*j,74.1,2.325,H)
+    m.zone('window.'+str(i),'临窗休息区',6.831,67.445,20.13,78.606,'hall')
+    daylight(m,(20.247,72.948),10.294,3,.473,2.856,-pi/2,False)
+    returns(m,'rear.'+str(i),5.703,50.006,-pi/2)
+    if i==3:m.shot('window',(7.477,70.573,1.584),(14.856,75.136,1.329))
+
 def canteen():
-    m=Model('food','学子餐厅',[('1F',.0)],2.015,2.431)
-    m.floor(SIDE,0,6.947,D,tone='d2c5ac')
-    m.ceiling(SIDE,0,6.947,D,H,'eeece8')
-    m.rim(0,0,12.4,H)
-    m.wall((SIDE,0),(-6.2,0),H)
-    m.wall((6.2,0),(6.947,0),H)
-    m.wall((6.947,0),(6.947,D),H)
-    m.wall((SIDE,0),(SIDE,7.41),H)
-    m.wall((SIDE,D),(6.947,D),H,openings=[(10.47,1.768,2.32)])
-    m.door('closed',SIDE+10.47,D,'上层暂未开放',1.768,2.32,locked=True)
-    for sign in [-1,1]:
-        daylight(m,(sign*3.669,.143),5.048,4,.143,2.618,pi,False)
-    daylight(m,(-11.961,.139),9.016,3,.739,2.277,pi,False)
-    m.sign(-6.511,5.019,3.142,'一 层 正 厅    /    供 餐 窗 口   →',4.13,.422,'835239',size=.198)
-    for x in [-8.287,-4.762]:m.b(x,5.028,3.705,.041,.04,.805,STEEL,ALU)
-    for x in [-10.445,2.832]:
-        m.b(x,1.631,.546,2.55,1.062,1.103,'7e9998',ALU,hit=True)
-        m.b(x,1.644,1.126,2.658,1.128,.115,SILVER,ALU)
-        m.b(x,1.127,1.576,2.454,.054,.826,'b9c6bd',ALU)
-        m.sign(x,1.213,1.693,'餐 盘 回 收',1.733,.354,SAGE,pi,.167)
-        for j in range(3):m.b(x+.776*(j-1),1.582,1.192,.641,.781,.042,'49585a',ALU)
-        m.target('return'+str(int(x)),x,2.293,1.268,'return_tray','餐盘回收台',pi)
-    places(m)
-    stalls(m)
-    overhead(m)
-    booths(m)
-    m.shot('entrance',(-.328,1.169,1.716),(-2.546,17.21,1.384),64)
+    m=DiningHall()
+    for i,(_,z) in enumerate(m.floors):
+        m.level=i
+        with m.frame(y=z):
+            shell(m)
+            with m.group('canteen.'+str(i)):
+                annex(m)
+                hall(m)
+                rear(m)
+            m.shot('lobby'+str(i+1),(.0,1.047,1.669),(.0,9.521,2.135),71)
+            m.shot('landing'+str(i+1),(-10.68,2.114,1.542),(-10.68,4.03,1.659),74)
+            if i in (1,2):
+                m.shot('bridge'+str(i+1),(-6.154,10.747,1.681),(1.768,4.437,-.285),69)
+    with m.group('fx.tray'):
+        dinner(m)
+    m.shot('entrance',(.043,.916,1.634),(0,12.625,2.436),62)
     return m
