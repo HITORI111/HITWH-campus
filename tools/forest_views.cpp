@@ -8,6 +8,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <vector>
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
 using namespace std;
 constexpr int supersample=3, size_px=128, grid=size_px*supersample;
 constexpr float pi=3.141592653589793f;
@@ -23,6 +27,10 @@ Vertex blend(const Vertex& a,const Vertex& b,const Vertex& c,float x,float y,flo
 uint8_t encode_component(float v){return static_cast<uint8_t>(clamp(roundf(v*255),0.f,255.f));}
 template <class A> bool read_exact(A* dst,int n=1){return fread(dst,sizeof(A),n,stdin)==static_cast<size_t>(n);}
 int main(){
+#ifdef _WIN32
+ _setmode(_fileno(stdin), _O_BINARY);
+ _setmode(_fileno(stdout), _O_BINARY);
+#endif
  vector<Pixel> tex0(1024*1024),tex1(1024*1024);
  int count;
  if(!read_exact(tex0.data(),tex0.size())||!read_exact(tex1.data(),tex1.size())||!read_exact(&count))return 1;
