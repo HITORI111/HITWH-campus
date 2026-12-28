@@ -3,8 +3,10 @@ name: Desktop builds
 on:
   pull_request:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
     tags: ['v*']
   workflow_dispatch:
 
@@ -12,7 +14,36 @@ permissions:
   contents: read
 
 jobs:
+  check:
+    name: Check sources and rebuild resources
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check tracked files, Python and JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/rebuild.py --check
+          python3 -m compileall -q tools
+          git ls-files -z -- '*.json' | xargs -0 -n1 python3 -m json.tool > /dev/null
+      - name: Rebuild from source and verify a clean checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/rebuild.py
+          changes=$(git status --porcelain)
+          if [[ -n "$changes" ]]; then
+            echo "Rebuilding changed tracked files or created unignored outputs."
+            printf '%s\n' "$changes"
+            exit 1
+          fi
+
   build:
+    if: github.event_name != 'pull_request'
     name: Build and verify ${{ matrix.target }}
     strategy:
       fail-fast: false
