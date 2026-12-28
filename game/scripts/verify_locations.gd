@@ -92,11 +92,20 @@ func run(owner_test,main):
 		if site.id=="n_entry":
 			m._place(-315,-592.5,PI/2,.015)
 			start=m.walker.position
-			_walk(360)
-			q.check(m.walker.position.x < -386.8 and not w.inside_building(m.walker.position),"obstructed N hall")
-			print("N portico passage ",start," to ",m.walker.position)
+			if not w.data.nodes.any(func(n):return n.id=="174337608" and n.has("entrance_xyz")):
+				_walk(360)
+				q.check(m.walker.position.x < -386.8 and not w.inside_building(m.walker.position),"obstructed N hall")
+				_walk(64)
+				q.check(m.walker.position.x > -390.,"N office wall missing")
+				continue
+			_walk(195)
+			m._view()
+			m.nearby()
+			q.check(absf(m.walker.position.x+342.67)<.133 and not w.inside_building(m.walker.position),"N east door threshold")
+			q.check(m.focus.shown.get("id","")=="door.n","N east door has no F action")
+			q.check(absf(m.walker.position.y-23.636)<.031,"N 2F east landing did not match the stairs "+str(m.walker.position))
 			_walk(64)
-			q.check(m.walker.position.x > -390.,"N office wall missing")
+			q.check(m.walker.position.x > -343.,"walked through closed N door")
 		elif site.group==2:
 			var gate:Node3D=w.registry["gate" if site.id=="south_gate" else site.id]
 			_walk(138)

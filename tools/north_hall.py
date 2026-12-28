@@ -13,7 +13,7 @@ import roofs
 from facades import Wall
 
 ID = 174337608
-from ning_approach import RISE
+from ning_approach import RISE,REFERENCE
 H = 16.6 + RISE
 CENTRE_Z = -592.50
 WHITE, STONE, SHADE = 'f4f3eb', 'dadbd6', 'a4adb1'
@@ -27,6 +27,9 @@ PIVOT = (-360.,CENTRE_Z)
 
 def apply():
     """Idempotent. Call before baking the map, road masks and colliders."""
+    if REFERENCE:
+        from interiors import ning_facade
+        return ning_facade.apply()
     p=B[ID].difference(OPEN)
     assert p.is_valid and p.geom_type=='Polygon' and not p.interiors
     # Keep the mapped round room connected via its existing neck.
@@ -243,6 +246,9 @@ def _court():
 
 
 def build():
+    if REFERENCE:
+        from interiors import ning_facade
+        return ning_facade.build()
     apply()
     outer=B[ID]
     rec=node(ID,'N楼',*PIVOT)

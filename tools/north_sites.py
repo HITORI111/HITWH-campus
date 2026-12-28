@@ -395,10 +395,6 @@ def _north_entry(place,paint,path):
         path([(-388,z),(-320,z)],.49,3)
     for x in (-385,-377,-369,-361,-353,-345,-337,-329):
         path([(x,-604.6),(x,-580.4)],.327,3)
-    for x in (-379.66,-366.45):
-        for z in (-583.28,-601.72):
-            for j in range(7):
-                place('bush',x+(j-3)*1.08,z,1.06,.46*j)
     for z in (-612.62,-569.25):
         site.tree(-321.89,z,1.01)
         site.lamp(-321.85,z+2.8)
@@ -535,24 +531,36 @@ def verify():
     x,y,z=hall['pos']
     cap=translate(unary_union([Polygon(p) for p in hall['roof_triangles']]),xoff=x,yoff=z)
     assert cap.symmetric_difference(B[north_hall.ID]).area < 1e-6
-    # Verify the ceiling opening against the rendered upper shell geometry,
-    # including overhead beams. Exclude the rim and unrelated roof edges.
-    verts=np.asarray(hall['verts'])[:,:3]+hall['pos']
-    tris=verts.reshape(-1,3,3)
-    top=tris[tris[:,:,1].min(axis=1)>y+14.2]
-    above=[Polygon(p[:,[0,2]]) for p in top]
-    cover=unary_union([p for p in above if p.area>1e-8])
-    assert not cover.intersects(north_hall.OCULUS.buffer(-.20))
-    assert canopy.difference(north_hall.OCULUS).difference(cover).area<1e-5
-    # The glass screen is visible on 233.9 s but was absent in the
-    # previous model. Keep a 4.8 m wide route through it. Test both
-    # the original high recess and the lower portal under the glazing.
-    aisle=rect(-387,-594.9,-315,-590.1)
-    low,high=np.array([-387,y-.4,-594.9]),np.array([-315,y+3.28,-590.1])
-    for bounds in [(low,high),
-                   ([-387,y-.4,-597],[-350.28,y+11.5,-588]),
-                   ([-349.32,y-.4,-597],[-315,y+11.5,-588])]:
-        assert not (((tris.min(1)<bounds[1])&(tris.max(1)>bounds[0])).all(1)).any()
+    if 'entrance_xyz' in hall:
+        assert len(hall['courts'])==2 and hall['levels']==5
+        aisle=rect(-342.4,-593.6,-315,-591.4)
+        low,high=np.array([-342.4,y-.4,-593.6]),np.array([-315,y+3.28,-591.4])
+        assert not aisle.intersects(cap)
+        canopy_tris=np.array(hall['verts'][hall['render_start']:])[:,:3]+hall['pos']
+        tris=canopy_tris.reshape(-1,3,3)
+        top=tris[tris[:,:,1].min(axis=1)>hall['entrance_xyz'][1]+14.]
+        projected=unary_union([Polygon(q[:,[0,2]]) for q in top if np.ptp(q[:,0])>.001 and np.ptp(q[:,2])>.001])
+        for well in hall['courts']:
+            assert not projected.contains(Polygon(well).centroid)
+    else:
+        # Verify the ceiling opening against the rendered upper shell geometry,
+        # including overhead beams. Exclude the rim and unrelated roof edges.
+        verts=np.asarray(hall['verts'])[:,:3]+hall['pos']
+        tris=verts.reshape(-1,3,3)
+        top=tris[tris[:,:,1].min(axis=1)>y+14.2]
+        above=[Polygon(p[:,[0,2]]) for p in top]
+        cover=unary_union([p for p in above if p.area>1e-8])
+        assert not cover.intersects(north_hall.OCULUS.buffer(-.20))
+        assert canopy.difference(north_hall.OCULUS).difference(cover).area<1e-5
+        # The glass screen is visible on 233.9 s but was absent in the
+        # previous model. Keep a 4.8 m wide route through it. Test both
+        # the original high recess and the lower portal under the glazing.
+        aisle=rect(-387,-594.9,-315,-590.1)
+        low,high=np.array([-387,y-.4,-594.9]),np.array([-315,y+3.28,-590.1])
+        for bounds in [(low,high),
+                       ([-387,y-.4,-597],[-350.28,y+11.5,-588]),
+                       ([-349.32,y-.4,-597],[-315,y+11.5,-588])]:
+            assert not (((tris.min(1)<bounds[1])&(tris.max(1)>bounds[0])).all(1)).any()
     footprints=[]
     for rec in nodes[idx:]:
         x0,y0,z0=rec['pos']

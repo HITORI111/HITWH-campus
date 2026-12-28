@@ -1,7 +1,7 @@
 """Auditable ground views with a consistent distance from each entrance."""
 from math import *
 from buildkit import *
-import gates,entries
+import gates,entries,ning_approach
 def catalog():
     rows=[]
     def add(group,id,name,x,z,yaw,pitch,hint):
@@ -13,8 +13,12 @@ def catalog():
     add(0,'library','图书馆广场',-312.8,-714,-pi/2,.135,'半圆石坛、景石与两侧停车区')
     add(0,'stone','图书馆石坛',-306.5,-704.5,-.562,-.09,'面向学子路的景石，植栽为季节示意')
     add(0,'library_bikes','图书馆车架',-291,-705,-2.26,-.07,'自行车、电动车与车挡')
-    add(0,'n_front','N 楼外观',-301,-592.5,pi/2,.135,'隔着学子路看向架空入口')
-    add(0,'n_entry','N 楼架空门廊',-329,-592.5,pi/2,.16,'向前穿过高门廊进入内院')
+    if ning_approach.REFERENCE:
+        add(0,'n_front','N 楼外观',-301,-592.5,pi/2,.135,'隔着学子路看向东厅和圆形采光口')
+        add(0,'n_entry','N 楼东门',-329,-592.5,pi/2,.16,'上台阶到二层，面向玻璃门按 F 进楼')
+    else:
+        add(0,'n_front','N 楼外观',-301,-592.5,pi/2,.135,'隔着学子路看向架空入口')
+        add(0,'n_entry','N 楼架空门廊',-329,-592.5,pi/2,.16,'向前穿过高门廊进入内院')
     add(0,'tanhai','探海楼前停车区',-310,-813,pi/2,.09,'停车位和人行通道')
     add(0,'storage','海侧电动车停放区',-411,-800,0,-.083,'探海楼靠海的一侧')
     add(0,'plaza','大活石砖广场',-304,-592,-pi/2,.09,'朝大活凹院与弧形咖啡店')

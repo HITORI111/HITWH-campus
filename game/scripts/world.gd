@@ -197,7 +197,7 @@ func _draw(stream:FileAccess,rec:Dictionary,info:Dictionary):
 	if info.uv:
 		a[Mesh.ARRAY_TEX_UV]=_field(raw,start,n,8,PackedVector2Array())
 		start+=n*8
-	a[Mesh.ARRAY_INDEX]=raw.slice(start,start+count*4).to_int32_array()
+	a[Mesh.ARRAY_INDEX]=raw.slice(start+4*int(rec.get("render_start",0)),start+count*4).to_int32_array()
 	var mesh:=ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,a)
 	if rec.kind in ["landscape","backdrop"]:
@@ -387,6 +387,21 @@ func _make(rec:Dictionary,mesh:ArrayMesh,faces:PackedVector3Array):
 	var geo := MeshInstance3D.new()
 	geo.mesh=mesh
 	base.add_child(geo)
+	if rec.has("lobby_glass"):
+		var glass:=StandardMaterial3D.new()
+		glass.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.cull_mode=BaseMaterial3D.CULL_DISABLED
+		glass.albedo_color=Color(.34,.548,.646,.239)
+		glass.roughness=.185
+		var glazing:=ImmediateMesh.new()
+		glazing.surface_begin(Mesh.PRIMITIVE_TRIANGLES,glass)
+		glazing.surface_set_normal(Vector3.RIGHT)
+		for v in rec.lobby_glass:glazing.surface_add_vertex(Vector3(v[0],v[1],v[2]))
+		glazing.surface_end()
+		var panes:=MeshInstance3D.new()
+		panes.mesh=glazing
+		panes.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		geo.add_child(panes)
 	if rec.kind=="liquid":lakes.add_sheet(self,rec,mesh,geo)
 	if rec.id.begins_with("lake_") and rec.id!="lake_walk":geo.layers=2
 	if rec.kind=="detail":geo.visibility_range_end=264.
