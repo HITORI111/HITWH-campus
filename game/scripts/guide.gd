@@ -27,8 +27,8 @@ var _buckets := []
 var _current := 0
 var _index := 0
 var _hover := -1
-var _normal := SystemFont.new()
-var _bold := SystemFont.new()
+var _normal := preload("res://scripts/campus_font.gd").get_face(400)
+var _bold := preload("res://scripts/campus_font.gd").get_face(660)
 var _pins: Array[Vector2] = []
 var _fit := 1.0
 var _offset := Vector2.ZERO
@@ -43,10 +43,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 25
 	hide()
-	for face in [_normal, _bold]:
-		face.font_names = PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Noto Sans CJK SC"])
-		face.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	_bold.font_weight = 660
 	resized.connect(_layout)
 	_layout()
 

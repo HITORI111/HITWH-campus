@@ -32,8 +32,8 @@ func refresh_indoor():
 	if interior!=null:indoor_plan.shown=interior.level
 	queue_redraw()
 
-var _face := SystemFont.new()
-var _bold := SystemFont.new()
+var _face := preload("res://scripts/campus_font.gd").get_face(400)
+var _bold := preload("res://scripts/campus_font.gd").get_face(650)
 var _map_data: Dictionary
 var _places: Array
 var services: Array
@@ -73,10 +73,6 @@ var _corner := Vector2.ZERO
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for font in [_face, _bold]:
-		font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "STHeiti", "Noto Sans CJK SC"])
-		font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	_bold.font_weight = 650
 	# Clip only the basemap. The outer rim and north indicator stay crisp.
 	add_child(_mask)
 	_mask.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW

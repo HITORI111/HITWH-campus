@@ -2,13 +2,108 @@
 
 0.7 室内版用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园及部分校舍内部。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
 
-[在线翻看实机画面](https://hitori111.github.io/HITWH-campus/) · [下载项目 ZIP](https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip)
+## 下载游戏
+
+去 [GitHub Releases 最新版](https://github.com/HITORI111/HITWH-campus/releases/latest) 展开 **Assets**。只需下载自己系统对应的一个 ZIP。游戏自带运行环境和校园地图，不需要另外安装 Godot、Python 或 Blender。
+
+| 电脑 | 0.7 直接下载 | 解压后打开 |
+| --- | --- | --- |
+| Windows 10 / 11，Intel 或 AMD x64 | [HITWH-0.7-Windows-x64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/HITWH-0.7-Windows-x64.zip) | `HITWH.exe` |
+| macOS 13 或更新版本，Apple 芯片（M 系列） | [HITWH-0.7-macOS-arm64.zip](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/HITWH-0.7-macOS-arm64.zip) | `威海校园.app` |
+
+[查看 0.7 发布页](https://github.com/HITORI111/HITWH-campus/releases/tag/v0.7) · [查看 40 张实机画面](https://hitori111.github.io/HITWH-campus/) · [查看 SHA-256 校验值](https://github.com/HITORI111/HITWH-campus/releases/download/v0.7/SHA256SUMS.txt)
+
+GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提供源码。想直接玩，请选上表的压缩包。0.7 没有提供 Intel Mac 或 Windows ARM64 原生安装包。
+
+[安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [版本发布](#打包和发布)
 
 ![图书馆中庭](docs/assets/atrium.jpg)
 
-## 进楼试玩
+## 运行
 
-按 **B → 9** 打开进楼索引。选一栋楼，回车到门外。面向门按 **F**，等门扇滑开后按 **W** 走进去。走到门边能再次按 **F** 关门。首次靠近会分帧加载，准备时可再按一次 **F** 取消。室内按 **M** 看楼层图，方向键 ↑ ↓ 只切换图纸，角色需要走楼梯。点图上的“回到本楼门外”可直接离开。
+### Windows
+
+1. 在“设置 → 系统 → 系统信息”或“关于”中查看“系统类型”，确认电脑使用 x64 处理器和 64 位 Windows。
+2. 右键下载的 ZIP，选择**全部解压**。请先完整解压，再进入解压出的 `HITWH-0.7` 文件夹。
+3. 双击 **HITWH.exe**。系统隐藏扩展名时，选择类型为“应用程序”的 HITWH。请保留同目录的 `HITWH.pck`、说明和许可文件。移动游戏时整个文件夹一起移动。也可以给 EXE 创建桌面快捷方式。
+4. 窗口打开后，等校园和界面出现再操作。用鼠标左键单击画面即可继续控制角色。
+
+### macOS
+
+1. 在苹果菜单的“关于本机”确认使用 Apple 芯片。下载 macOS 版，双击 ZIP 解压。
+2. 将 **威海校园.app** 拖到“应用程序”或自己选定的文件夹，双击启动。Finder 可能省略 `.app`。
+3. 应用使用本地临时签名，未经 Apple 公证。若提示无法验证开发者，请核对下载来源和校验值。确认信任后，可在“系统设置 → 隐私与安全性”查看系统是否允许对此应用单独放行。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
+4. 若功能键控制亮度或音量，使用 `Fn + F3` 或 `Fn + F11` 操作游戏。
+
+### 第一次进楼
+
+游戏默认从日月湖广场开始。按 **B** 打开地点索引，再按 **9** 切换至“进楼”。选“图书馆”，按回车到大台阶顶。面向入口按一次 **F**，等门扇移开后按 **W** 走进二层中庭。沿玻璃楼梯上三层，在书架端部按 **F** 借书。想离开时可以原路返回，也可以按 **M** 选择“回到本楼门外”。
+
+直接按 9 会前往校史馆。要选择进楼入口，记得先按 B。
+
+### 操作表
+
+| 操作 | 键鼠 |
+| --- | --- |
+| 行走、加速、转向 | WASD、Shift、鼠标 |
+| 切换第一人称与跟随视角 | V |
+| 开关门、使用设施、查看近处物体或与角色互动 | F。G 按屏幕提示选择另一项操作 |
+| 校园地点、确认、返回 | B、方向键、回车、Esc |
+| 地图、退出游戏 | M，点击右下角“退出漫游” |
+| 返回日月湖广场 | R |
+| 室外跳跃、飞行或落地 | 空格跳跃，Tab 切换飞行，空格升高、Q 下降。到空地上方再落地 |
+| 室内看楼层图 | M 打开，↑ ↓ 翻页。上楼要实际走楼梯 |
+| 季节、昼夜、降雪 | T、N、F4 |
+| 活动、剧情跟踪、换装 | E、J、C |
+| 画质、帧时间、全屏、隐藏界面 | L、F3、F11、H |
+| 释放鼠标、重新控制 | Esc、单击画面 |
+
+室外数字键 1–9 依次前往日月湖广场、南校门、主楼、图书馆、十四公寓、运动场、学子路、工大时刻和校史馆。0 到学子餐厅，P 切换快递点。
+
+### 更新与存档
+
+新版请解压到新目录，先确认能运行再移走旧版。两个平台的存档都在游戏目录之外。剧情保存在 `story.json`，角色装扮保存在 `campus-look-06.json`，画质设置保存在 `render-06.cfg`。0.7 沿用旧文件名。所在位置、门的开关、借书和取餐状态不跨次保存。
+
+- Windows 按 `Win + R`，粘贴 `%APPDATA%\Godot\app_userdata\山海之间 · 哈工大（威海）`。
+- Mac 在 Finder 按 `Command + Shift + G`，粘贴 `~/Library/Application Support/Godot/app_userdata/山海之间 · 哈工大（威海）`。
+
+换电脑前先退出游戏。需要迁移时先备份目标电脑上的同名文件，再复制这三个文件中实际存在的项目。无需复制着色器缓存。未设置过的项目可能还没有保存文件。[Godot 用户数据路径说明](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)
+
+### 常见问题
+
+| 现象 | 检查项 |
+| --- | --- |
+| 找不到 EXE 或应用 | 确认下载的是上表中的系统包，且已经解压，没有打开源码 ZIP |
+| Windows 提示找不到项目或 PCK | 将整个压缩包重新解压到一个空文件夹。不要单独移动 EXE 或从第三方站点下载 DLL |
+| 系统提示文件来源不明 | 只使用本项目的 Release。先核对 SHA-256。若文件损坏、哈希不符或被安全工具报毒，请停止运行并反馈 |
+| 启动黑屏、图形设备初始化失败 | 更新系统和显卡驱动。游戏使用 Godot 4.8 Mobile 渲染器。检查[官方运行要求](https://docs.godotengine.org/en/stable/about/system_requirements.html) |
+| 帧率偏低 | 按 L 切轻量档，F3 查帧时间。也可按 I 隐藏同学，O 隐藏校外远景 |
+| 按键没反应 | 关闭地图或换装界面，切到英文输入状态，再点一下游戏窗口 |
+| 门打不开 | 切回步行，靠近并面向入口，看到 F 提示后按一次。没有开放的楼层会显示门禁提示 |
+| 看不到实拍资料 | 公开包不含私人影像资料室，K 原图对照不可用。游戏内仍可按 M 再按 F 查看补拍地图 |
+
+需要低画质启动时，Windows 在游戏文件夹打开 PowerShell，运行 `.\HITWH.exe -- --light`。Mac 如果放在“应用程序”，在终端运行 `open "/Applications/威海校园.app" --args -- --light`。启动异常可在上述存档目录的 `logs` 子目录查找日志。反馈时请附系统版本、显卡、下载的包名和复现步骤，贴日志前去掉个人路径。[提交问题](https://github.com/HITORI111/HITWH-campus/issues)
+
+<details>
+<summary>可选校验下载文件</summary>
+
+把同一次发布的 SHA256SUMS.txt 和所需的 ZIP 放在一起。以下命令在下载目录执行，把结果与校验文件里同名 ZIP 对应的那一行对比。
+
+Windows PowerShell
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\HITWH-0.7-Windows-x64.zip
+```
+
+macOS 终端
+
+```sh
+shasum -a 256 HITWH-0.7-macOS-arm64.zip
+```
+
+</details>
+
+## 进楼试玩
 
 | 楼栋 | 本版能走的区域 | 可以试的操作 |
 | --- | --- | --- |
@@ -48,15 +143,58 @@
 
 这些是开发版实机截图。模型依据地图轮廓、规划图和多机位影像拟合，遮挡处、部分门位和局部高程仍需实地核对。个人游戏项目，不能作为学校官方地图、测绘成果或导航依据。未在本仓库公开原始拍摄、视频缓存或个人标注。
 
-## 运行
+## 从源码运行
 
-下载 ZIP 并解压，或克隆仓库。场景数据已随项目提供，无需另行下载原片。
+只玩游戏可跳过本节。项目已包含生成好的地图和室内数据。修改脚本或打开场景无需重建模型。
 
-- Apple 芯片 Mac 可在项目目录运行 `./开发版漫游.command`。首次启动会下载并校验 Godot 引擎。
-- 使用兼容的 Godot 4.8 编辑器时，导入 `game/project.godot` 后运行主场景。
-- `M → F` 可按编号查看各楼的资料缺口和模型观察位。公开版没有打包原始影像，K 键原图对照不可用。
+1. [下载公开项目源码](https://github.com/HITORI111/HITWH-campus/archive/refs/heads/main.zip) 并解压，或克隆本仓库。
+2. 下载 [Godot 4.8 标准版](https://godotengine.org/download/archive/4.8-stable/)。Windows 选 x86_64，Apple 芯片 Mac 选 arm64。项目使用 GDScript，无需 .NET 版。
+3. 打开 Godot 项目管理器，点“导入”，选中 `game/project.godot`。等待首次导入结束，按 F5 运行。主场景为 `res://campus.tscn`。
+4. Apple 芯片 Mac 安装 Xcode 命令行工具后，还可以在仓库根目录执行 `./开发版漫游.command`。首次运行会下载并核验引擎。Windows 请使用上面的导入方式。
 
-方向控制用 WASD，鼠标转向，Shift 加速，Tab 切换飞行，空格上升，Q 下降，M 打开地图，B 选择地点，T 切换季节，N 切换昼夜，L 切换画质。
+## 打包和发布
+
+[Desktop builds](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml) 在针对 `main` 的拉取请求和每次 `main` 更新时构建两个平台。手动测试可在该页面选择 **Run workflow**。成功后在当次运行的 **Artifacts → desktop-macos / desktop-windows** 下载，测试包保留 14 天。玩家通常只需要 [Releases](https://github.com/HITORI111/HITWH-campus/releases)。
+
+发布者在 `game/project.godot` 更新 `config/version`，同步说明和版本下载链接，提交并合并。在最新的 `main` 上创建对应的版本标签。假设配置里已经写入下一个版本，可用以下命令读取它并发布。
+
+```sh
+git switch main
+git pull --ff-only
+version=$(python3 -B tools/build_release.py --version)
+git tag -a "v$version" -m "山海之间 v$version"
+git push origin "refs/tags/v$version"
+```
+
+推送新的 `v` 标签会触发正式发布，标签与版本号不匹配时停止。macOS 和 Windows 运行器从同一次提交并行构建并解压，各自运行原生程序做无图形回归测试。Windows 测试路径包含中文和空格。两项通过后才上传同一次构建的两份 ZIP 及 `SHA256SUMS.txt`。已经发布的版本保留原标签。不要用相同标签覆盖旧包。
+
+### 在本机复现双平台打包
+
+需要 Apple 芯片 Mac、Xcode 命令行工具和 Python 3.9 或以上版本。运行下面的命令。引擎和官方导出模板首次下载约 1.4 GB，下载后会核对 SHA-256。
+
+```sh
+python3 -B tools/build_release.py
+cd dist/releases
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+如果已有 [Godot 4.8 标准导出模板](https://godotengine.org/download/archive/4.8-stable/)，将环境变量 `GODOT_TPZ` 指向该 `.tpz` 文件即可。脚本只提取 Windows x64 导出所需的文件。Mac 上会测试解压后的应用和 Windows 的资源包。要复核 Windows 原生程序，可在 Windows 的仓库根目录执行下面的命令。
+
+```powershell
+python -B tools/verify_release.py .\dist\releases\HITWH-0.7-Windows-x64.zip
+```
+
+在 Windows 电脑的项目根目录中也可以用 `python -B tools/build_release.py --target windows` 独立生成并验证 Windows ZIP。
+
+没有 Python 时，可以在解压后的游戏目录直接运行以下 PowerShell 命令。测试会自行退出。检查日志末尾是否有 `FAILURES: 0`，并检查是否出现 `ERROR:`。
+
+```powershell
+$log = Join-Path $env:TEMP 'HITWH-verify.log'
+Start-Process -FilePath .\HITWH.exe -ArgumentList "--headless --fixed-fps 60 --log-file `"$log`" -- --verify --ridge-width" -Wait
+Get-Content -LiteralPath $log -Tail 12
+```
+
+无图形测试用于检查资源读取、室内外通行、交互和存档。它不测 Windows 显卡帧率。正式发布前也建议实际进入图书馆和宿舍，检查门、楼层图和中文显示。
 
 ## 建模和复测
 
@@ -82,3 +220,5 @@ python3 -m venv .venv
 
 
 角色资源中包含来自 [MakeHuman](https://static.makehumancommunity.org/about/license.html) 的 CC0 素材派生数据，来源记录见 [inputs.json](tools/students/core/inputs.json)。
+
+游戏界面和楼宇标牌使用 [Noto Sans SC](https://github.com/google/fonts/tree/a85815a42757630ce188fdad368c2dfc444d4773/ofl/notosanssc)。游戏内的 `NotoSansSC.ttf.bin` 保留原始字体内容，随包附带 [SIL Open Font License 1.1](docs/NOTO-SANS-SC-LICENSE.txt)。

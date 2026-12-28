@@ -21,8 +21,8 @@ var full:=false
 var drag:=false
 var bars:=true
 var frame:=Rect2()
-var normal:=SystemFont.new()
-var bold:=SystemFont.new()
+var normal := preload("res://scripts/campus_font.gd").get_face(400)
+var bold := preload("res://scripts/campus_font.gd").get_face(670)
 var _had_hud:=true
 var _mouse:=true
 var _third:=false
@@ -37,10 +37,6 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	z_index=65
 	hide()
-	for face in [normal,bold]:
-		face.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","Noto Sans CJK SC"])
-		face.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
-	bold.font_weight=670
 	resized.connect(_resize)
 
 func setup(main):
