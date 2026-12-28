@@ -74,7 +74,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for font in [_face, _bold]:
-		font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "STHeiti", "Noto Sans CJK SC"])
+		font.font_names = PackedStringArray(["PingFang SC", "Hiragino Sans GB", "STHeiti", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 		font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
 	_bold.font_weight = 650
 	# Clip only the basemap. The outer rim and north indicator stay crisp.

@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="山海之间 · 哈工大（威海）"
+config/version="0.7"
 run/main_scene="res://campus.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
 run/max_fps=60

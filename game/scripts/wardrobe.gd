@@ -47,7 +47,7 @@ func _ready():
 	z_index=27
 	hide()
 	for f in [_face,_bold]:
-		f.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Noto Sans CJK SC"])
+		f.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 		f.antialiasing=TextServer.FONT_ANTIALIASING_GRAY
 	_bold.font_weight=650
 	resized.connect(_layout)

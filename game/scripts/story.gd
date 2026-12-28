@@ -37,7 +37,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for f in [_face, _bold]:
-		f.font_names = PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Noto Sans CJK SC"])
+		f.font_names = PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 	_bold.font_weight = 650
 	hide()
 

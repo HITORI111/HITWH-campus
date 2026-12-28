@@ -18,7 +18,7 @@ func setup(site):
 	world=site
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
-	font.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Noto Sans CJK SC"])
+	font.font_names=PackedStringArray(["PingFang SC","Hiragino Sans GB","STHeiti","Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC"])
 	font.font_weight=560
 	world.quality_changed.connect(func(_q:bool):reset())
 	hide()
