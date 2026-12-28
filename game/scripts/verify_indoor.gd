@@ -382,26 +382,29 @@ func extra():
 	check(m.walker.position==prev and not node.visible,"destroyed building still accessible")
 	world.reset_building(host)
 	check(r.anchor(r.entries.d14b).is_equal_approx(initial),"restored anchor")
-	# Approach both automatic lobby doors physically and override each sensor.
+	# From each side, waiting or walking up to the glass never operates it.
 	for pair in world.doors.pairs:
 		var f:Node3D=pair.frame
-		var sign0:=1. if pair==world.doors.pairs[0] else -1.
+		var sign0:=-1. if pair==world.doors.pairs[0] else 1.
 		var p:Vector3=f.global_position+sign0*f.global_basis.z*1.87
 		m._place(p.x,p.z,.0,.0,p.y)
 		look(f.global_position)
 		wait_door()
-		check(pair.amount==1. and m.focus.shown.get("id")==pair.id,"through door focus")
-		press(KEY_F)
-		for j in 47:step()
-		check(pair.amount==0.,"manual close glass")
-		for j in 35:step(Vector3.FORWARD)
-		check(absf(f.to_local(m.walker.position).z)>.302,"closed glass pass-through")
-		for j in 14:step(Vector3.BACK)
+		check(pair.amount==0. and m.focus.shown.get("id")==pair.id,"manual through door focus")
+		var count:=actions.size()
+		press(KEY_G)
+		for j in 45:step(Vector3.FORWARD)
+		check(f.to_local(m.walker.position).z*sign0>.302 and actions.size()==count,"closed glass pass-through")
 		look(f.global_position)
 		press(KEY_F)
 		wait_door()
-		for j in 38:step(Vector3.FORWARD)
+		check(pair.amount==1. and actions.size()==count+1 and actions.back()==[pair.id,"open"],"F at closed glass")
+		for j in 32:step(Vector3.FORWARD)
 		check(f.to_local(m.walker.position).z*sign0<-.72,"walk through manual glass")
+		look(f.global_position)
+		press(KEY_F)
+		wait_door()
+		check(pair.amount==0. and actions.size()==count+2 and actions.back()==[pair.id,"close"],"F to close after passage")
 	m.travel(0)
 	r.reset()
 	r.reset()

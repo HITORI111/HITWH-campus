@@ -75,7 +75,7 @@ func dispose():
 
 static func lobby_frame(host:Node3D,pose:Transform3D,title:String,font:Font)->Node3D:
 	# An idle side door must read as a door, even before the wing loads.
-	# Original wall and automatic through doors retain their own collisions.
+	# Original wall and manual through doors retain their own collisions.
 	var base:=Node3D.new()
 	host.add_child(base)
 	base.global_transform=pose

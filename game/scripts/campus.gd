@@ -187,7 +187,6 @@ func _place(x:float,z:float,angle:float,tilt:float,from_height:float=-INF):
 		cam.fov=68.
 		framing=false
 	walker.position=Vector3(x,floor_for(x,z,from_height),z)
-	world.doors.tick(walker.position,0.,true)
 	walker.velocity=Vector3.ZERO
 	yaw=angle
 	pitch=tilt
@@ -485,7 +484,7 @@ func inspect():
 func _physics_process(dt):
 	if testing:return
 	if not captured or hud.map_open or guide.opened or wardrobe.opened or evidence.visible:
-		world.doors.tick(walker.position,dt,false,flying or indoor.inside)
+		world.doors.tick(walker.position,dt)
 		return
 	if inspection_pending:
 		inspect()
@@ -508,7 +507,7 @@ func _sweep(delta:Vector3):
 		if normal.y<-.5:jump_speed=minf(0,jump_speed)
 
 func _step(axis:Vector3,fast:bool,dt:float):
-	world.doors.tick(walker.position,dt,false,flying or indoor.inside)
+	world.doors.tick(walker.position,dt)
 	indoor.tick(dt)
 	if indoor.walk(axis,fast,dt):return
 	var old:=walker.position

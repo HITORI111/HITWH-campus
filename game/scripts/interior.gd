@@ -408,8 +408,8 @@ func focus()->Dictionary:
 			var near:Vector3=pair.frame.to_local(app.walker.position)
 			if absf(near.x)>1.59 or absf(near.y)>.53 or absf(near.z)>2.68:continue
 			var reach:=_sight(pair.frame.to_global(Vector3.UP*1.19),2.68,pair.owner,true)
-			if reach>=0.:
-				result=_offer("lobby",pair.id,pair,"六公寓中厅",reach,"关闭玻璃门" if pair.hold>0. else "打开玻璃门")
+			if reach>=0. and reach<result.get("score",INF):
+				result=_offer("lobby",pair.id,pair,"六公寓中厅",reach,"关闭玻璃门" if pair.open else "打开玻璃门")
 		for k in entries:
 			var r:Dictionary=entries[k]
 			if not app.world.registry[r.host].visible:continue
@@ -446,7 +446,7 @@ func operate(choice:Dictionary):
 	var door:Dictionary={}
 	match choice.kind:
 		"lobby":
-			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,"open" if r.override==1 else "close")
+			if app.world.doors.manual(r,app.walker.position):operated.emit(choice.id,"open" if r.open else "close")
 			else:app.hud.notify("请先让开玻璃门")
 			return
 		"outside":
