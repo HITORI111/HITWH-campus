@@ -154,7 +154,7 @@ shasum -a 256 HITWH-0.7-macOS-arm64.zip
 
 ## 打包和发布
 
-[Desktop builds](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml) 在针对 `main` 的拉取请求和每次 `main` 更新时构建两个平台。手动测试可在该页面选择 **Run workflow**。成功后在当次运行的 **Artifacts → desktop-pair** 下载，测试包保留 14 天。玩家通常只需要 [Releases](https://github.com/HITORI111/HITWH-campus/releases)。
+[Desktop builds](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml) 在针对 `main` 的拉取请求和每次 `main` 更新时构建两个平台。手动测试可在该页面选择 **Run workflow**。成功后在当次运行的 **Artifacts → desktop-macos / desktop-windows** 下载，测试包保留 14 天。玩家通常只需要 [Releases](https://github.com/HITORI111/HITWH-campus/releases)。
 
 发布者在 `game/project.godot` 更新 `config/version`，同步说明和版本下载链接，提交并合并。在最新的 `main` 上创建对应的版本标签。假设配置里已经写入下一个版本，可用以下命令读取它并发布。
 
@@ -166,7 +166,7 @@ git tag -a "v$version" -m "山海之间 v$version"
 git push origin "refs/tags/v$version"
 ```
 
-推送新的 `v` 标签会触发正式发布，标签与版本号不匹配时停止。macOS 运行器先解压并测试 Mac 应用，再从同一份运行文件导出 Windows 版。Windows 运行器在含中文和空格的文件夹中解压并执行原生 EXE 的无图形回归测试。两项通过后才上传同一次构建的两份 ZIP 及 `SHA256SUMS.txt`。已经发布的版本保留原标签。不要用相同标签覆盖旧包。
+推送新的 `v` 标签会触发正式发布，标签与版本号不匹配时停止。macOS 和 Windows 运行器从同一次提交并行构建并解压，各自运行原生程序做无图形回归测试。Windows 测试路径包含中文和空格。两项通过后才上传同一次构建的两份 ZIP 及 `SHA256SUMS.txt`。已经发布的版本保留原标签。不要用相同标签覆盖旧包。
 
 ### 在本机复现双平台打包
 
@@ -183,6 +183,8 @@ shasum -a 256 -c SHA256SUMS.txt
 ```powershell
 python -B tools/verify_release.py .\dist\releases\HITWH-0.7-Windows-x64.zip
 ```
+
+在 Windows 电脑的项目根目录中也可以用 `python -B tools/build_release.py --target windows` 独立生成并验证 Windows ZIP。
 
 没有 Python 时，可以在解压后的游戏目录直接运行以下 PowerShell 命令。测试会自行退出。检查日志末尾是否有 `FAILURES: 0`，并检查是否出现 `ERROR:`。
 

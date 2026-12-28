@@ -1,4 +1,4 @@
-"""Build the two player ZIPs from one Godot project on Apple silicon."""
+"""Build both ZIPs on an Apple silicon Mac, or build a native ZIP per CI runner."""
 import argparse
 import hashlib
 import os
@@ -7,15 +7,18 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
-from verify_release import check_player
+from verify_release import check_player, windows_test
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / ".engine/Godot.app/Contents/MacOS/Godot"
 ASSET = "Godot_v4.8-stable_export_templates.tpz"
-URL = f"https://github.com/godotengine/godot-builds/releases/download/4.8-stable/{ASSET}"
+BASE = "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/"
+WIN_EDITOR = "Godot_v4.8-stable_win64.exe.zip"
+WIN_DIGEST = "a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001"
 SHA256 = "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78"
 PRESET = """[preset.0]
 
@@ -57,19 +60,39 @@ def digest(path):
     return sha.hexdigest()
 
 
-def templates(work):
-    # Never touch the user's Godot template directory. Extract only files
-    # for this platform alongside the template so the exporter sees DLLs.
-    archive = Path(os.environ.get("GODOT_TPZ", ROOT / ".engine" / ASSET))
-    if not archive.is_file() and "GODOT_TPZ" not in os.environ:
+def fetch(asset, checksum):
+    cache = ROOT / ".engine"
+    cache.mkdir(exist_ok=True)
+    archive = cache / asset
+    if not archive.exists():
         partial = archive.with_suffix(".part")
         subprocess.run(["curl", "-q", "-fsSL", "--retry", "4", "--connect-timeout", "30",
-                        URL, "-o", partial], check=True)
-        if digest(partial) != SHA256:
-            raise RuntimeError("Godot template download checksum mismatch")
+                        BASE + asset, "-o", partial], check=True)
+        if digest(partial) != checksum:
+            raise RuntimeError(f"Failed to verify {asset}")
         partial.replace(archive)
-    elif digest(archive) != SHA256:
-        raise RuntimeError(f"Expected the official Godot 4.8 standard templates: {archive}")
+    elif digest(archive) != checksum:
+        raise RuntimeError(f"Unexpected contents in {archive}")
+    return archive
+
+
+def editor(work):
+    if os.name != "nt":
+        subprocess.run([ROOT / "tools/prepare_engine.sh"], cwd=ROOT, check=True)
+        return ENGINE
+    with zipfile.ZipFile(fetch(WIN_EDITOR, WIN_DIGEST)) as files:
+        files.extractall(work / "engine")
+    return next((work / "engine").glob("*_console.exe"))
+
+
+def templates(work):
+    # Never modify the user's installed Godot export templates.
+    if "GODOT_TPZ" in os.environ:
+        archive = Path(os.environ["GODOT_TPZ"])
+        if digest(archive) != SHA256:
+            raise RuntimeError(f"Expected the official 4.8 standard templates: {archive}")
+    else:
+        archive = fetch(ASSET, SHA256)
     target = work / "templates"
     target.mkdir()
     with zipfile.ZipFile(archive) as files:
@@ -103,17 +126,25 @@ def package_mac(work, folder, release):
     return zip_path, resources
 
 
-def package_windows(work, source, folder, release):
+def package_windows(work, source, folder, release, engine):
     template = templates(work)
     project = work / "project"
-    shutil.copytree(source, project)
+    # Work on a private staging copy so import cannot write into the checkout.
+    for pattern in ("project.godot", "campus.tscn", "scripts/*.gd", "scripts/*.gdshader",
+                    "scripts/*.gdshaderinc", "data/*.json", "data/*.bin", "data/cards/*.card"):
+        for path in source.glob(pattern):
+            if path.name in {"geometry.bin", "terrain.bin", "trees.bin"}:
+                continue
+            target = project / path.relative_to(source)
+            target.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy2(path, target)
     (project / "export_presets.cfg").write_text(
         PRESET.format(template=template.as_posix().replace('"', '\\"')), encoding="utf-8")
     build = work / f"HITWH-{release}"
     build.mkdir()
     exe = build / "HITWH.exe"
-    args = [ENGINE, "--headless", "--path", project]
-    for step in (["--import"], ["--export-release", "Windows Desktop", exe]):
+    args = [engine, "--headless", "--path", project.as_posix()]
+    for step in (["--import"], ["--export-release", "Windows Desktop", exe.as_posix()]):
         result = subprocess.run(args + step, cwd=work, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=300)
         log = result.stdout.decode("utf-8", "replace")
@@ -131,6 +162,9 @@ def package_windows(work, source, folder, release):
         for f in sorted(build.rglob("*")):
             if f.is_file():
                 files.write(f, f.relative_to(work).as_posix())
+    if os.name == "nt":
+        windows_test(zip_path)
+        return zip_path
     unpacked = work / "Windows 解压"
     with zipfile.ZipFile(zip_path) as files:
         files.extractall(unpacked)
@@ -144,6 +178,7 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT / "dist/releases")
     parser.add_argument("--tag", help="Require this tag to match the project version")
     parser.add_argument("--version", action="store_true")
+    parser.add_argument("--target", choices=("both", "macos", "windows"), default="both")
     args = parser.parse_args()
     release = version()
     if args.tag and args.tag != "v" + release:
@@ -151,22 +186,31 @@ def main():
     if args.version:
         print(release)
         return
-    if platform.system() != "Darwin" or platform.machine() != "arm64":
-        parser.error("Use the macOS arm64 builder or the public GitHub Actions workflow")
-    subprocess.run([ROOT / "tools/prepare_engine.sh"], cwd=ROOT, check=True)
-    if not subprocess.check_output([ENGINE, "--version"], text=True).startswith("4.8.stable.official."):
-        parser.error("Expected official Godot 4.8 stable")
+    if os.name == "nt":
+        if args.target != "windows":
+            parser.error("Use --target windows on Windows x64")
+        sys.stdout.reconfigure(encoding="utf-8")
+    elif platform.system() != "Darwin" or platform.machine() != "arm64":
+        parser.error("Use Apple silicon macOS or Windows x64")
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="hitwh-build-") as tmp, \
             tempfile.TemporaryDirectory(dir=output.parent, prefix="hitwh-pair-") as pair:
         work, stage = Path(tmp), Path(pair)
-        mac, source = package_mac(work, stage, release)
-        windows = package_windows(work, source, stage, release)
-        sums = stage / "SHA256SUMS.txt"
-        sums.write_text("".join(f"{digest(f)}  {f.name}\n" for f in (mac, windows)), encoding="ascii")
+        engine = editor(work)
+        if not subprocess.check_output([engine, "--version"], text=True).strip().startswith("4.8.stable.official."):
+            parser.error("Expected official Godot 4.8 stable")
+        archives = []
+        source = ROOT / "game"
+        if args.target != "windows":
+            mac, source = package_mac(work, stage, release)
+            archives.append(mac)
+        if args.target != "macos":
+            archives.append(package_windows(work, source, stage, release, engine))
+        sums = stage / ("SHA256SUMS.txt" if args.target == "both" else args.target + ".sha256")
+        sums.write_bytes("".join(f"{digest(f)}  {f.name}\n" for f in archives).encode("ascii"))
         output.mkdir(parents=True, exist_ok=True)
-        for file in (mac, windows, sums):
+        for file in [*archives, sums]:
             file.replace(output / file.name)
         print((output / sums.name).read_text(encoding="ascii"))
 
