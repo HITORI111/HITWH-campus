@@ -7,7 +7,12 @@ import numpy as np
 
 def build(data,objects,collection,paint):
     catalog=json.loads((data/'interiors.json').read_text())
-    packed=(data/'interiors.bin').read_bytes()
+    native=(data/'interiors.bin').read_bytes()
+    index_path=data/'studies.json'
+    extra=json.loads(index_path.read_text()) if index_path.exists() else {'sites':{},'entries':[]}
+    adapted=(data/'studies.bin').read_bytes() if extra['sites'] else b''
+    packed=native
+    catalog['entries'].extend(extra['entries'])
     shared={}
     grand=collection('室内 · 按楼展开')
     grand.hide_viewport=True
@@ -26,7 +31,8 @@ def build(data,objects,collection,paint):
         return group
     def geometry(alias,part):
         n,off,length,raw=part['buffer']
-        if off in shared:return shared[off]
+        offkey=(packed is native,off)
+        if offkey in shared:return shared[offkey]
         buf=zlib.decompress(packed[off:off+length])
         assert len(buf)==raw==n*40
         coords=np.frombuffer(buf,dtype='<f4',count=n*3).reshape(-1,3)[:,[0,2,1]].copy()
@@ -44,7 +50,7 @@ def build(data,objects,collection,paint):
         ids=mesh.attributes.new(name='surface_id',type='INT',domain='FACE')
         ids.data.foreach_set('value',mask[::3].copy())
         mesh.update()
-        shared[off]=mesh
+        shared[offkey]=mesh
         return mesh
 
     # The preview shader compresses depth on a viewing ray. Keep the full
@@ -65,10 +71,20 @@ def build(data,objects,collection,paint):
                     cut.rotation_euler.z=a
                     cut.scale=(w,1,h)
                     cut['window_seed']=seed
+                    marker='window.'+str(len(objects))
+                    cut['campus_id']=marker
+                    objects[marker]=cut
 
     count=doors=instances=0
     for rec in catalog['entries']:
-        plan=catalog['layouts'][rec['layout']]
+        alias={'d13':'apt13a','d14':'apt14a'}.get(rec['layout'],rec['layout'])
+        if alias in extra['sites']:
+            packed=adapted
+            offset,size,_=map(int,extra['sites'][alias]['chunk'])
+            plan=json.loads(zlib.decompress(packed[offset:offset+size]))
+        else:
+            packed=native
+            plan=catalog['layouts'][rec['layout']]
         key=rec['key']
         group=sub(grand,rec['code']+' · '+rec['title'])
         structure=sub(group,key+' · 楼层与围护')
@@ -106,6 +122,29 @@ def build(data,objects,collection,paint):
                 origin=add(key+' · '+name,furnishing,None,anchor,id='section.'+name)
                 anchors[name]=origin
             return anchors[name]
+        for j,batch in enumerate(plan.get('studies',[])):
+            n,c,offset,size,_=batch['buf']
+            cache=('study',offset)
+            if cache not in shared:
+                raw=zlib.decompress(adapted[offset:offset+size])
+                vertices=np.frombuffer(raw,'<f4',n*3).reshape(-1,3)[:,[0,2,1]].copy()
+                vertices[:,1]*=-1
+                faces=np.frombuffer(raw,'<i4',c,offset=n*56).reshape(-1,3)[:,::-1].copy()
+                col=np.frombuffer(raw,'<f4',n*4,offset=n*24).reshape(-1,4)
+                mesh=bpy.data.meshes.new(alias+' · '+str(j))
+                mesh.from_pydata(vertices.tolist(),[],faces.tolist())
+                mesh.materials.append(glass if batch['alpha'] else paint)
+                attr=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
+                attr.data.foreach_set('color',col[faces.ravel()].ravel())
+                mesh.update()
+                shared[cache]=mesh
+            for ix,placements in batch['groups'].items():
+                parent=section('deck.'+ix)
+                for x,y,z,a,sx,sy,sz in placements:
+                    part=add(key+' · '+str(j),movable if 'lift' in batch else furnishing,shared[cache],parent,(x,-z,y),a)
+                    part.scale=(sx,sz,sy)
+                    if 'lift' in batch:part['lift_role']=json.dumps(batch['lift'])
+                    instances+=1
         for part in plan['parts']:
             name=part['name']
             mesh=geometry(rec['layout'],part)
@@ -145,7 +184,11 @@ def check(data,dimensions):
     grand=bpy.data.collections['室内 · 按楼展开']
     sites,count,doors,instances=dimensions
     all_parts=list(grand.all_objects)
-    assert len(grand.children)==sites==13
+    if (data/'studies.json').exists():content['entries'].extend(json.loads((data/'studies.json').read_text())['entries'])
+    assert len(grand.children)==sites==len(content['entries'])
+    if content.get('windows'):
+        assert len(bpy.data.collections['窗景 · 按外墙展开'].all_objects)==sum(
+            len(items) for bank in content['windows']['sites'].values() for items in bank.values())
     assert len(all_parts)==count
     assert sum('slide_m'in o for o in all_parts)>=doors
     assert sum('portal_id'in o for o in all_parts)==sites

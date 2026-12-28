@@ -18,11 +18,12 @@ INDEXES = ("evidence field-notes grove interiors people population render reside
            "spectators visibility wildlife world").split()
 OUTPUTS = [DATA / (name + ".bin") for name in BINARIES] + [
     DATA / (name + ".json") for name in INDEXES]
-STEPS = ("bake.py", "people.py", "animals.py", "promenades.py")
+STEPS = ("bake.py", "people.py", "animals.py", "promenades.py", "interiors/audit.py")
 
 
 def generated_rules():
     return ["game/data/*.bin", "!game/data/" + FONT, "game/data/*.tmp",
+            "game/data/studies.json", "sources/ning-shell.npz", "HITWH-Campus.html",
             "docs/v6/buildings.json", "docs/v6/vista.json",
             *("game/data/" + name + ".json" for name in INDEXES)]
 
@@ -90,6 +91,9 @@ def fingerprint(paths):
 def rebuild(force=False):
     if not (ROOT / "sources/guide.json").is_file():
         raise SystemExit("Use the public source tree with sources/guide.json.")
+    for path in (DATA / "studies.json", DATA / "studies.bin", ROOT / "sources/ning-shell.npz"):
+        if path.exists():
+            raise SystemExit("Keep custom layouts under dist/ and outside release inputs: " + path.name)
     inputs = [p for folder in (TOOLS, ROOT / "sources") for p in folder.rglob("*")
               if p.is_file() and "__pycache__" not in p.parts and p.name != ".DS_Store"]
     inputs += [p for p in DATA.glob("*.json") if p not in OUTPUTS]

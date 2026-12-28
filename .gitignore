@@ -32,3 +32,8 @@ game/data/spectators.json
 game/data/visibility.json
 game/data/wildlife.json
 game/data/world.json
+
+# Local optional imports are not release inputs.
+game/data/studies.json
+sources/ning-shell.npz
+HITWH-Campus.html

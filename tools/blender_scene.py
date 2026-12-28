@@ -38,13 +38,14 @@ for o in info['nodes']:
     loc[:,1]*=-1
     col=raw[at+n*6:at+n*10].reshape(n,4).copy()
     col[:,3]=1.
-    vertices,idx=np.unique(loc,axis=0,return_inverse=True)
+    start=o.get('render_start',0)
+    vertices,idx=np.unique(loc[start:],axis=0,return_inverse=True)
     faces=idx.reshape(-1,3)[:,::-1]
     mesh=bpy.data.meshes.new(name)
     mesh.from_pydata(vertices.tolist(),[],faces.tolist())
     mesh.materials.append(mat)
     colors=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
-    colors.data.foreach_set("color",col.reshape(-1,3,4)[:,::-1,:].copy().ravel())
+    colors.data.foreach_set("color",col[start:].reshape(-1,3,4)[:,::-1,:].copy().ravel())
     mesh.update()
     if shared:
         label='路灯' if o['id'] in info['fixtures'] else '座椅和停放车辆'
