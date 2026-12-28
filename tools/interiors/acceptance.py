@@ -2,7 +2,7 @@
 No transforms are applied to the player by the route player.
 """
 from .model import *
-from . import stack
+from . import stack,campus_rooms
 
 class Route:
     def __init__(self,m):
@@ -114,8 +114,9 @@ class Route:
         z=10.722 if low else 11.582
         end=19.99 if low else 21.912
         sign=-1 if low else 1
-        self.walk((0,z),(x+sign*1.731,z+.452),['use','lifts'],
-                  (x+sign*1.798,end-4.847),['use','water'],(.0,end-1.482),['locked','stairs'],
+        self.walk((0,z),(x+sign*1.731,z+.452))
+        if 'lifts' in self.m.ids:self.walk(['use','lifts'])
+        self.walk((x+sign*1.798,end-4.847),['use','water'],(.0,end-1.482),['locked','stairs'],
                   (.0,z),(sign*4.625,z))
         if low:
             self.dormvisit('R0','laundry')
@@ -132,6 +133,8 @@ class Route:
         return self.steps
     def trace(self):
         m=self.m
+        if m.key in campus_rooms.ACADEMIC:return self.school()
+        if m.key.startswith('apt'):return self.apartment()
         if m.key=='d12':return self.twelve()
         if m.key in ('d13','d14'):return self.tower()
         if m.key in ('d6e','d6w'):return self.six()
@@ -172,18 +175,6 @@ class Route:
             self.stairs('end.1',False)
             self.walk(wing(1))
             centre()
-        elif m.key=='n':
-            self.walk((0.,2.34),(7.28,2.34))
-            for k in ['N114','N116']:self.classroom(k)
-            self.walk((7.28,35.41))
-            self.stairs('stair.0')
-            self.walk((7.28,23.8),['locked','limit'],(7.28,35.4))
-            self.stairs('stair.1')
-            for k in ['N337','N335']:self.classroom(k)
-            self.walk((7.28,35.41))
-            self.stairs('stair.1',False)
-            self.stairs('stair.0',False)
-            self.walk((7.28,2.325),(0,2.325))
         elif m.key=='lib':
             # From the outdoor steps to the hall, a show in C, then north
             # for a catalogue lookup, reading upstairs and a book return.
@@ -206,13 +197,97 @@ class Route:
                       (-13.623,38.602),(-13.623,29.35),(-13.623,20.603),['floor',0],
                       (-13.452,17.116),(.0,15.131))
         elif m.key=='food':
-            self.walk((0,4.56),(1.92,4.56),(1.964,9.178),['use','window.1'],['state','meal',True],
-                      (1.91,10.973),(-1.608,10.973),(-3.25,10.973),(-3.25,11.199),
-                      ['use','seat.01.6'],['state','table',True],['use','seat.01.6'],['state','empty',True],
-                      (-3.25,10.996),(-15.907,10.996),(-15.915,12.303))
-            self.door('side0',1.11)
-            self.walk(['zone','side'],(-21.914,12.342),(-21.927,49.221))
-            self.door('side1',1.1,True)
-            self.walk((-15.745,51.916),(-6.88,52.387),['locked','closed'],(1.73,51.982),
-                      (1.726,4.154),(2.793,3.591),['use','return2'],['state','empty',False],(0,3.542))
+            self.canteen()
+        return self.steps
+
+    def canteen(self):
+        # Enter every side room on foot. Return via the rear stair stack.
+        for i in range(4):
+            self.walk(['floor',i])
+            if not i:
+                self.walk((0.,1.51),(-5.681,1.51),(-6.859,2.535),(-6.859,10.989))
+                self.door('fruit',1.174)
+                self.walk(['zone','fruit.store'])
+                self.door('fruit',1.174,True)
+                self.walk((-6.859,2.535),(-5.681,1.51),(0.,1.51))
+            else:
+                self.walk((-14.124,2.684),(-6.958,2.684),(-5.681,1.51),(0.,1.51))
+            self.walk((5.592,1.51),(6.109,3.98))
+            if not i:
+                self.door('bread',.79)
+                self.walk(['zone','bread.store'])
+                self.door('bread',.79,True)
+            self.walk((6.139,9.074))
+            self.door('side'+str(i),.79)
+            self.walk(['zone','wing.'+str(i)])
+            self.door('side'+str(i),.79,True)
+            self.walk((6.122,2.827),(5.55,1.51),(0.,1.51),(-5.681,1.51),(-6.892,2.682))
+            if i<3:
+                self.walk((-16.0,2.682))
+                self.stairs('south.'+str(i))
+        self.walk((-6.082,2.495),(-5.798,13.849),(3.439,13.848),
+                  (3.439,48.843),(1.473,49.36),(1.473,61.748))
+        for i in (2,1,0):
+            self.stairs('west.'+str(i),False)
+            self.walk((.38,61.737))
+            if i==2:
+                self.walk((.38,49.349),(-7.934,49.343),(-7.934,54.36),['zone','weigh'],
+                          (-7.934,49.343),(.38,49.349),(.38,61.737))
+        self.walk((.38,49.245),(3.522,48.619),(3.522,18.151),
+                  ['use','window.1'],['state','meal',True],(3.529,17.478),(2.283,17.478),
+                  ['eat',1.475,17.514],(3.512,17.478),(3.522,15.323),
+                  ['use','return2'],['state','empty',False],(3.522,13.874),(0.,13.874),(0.,1.59))
+
+    def apartment(self):
+        self.walk((0.,6.66))
+        for i in range(len(self.m.floors)):
+            self.walk(['floor',i])
+            for j in range(4):
+                self.walk((0.,6.47+(j+.5)*4.85))
+                for side in ['w','e']:
+                    key=f'f{i+1}.'+side+str(j)
+                    self.dormvisit(key,'study' if self.zones[key]['kind']=='study' else 'bed')
+            self.walk((0.,24.51))
+            if i+1<len(self.m.floors):self.stairs('stairs.'+str(i))
+        for i in range(len(self.m.floors)-2,-1,-1):self.stairs('stairs.'+str(i),False)
+        self.walk((0.,23.32),(0.,3.48))
+        return self.steps
+
+    def school(self):
+        m=self.m
+        lobby=(0.,5.78)
+        def level(i):
+            self.walk(['floor',i],(0.,17.64))
+            tags=[v['id'] for v in m.sections if v['level']==i and 'aisle' in v]
+            if m.key=='n':
+                for side in [-1,1]:
+                    x=12.75*side
+                    self.walk((x,17.64))
+                    for key in tags:
+                        if key=='N229' or side*self.by_id[key+'.1']['p'][0]<0:continue
+                        self.classroom(key)
+                    self.walk((x,87.421))
+                    if side>0 and i==1:
+                        self.walk((x,58.1),(39.891,58.1))
+                        self.classroom('N229')
+                        self.walk((39.891,58.1),(x,58.1))
+                    self.walk((x,17.64))
+            else:
+                for key in tags:self.classroom(key)
+            self.walk((0.,17.64),lobby)
+        self.walk(lobby)
+        if m.entry_level:
+            self.walk((-7.19,5.78))
+            self.stairs('flight.0',False)
+            self.walk(lobby)
+        for i in range(len(m.floors)):
+            level(i)
+            if i+1<len(m.floors):
+                self.walk((-9.19,5.78))
+                self.stairs('flight.'+str(i))
+                self.walk(lobby)
+        for i in range(len(m.floors)-2,m.entry_level-1,-1):
+            self.walk((-7.19,5.78))
+            self.stairs('flight.'+str(i),False)
+        self.walk(lobby)
         return self.steps
