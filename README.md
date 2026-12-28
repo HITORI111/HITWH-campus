@@ -15,7 +15,7 @@
 
 GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提供源码。想直接玩，请选上表的压缩包。0.7 没有提供 Intel Mac 或 Windows ARM64 原生安装包。
 
-[安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [参与开发](CONTRIBUTING.md) · [版本发布](#打包和发布)
+[安装和操作](#运行) · [进楼试玩](#进楼试玩) · [从源码运行](#从源码运行) · [GitHub 提交规范](CONTRIBUTING.md) · [版本发布](#打包和发布)
 
 ![图书馆中庭](docs/assets/atrium.jpg)
 
