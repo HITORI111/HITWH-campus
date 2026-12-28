@@ -1,6 +1,6 @@
 # 0.8 核验记录
 
-[目标](GOAL.md) · [待办](TODO.md) · [发布流水线](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml)
+[开发手册](docs/DEVELOPMENT.md#任务与进度) · [目标](GOAL.md) · [待办](TODO.md) · [发布流水线](https://github.com/HITORI111/HITWH-campus/actions/workflows/desktop.yml)
 
 ## 2026-12-28 公开源码
 

@@ -1,6 +1,6 @@
 # 0.8 开发目标
 
-[待办](TODO.md) · [核验记录](DONE.md) · [协作规范](CONTRIBUTING.md)
+[开发手册](docs/DEVELOPMENT.md#任务与进度) · [待办](TODO.md) · [核验记录](DONE.md) · [协作规范](CONTRIBUTING.md)
 
 让协作者从公开源码直接重建可玩的校园。仓库保留生成器、运行逻辑、校验和必要输入。构建不依赖本地网页、照片、场景包或个人工作路径。
 

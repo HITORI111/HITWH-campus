@@ -2,7 +2,7 @@
 
 0.8 版用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园及部分校舍内部。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
 
-[目标](GOAL.md) · [待办](TODO.md) · [核验记录](DONE.md)
+[开发手册](docs/DEVELOPMENT.md) · [目标](GOAL.md) · [待办](TODO.md) · [核验记录](DONE.md)
 
 ## 下载游戏
 
@@ -168,7 +168,7 @@ python3 tools/rebuild.py
 
 3. 脚本在 `.bake-cache/` 建立隔离环境并安装依赖，首次需要联网。成功后用 [Godot 4.8 标准版](https://godotengine.org/download/archive/4.8-stable/) 导入 `game/project.godot`，按 F5 运行。Apple 芯片 Mac 也可直接执行 `./开发版漫游.command`，它会检查资源并准备引擎。
 
-更新代码后再运行重建命令，输入和生成结果都未变时会跳过。若上次中断，重新运行即可。需要完整重算时加 `--force`。具体分工和提交约定见[协作指南](CONTRIBUTING.md)。
+更新代码后再运行重建命令，输入和生成结果都未变时会跳过。若上次中断，重新运行即可。需要完整重算时加 `--force`。改场景前读[逐栋建模](docs/DEVELOPMENT.md#逐栋建模)，改剧情或活动前读[事件组织](docs/DEVELOPMENT.md#事件组织)。分支和 PR 约定见[提交规范](CONTRIBUTING.md)。
 
 ## 打包和发布
 
