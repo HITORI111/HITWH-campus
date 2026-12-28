@@ -12,7 +12,8 @@ def build(data,objects,collection,paint):
     extra=json.loads(index_path.read_text()) if index_path.exists() else {'sites':{},'entries':[]}
     adapted=(data/'studies.bin').read_bytes() if extra['sites'] else b''
     packed=native
-    catalog['entries'].extend(extra['entries'])
+    # Every entrance is already registered by the native layout generator.
+    # An optional mesh changes only that building's furnishings.
     shared={}
     grand=collection('室内 · 按楼展开')
     grand.hide_viewport=True
@@ -184,7 +185,6 @@ def check(data,dimensions):
     grand=bpy.data.collections['室内 · 按楼展开']
     sites,count,doors,instances=dimensions
     all_parts=list(grand.all_objects)
-    if (data/'studies.json').exists():content['entries'].extend(json.loads((data/'studies.json').read_text())['entries'])
     assert len(grand.children)==sites==len(content['entries'])
     if content.get('windows'):
         assert len(bpy.data.collections['窗景 · 按外墙展开'].all_objects)==sum(
