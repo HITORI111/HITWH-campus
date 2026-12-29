@@ -156,3 +156,79 @@ def prune(instances):
     for key in ['tree','pine','willow','goldleaf','blossom','bush','lamp','gardenlamp','bench','avenue_light']:
         if key not in instances:continue
         instances[key]=[p for p in instances[key] if not paths.contains(Point(p[0],p[2]))]
+
+
+def wing_faces(o,side,start,end):
+    """Long elevations of the two H wings have different exposed lengths.
+
+    The south end is the paired, pedimented facade in aerial 13. Keep its
+    axes separate from the classroom returns. Front/side trim and the
+    stair lights hidden by foliage are estimates, not surveyed openings.
+    """
+    outer=80.*side
+    inner=58.*side
+    # Preserve regular classroom modules between the deeper end piers.
+    surfaces=[(outer,start,end,23 if side<0 else 11)]
+    if start<2:surfaces.append((inner,start,2.,12))
+    surfaces.append((inner,20.,end,5 if side<0 else 6))
+    for x,a,b,n in surfaces:
+        outside=x==outer
+        left,right=((x,a),(x,b)) if (side>0)==outside else ((x,b),(x,a))
+        f=wall(o,left,right,22.59)
+        dx=(f.length-1.38)/n
+        # A single recessed stair light on a long side, in line with
+        # the existing transoms. Short inner returns remain regular.
+        stairs=([5,17] if n==23 else [n//2]) if n>10 else []
+        for k in range(n):
+            u=.69+(k+.5)*dx
+            if k in stairs:
+                f.slab(u,11.1,dx-.18,20.8,.16,'afb4ac',.044,17)
+                for s in (-1,1):
+                    f.slab(u+s*(dx/2-.13),11.23,.34,21.5,.49,WHITE,.21,17)
+            for j in range(5):
+                stair=k in stairs
+                y=2.48+4.325*j
+                width=dx*(.70 if stair else .552)
+                height=3.19 if stair else (2.18 if not j else 2.53)
+                z=.174 if stair else .096
+                window(f.pt,u,width,y,height,GLASS[(k*3+7*j)%len(GLASS)],z,.168)
+                if stair:
+                    f.slab(u,y-.42,width,.08,.098,BRONZE,z+.065,12)
+                if j in (0,4) and not stair:
+                    f.slab(u,y+height/2+.176,width+.36,.166,.47,IVORY,.177,17)
+            if k and k%4==0:
+                f.slab(u-dx*.5,13.03,.423,16.31,.377,WHITE,.18,17)
+                for y in (4.96,21.37):
+                    f.slab(u-dx*.5,y,.709,.298,.569,IVORY,.229,17)
+        for u in (.297,f.length-.297):
+            f.slab(u,10.98,.65,22.16,.478,WHITE,.174,17)
+            for y in (1.03,4.89,21.401):
+                f.slab(u,y,.808,.292,.612,TRIM,.23,12)
+        for y,h,d,tone in ((.54,.39,.22,'9b9991'),(4.62,.14,.39,BAND),
+                            (4.82,.25,.61,WHITE),(21.32,.19,.47,IVORY)):
+            f.slab(f.c,y,f.length,h,d,tone,d*.42,17)
+        # No blocked ground-floor passage. The pipes sit on the blank
+        # returns, away from the door and parked cars in the two courts.
+        if outside:
+            for u in (.794,f.length-.794):
+                pipe(f,u,.67,22.61,.316)
+
+
+def clerestory(o):
+    """The rear crossbar continues above the lower centre stem (frame 056)."""
+    f=wall(o,(-11.,2.),(12.,2.),31.78)
+    for j in range(7):
+        u=f.length*(j+.5)/7.
+        for row in (5,6):
+            window(f.pt,u,1.96,2.651+4.341*row,2.234,GLASS[(j*3+row)%9],.112,.142)
+    f.slab(f.c,31.,f.length,.331,.474,TRIM,.151,12)
+    # Give the tall rear plane a shallow hierarchy, not an invented archway.
+    for a,b in ((-58.,-11.),(12.,58.)):
+        f=wall(o,(a,2.),(b,2.),31.78)
+        for j in (3,7,11):
+            u=.318+(f.length-.636)*j/15
+            f.slab(u,17.71,.47,25.71,.48,WHITE,.21,17)
+            f.slab(u,5.1,.744,.44,.62,IVORY,.29,17)
+            f.slab(u,30.42,.776,.307,.607,IVORY,.29,17)
+        f.slab(f.c,5.19,f.length,.105,.56,WHITE,.265,12)
+        f.slab(f.c,30.72,f.length,.147,.296,BAND,.153,12)

@@ -16,7 +16,7 @@ LAKE_STEPS=((147.,2.,3),(168.,4.,6))
 LAKE_RISER=.15
 FIELD = Polygon(pts(1262432765)).union(Polygon(pts(657768309)))
 no_plants=[rect(-388.2,-510.4,-325.45,-449.74),rect(-259.,-521.,-97.,-443.1),ridge_plan.WORKS,*liuyuan.avoid,rect(-28,220,31,421),rect(60,312,136,385),rect(127,275,190,315),
-           rect(-302,33,-131,49),rect(-299,-108,-214,-60),rect(-272,-356,-135,-267),rect(-448,-204,-329,-101),FIELD.buffer(3.2)]
+           rect(-299,-62,-215,-10),rect(-302,33,-131,49),rect(-299,-108,-214,-60),rect(-272,-356,-135,-267),rect(-448,-204,-329,-101),FIELD.buffer(3.2)]
 # One shared chainage for the slope, risers, and the red brick path.
 HILL=LineString(pts(657768320)+pts(657768321)[1:]+pts(657768314)[1:])
 HILL_RUNS=((2.5,9.,10),(10.,16.,11),(22.,28.25,17))
@@ -50,7 +50,7 @@ def refine(lo):
     from pathlib import Path
     from geo import ROOT
     key=hashlib.sha256(lo.tobytes())
-    for src in ('relief','hydro','garden_grade','songhai','ridge_plan','ridge_grade','geo','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
+    for src in ('relief','hydro','garden_grade','songhai','ridge_plan','ridge_grade','geo','road_grade','m_court','grades','rear_grade','east_plan','research_plan','civic_grade','ning_approach','activity_grade','terrace_sites','dormsites','seven','quarter','courtgrid','liuyuan','academic','yanxue','south5','buildkit','junction'):
         key.update((ROOT/'tools'/(src+'.py')).read_bytes())
     key.update(b'ning-5' if (ROOT/'sources/ning-shell.npz').is_file() else b'ning-legacy')
     key.update((ROOT/'sources/osm.json').read_bytes())
@@ -161,6 +161,8 @@ def _refine(lo):
     hydro.shape(h)
     import garden_grade
     garden_grade.grade(h)
+    import road_grade
+    road_grade.finish(h)
     assert np.isfinite(h).all()
     changed=maximum_filter((abs(h-ref)>1e-6).astype('u1'),size=11)[5::10,5::10]
     return h,changed.astype(bool)

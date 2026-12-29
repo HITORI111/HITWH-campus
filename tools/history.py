@@ -329,6 +329,13 @@ def tower(o):
         box(TX+3.328*sin(a),18.494,TZ+3.328*cos(a),.639,2.579,.133,'324657',37,-a)
         box(TX+3.432*sin(a),18.969,TZ+3.432*cos(a),.668,.068,.081,BRASS,12,-a)
         _pillar(TX+3.497*sin(a+pi/12),TZ+3.497*cos(a+pi/12),16.512,3.699,.219,WHITE,12)
+    # The tower in aerial 15 has a shallow projecting lip with white
+    # brackets. Align these with the twelve uprights, not the lights.
+    for j in range(12):
+        a=(j+.5)*pi/6
+        for y,r,width,h,d,tone in [(19.611,3.572,.471,.216,.463,IVORY),
+                                   (19.774,3.631,.553,.107,.677,WHITE)]:
+            box(TX+r*sin(a),y,TZ+r*cos(a),width,h,d,tone,17,-a)
     for y,h,r,col in [(19.856,.151,3.869,TRIM),(20.087,.271,4.078,IVORY),
                          (20.278,.162,4.163,WHITE),(20.412,.129,3.947,SLATE)]:
         cyl(TX,y,TZ,r,h,col,48,kind=12)
@@ -388,6 +395,16 @@ def terrace(o):
         box(u+side*5.368,9.351,18.742,.815,.484,4.946,WHITE,17)
         box(u+side*5.579,5.766,18.364,.371,1.196,4.102,IVORY,17)
         box(u+side*5.452,7.812,16.407,.622,4.224,.493,WHITE,17)
+    # The pale coping returns around the recessed upper portico.
+    # Preserve the open view through the two columns and the door below.
+    for side in (-1,1):
+        xx=u+side*5.437
+        box(xx,6.397,18.364,.508,.115,4.261,WHITE,12)
+        box(xx,9.155,18.689,.904,.134,5.003,TRIM,12)
+    for k in range(19):
+        box(u+(k-9)*.581,9.093,21.114,.14,.237,.486,TRIM,17)
+    box(u,9.283,21.476,b-a+.174,.115,.239,TRIM,12)
+    box(u,9.411,21.444,b-a+.197,.06,.188,'baac91',12)
     for j in range(27):
         x=a+.243+j*(b-a-.519)/26
         beam((x,5.177,26.689),(x,5.969,25.833),.021,COPING,4)

@@ -7,27 +7,12 @@ BAMBOO='d4ac78'
 GOLD='d8ad55'
 
 def chair_set(m,tone):
-    # Four gently curved backs around a shared double pedestal.
-    wood=tone==BAMBOO
-    m.b(0,0,.756,1.52,.83,.068,'dab882' if wood or tone==CLAY else 'e8e2d5',WOOD if wood or tone==CLAY else STONE)
-    m.b(0,0,.707,1.49,.80,.035,INK,ALU)
-    for sign in (-1,1):
-        m.b(sign*.55,0,.359,.072,.094,.706,INK,ALU)
-        m.b(sign*.55,0,.032,.083,.768,.063,INK,ALU)
-        for u in (-.386,.386):
-            with m.frame(u,sign*.719,0,pi if sign>0 else 0.):
-                m.b(0,0,.447,.439,.416,.061,tone,WOOD if wood else LINEN)
-                for side in [-1,1]:
-                    for j in [-1,1]:
-                        m.pipe((side*.198,j*.183,.015),(side*.173,j*.154,.429),.017,INK,ALU,6)
-                    m.pipe((side*.184,-.147,.395),(side*.184,-.218,.857),.017,INK,ALU,6)
-                for k in range(-2,3):
-                    y=-.224+.006*k*k
-                    m.b(k*.089,y,.782,.092,.032,.222-.009*k*k,tone,WOOD if wood else LINEN,.119*k)
-    m.b(.0,.03,.861,.136,.131,.141,'b6afa0',ALU)
-    m.b(.0,.03,.951,.087,.022,.057,WHITE,LINEN)
+    seating.dining_set(m,tone,tone==BAMBOO)
 
 def place(m,x,d,tone=JADE,angle=0):
+    # Window bays retain the timber set. The serving-side block on
+    # the first level follows the white/yellow 2020 hall photograph.
+    if tone==JADE and m.level==0:tone='e8bb45'
     m.instance('dining.set.'+tone,lambda v:chair_set(v,tone),x,d,a=angle)
     m.block(x,d,.436,1.545,1.906,.872,angle)
     with m.frame(x,d,0,angle):
@@ -64,8 +49,7 @@ def booth(m,x,d):
                 u=(i-6)*.186
                 m.pipe((u,1.264*s,2.02),(u,0,2.818),.091,'885431',WOOD,6)
             m.b(0,.912*s,.281,2.26,.566,.562,'7c563d',WOOD,hit=True)
-            m.b(0,.899*s,.54,2.286,.594,.111,'776255',TEXTILE)
-            m.b(0,1.16*s,.906,2.25,.116,.728,'664d40',TEXTILE)
+            m.instance('dining.booth.pad',seating.booth_pad,0,.899*s,a=pi if s>0 else 0.)
             for u in [-.416,.416]:set_seat(m,u,.896*s,pi if s>0 else 0.,.667)
         m.instance("dining.booth.table",lambda v:table(v,1.92,.826,BAMBOO,h=.79),0,0)
         m.block(0,0,.39,1.92,.826,.79)

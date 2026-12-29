@@ -6,6 +6,7 @@ import random, collections, zlib, math
 from rasterio.features import rasterize
 from rasterio.transform import Affine
 import ridge_plan,ridge_halls,ridge_sites,liuyuan,dormsites,training,lighting,moon,academic,yanxue,south5,frontage5,avenue
+import m_court
 import blocks,life,landmarks,streets,gardens,courts,perimeter,stadium,services
 import hydro,songhai,planting,tour,history,seagarden,north_sites,pavement,entries,gates,waterfront,squares,xuezi_garden
 
@@ -14,11 +15,15 @@ rng=random.Random(1985)
 lake=hydro.LAKES
 widths={'path':2.5,'steps':3,'footway':3,'pedestrian':4,'service':7,'residential':6,'raceway':3,'secondary':14,'unclassified':8}
 ways=[]
+road_ids={}
+def route(uid,width,geometry):
+    # Preserve the public [width,points] map layout. Stable source keys
+    # let route diagnostics survive the insertion of an unrelated path.
+    if width>=6:
+        road_ids[str(len(ways))]=str(uid)
+    ways.append((width,geometry))
 for i,path in roads.items():
     o=t(w[i])
-    if i==142891311:
-        # OSM campus loop clips the south wing. Maintain a driveable gap inside the boundary.
-        path=LineString([(x,409 if z>399 and x>=95 else z) for x,z in path.coords])
     if o.get('area')=='yes':continue
     # Keep Huaiyun above the stair. The old internal service arc cuts
     # through the rebuilt portico; model the actual paved forecourt.
@@ -29,17 +34,18 @@ for i,path in roads.items():
 
     width={110496025:streets.MOTOR,142917707:streets.PROMENADE}.get(i,widths.get(o["highway"],5))
     path=path.intersection(boundary.buffer(28))
-    for e in getattr(path,'geoms',[path]):
-        if e.length>0 and o.get("name")!="哈工大路":ways.append([width,e])
+    for part,e in enumerate(getattr(path,'geoms',[path])):
+        if e.length>0 and o.get("name")!="哈工大路":
+            route(str(i) if part==0 else f'{i}.{part}',width,e)
 for width,coords in [
  (20,[(0,470),(0,404)]),(11,[(0,404),(0,378)]),(20,[(0,378),(0,298)]),
  (5,[(0,288),(2,245),(3,120),(3,84),(5,29)]),
 
  (4,[(-313,-714),(-261,-714)]),
 ]:
-    ways.append((width,LineString(coords)))
+    route("south_"+str(coords[0][1]),width,LineString(coords))
 for label,(g,w0) in ridge_plan.ROAD_LINKS.items():
-    ways.append((w0,g))
+    route("ridge_"+label,w0,g)
 # Semantic surface raster, one 25 cm cell per sample.
 features=[]
 def paint(geom,mat):features.append((geom,mat))
@@ -111,6 +117,7 @@ yanxue.build(place,paint,path_between)
 import research_court
 research_court.grounds(ways,paint,place)
 academic.sites(place,paint)
+m_court.build(place,paint)
 import terrace_sites
 terrace_sites.build(place,paint,ways)
 blocks.west_school.grounds(ways,paint,place)
@@ -130,11 +137,13 @@ south5.build(place,paint,path_between)
 mat=rasterize(features,out_shape=(6400,4800),transform=Affine(.25,0,-800,0,.25,-1100),fill=0,dtype='uint8')
 ways.extend(gardens.ROUTES)
 ways.extend(xuezi_garden.ROUTES)
+for key,width,line in m_court.DRIVES:
+    route(key,width,line)
 pavement.bake(mat,ways,features)
 (OUT/'land.bin').write_bytes(zlib.compress(mat.tobytes(),7))
 height.astype('<f4').tofile(OUT/'height.bin')
 # Keep the editor's overlays and the real navigation geometry separate.
-mapinfo=dict(roads=[[width,list(e.coords)] for width,e in ways],
+mapinfo=dict(road_ids=road_ids,roads=[[width,list(e.coords)] for width,e in ways],
   buildings=[list(p.exterior.coords) for p in B.values()],lakes=[list(p.exterior.coords) for p in lake.values()],
   border=list(boundary.exterior.coords))
 mapinfo['ids']=[{155225089:"main",657768295:"library",657768326:"museum",174335548:"gate"}.get(i,str(i)) for i in B]
@@ -149,7 +158,6 @@ mapinfo['survey']=[1 if i in (services.STATION,services.CAINIAO) else 2 if i in 
 mapinfo["track"]=[list(track.buffer(49).exterior.coords),list(rect(-296.6,108,-225.4,214).exterior.coords)]
 mapinfo["poi"]=[["学子餐厅",-242,-389],["邮政 · 京东 · 饮品店",-184.8,-352.6],["菜鸟驿站",-176.5,-365.7],["学苑餐厅",-168,-232]]
 mapinfo["service_views"]=[["学子餐厅",-311.26,-382.35,-1.58255,.205],["邮政 · 京东 · 饮品店",-188.9,-338.1,-.28,.042],["菜鸟驿站",-176.7,-355.7,-.04,.08]]
-mapinfo["walkable"]=list(boundary.union(rect(-15,380,15,431)).exterior.coords)
 places=[dict(name=k,x=x,z=z,yaw=yaw) for k,x,z,yaw in [
  ('日月湖广场',5.32,106.75,-.042),('南校门',0,415,0),('主楼',9.,41.16,0),('图书馆',-312.8,-714,-pi/2),
  ('十四公寓',139.7,-513,-1.843),('运动场',-291,202,.27),('学子路',-304.5,-294,0.0),('工大时刻',-119,-345,-1.39),('校史馆',11,-132,pi/2)]]
@@ -187,7 +195,7 @@ for side in [-1,1]:
         if z%2==0:place('lamp',3+side*6.55,z,1)
     for z in range(144,222,2):
         if z%24 not in (0,2,4,6):place('bush',3+side*7,z,.8)
-    for z in (62.,79.,94.):place('plaza_light',side*41.34+3.,z)
+    for z in (59.35,79.,94.):place('plaza_light',side*41.34+3.,z)
     for z in range(150,222,24):place('bench',3+side*11,z,1,side*pi/2)
 for z in range(77,243,6):
     for id0 in (657768327,657768285):
@@ -247,6 +255,9 @@ moon.clear_lake_crossing(instances)
 hall_courts.prune(instances)
 research_court.prune(instances)
 north_sites.prune(instances)
+import north_boundary
+_,_,gx,gz,gdx,gdz,*_=gates.SITES[0]
+north_boundary.prune(gates.coords(gx,gz,gdx,gdz),instances)
 housing_relief.prune(instances)
 east_wings.prune(instances)
 east_academic.prune(instances)
@@ -267,8 +278,7 @@ landmarks.build()
 life.build()
 services.station()
 services.road_signs()
-perimeter.build(mapinfo)
-instances['rail']=mapinfo.pop('_pickets')
+perimeter.build(mapinfo,nodes,gates.SITES)
 planting.contact(instances)
 import vista,buildkit
 vista.model(buildkit,OUT)

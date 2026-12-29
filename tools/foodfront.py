@@ -288,6 +288,26 @@ def approach(o):
                  w.pt(center+b,B-.147,t),w.pt(center+a,A-.147,t),'565f60',0)
         quad(w.pt(center+a,A,4.928),w.pt(center+b,B,4.928),w.pt(center+b,B-.169,4.928),w.pt(center+a,A-.169,4.928),'c7c8c1',0)
         if j%4==0:beam(w.pt(center+a,A-.183,4.776),w.pt(center+a,A-.183,1.074),.047,'abb5ad',8)
+    # Soffit ribs, clerestory and narrow lights follow the curvature.
+    # Leave the original ten-leaf span unobstructed and avoid a second
+    # full-width sign. Lighting and panel dimensions are estimates.
+    for j in range(13):
+        a=-5.49+j*10.98/13
+        b=a+10.98/13
+        for depth in (2.1,3.32,4.61):
+            beam(w.pt(center+a,height(a)-.186,depth),
+                 w.pt(center+b,height(b)-.186,depth),.048,'677174',5)
+        frame(w.pt(center+a,height(a)-.091,4.965),
+             w.pt(center+b,height(b)-.091,4.965),.034,.034,'ffd38a',6,22)
+    for side in (-1,1):
+        x=center+side*5.2
+        for d in (2.11,4.43):
+            for y,size,tone in ((.43,.14,GRANITE),(height(5.2)-.19,.119,EDGE)):
+                w.slab(x,y,.342,size,.346,tone,d,12)
+    for j in range(5):
+        x=center+(j-2)*2.015
+        w.slab(x,3.106,1.84,.049,.281,'fff0ce',1.883,22)
+        w.slab(x,3.22,2.008,.1,.173,'c2c1b6',1.714,12)
     for sign0 in [-1,1]:
         for q in (2.11,4.43):
             x=center+sign0*5.2
@@ -297,7 +317,7 @@ def approach(o):
         w.slab(center+sign0*5.528,2.06,.74,5.18,2.356,'dacbac',2.0,17)
     for j in range(10):
         x=center+(j-4.5)*1.007
-        w.slab(x,1.614,1.004,2.368,.128,'172f3a',1.52,1)
+        w.slab(x,1.614,1.004,2.368,.128,'172f3a',1.52,43)
         for r in [-.49,.49]:
             w.slab(x+r,1.614,.043,2.377,.068,'82939a',1.631)
         for y in [.441,1.383,2.781]:
@@ -319,6 +339,11 @@ def approach(o):
         w.slab(center,3.977+j*.122,9.279,.039,.098,'556167',4.657,12)
     for y in (3.932,5.12):
         w.slab(center,y,9.386,.052,.138,'49545b',4.657,12)
+    # Individual spotlights grazing the freestanding grille.
+    for k in range(-2,3):
+        x=center+k*2.16
+        w.slab(x,5.216,.27,.15,.448,EDGE,4.81,12)
+        w.slab(x,5.124,.208,.042,.191,'fff0cc',4.939,22)
     sign('学  子  餐  厅',*w.pt(center,4.516,4.778),.919,'f4f2e9',w.angle+pi)
     solid(*w.pt(center,1.51,1.37),10.52,5.32,.401,w.angle)
     # Recessed open gallery set forward of the glass, three floors. No
@@ -332,6 +357,8 @@ def approach(o):
             w.slab(x,(h0+floor_y+3.146)*.5,1.473,floor_y+3.146-h0,.122,'23363e',1.063,1)
             for edge in [-.71,.71]:
                 w.slab(x+edge,(h0+floor_y+3.146)*.5,.056,floor_y+3.146-h0,.068,'8a959b',1.16)
+        w.slab(center,floor_y+3.055,width-.36,.089,.344,'f7d797',1.426,22)
+        w.slab(center,floor_y+2.982,width-.33,.082,.292,'8b8578',1.485,12)
         if row>1:
             w.slab(center,floor_y,width,.272,1.67,'e6dac3',1.813,17)
             w.slab(center,floor_y+.149,width+.05,.045,1.745,'c9c5bd',1.85)

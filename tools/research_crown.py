@@ -139,7 +139,7 @@ def balcony(o,level,details):
             for a,b in ((lower,start),(stop,upper)):
                 f.slab(mid,(a+b)*.5,f.length+.08,b-a,depth+.146,IVORY,.066-depth*.5,17)
             f.face(mid,.5*(stop+start),span+.127,height+.117,SLATE,back-.023,12)
-            f.face(mid,.5*(stop+start),span-.053,height-.047,GLASS[(j+level*2)%len(GLASS)],back,1)
+            f.face(mid,.5*(stop+start),span-.053,height-.047,'263742',back,19)
             cheek=(f.length-span)*.5
             for s in (-1.,1.):
                 f.slab(mid+s*(span+cheek)*.5,.5*(stop+start),cheek+.037,
@@ -174,6 +174,8 @@ def balcony(o,level,details):
             g.slab(g.length*.5,lower+1.115,g.length+.107,.137,.231,WHITE,.011,12)
             g.slab(g.length*.5,lower+.392,g.length+.111,.126,.183,IVORY,.0,12)
         else:
+            g.slab(g.length*.5,lower+.307,
+                   g.length,.093,.216,'8e8274',.08,12)
             for k in range(7):
                 u=(k+.5)*g.length/7
                 g.slab(u,lower+.769,.104,.675,.104,WHITE,.003,17)
@@ -187,11 +189,15 @@ def canopy(o):
         t=pi*j/(2*m)
         return p(tau*i/n,(RADIUS+d)*cos(t),SPRING+(RISE+d)*sin(t))
     start=len(o['verts'])
+    # Aerial 228.58 shows warm grey bands and a lighter cap, rather
+    # than the uniform stone finish on the colonnade.
+    panels=('999b9e','abaeb5','b6b9bf','c4c6cb','caccd0','d2d2d3','d9d8d5','dcdbd7')
     for j in range(m):
+        tint=panels[min((j+1)//3,len(panels)-1)]
         for i in range(n):
             a,b,c,d=point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)
-            tri(a,b,c,IVORY,0)
-            if j+1<m:tri(a,c,d,IVORY,0)
+            tri(a,b,c,tint,42)
+            if j+1<m:tri(a,c,d,tint,42)
     for k in range(start,len(o['verts'])):
         x,y,z,*attrs=o['verts'][k]
         u,v,w=x/RADIUS**2,(y-SPRING)/RISE**2,z/RADIUS**2
@@ -200,12 +206,19 @@ def canopy(o):
     # Narrow folded seams across the metal shell in the day flight.
     for j in (2.,5.,8.,11.,14.,17.,20.):
         for k in range(n):
-            quad(point(k,j-.014,.012),point(k+1,j-.014,.012),point(k+1,j+.014,.012),
-                 point(k,j+.014,.012),HAZE,12)
-    for i in range(0,n,5):
-        for j in range(18):
-            quad(point(i-.011,j,.012),point(i+.011,j,.012),
-                 point(i+.011,j+1,.012),point(i-.011,j+1,.012),HAZE,12)
+            quad(point(k,j-.026,.033),point(k+1,j-.026,.033),point(k+1,j+.026,.033),
+                 point(k,j+.026,.033),'95999d',12)
+    for j in range(21):
+        for i in range(0,n,4 if j<14 else 8):
+            offset=2 if ((j+1)//3)%2 else 0
+            k=i+offset
+            quad(point(k-.017,j,.034),point(k+.017,j,.034),
+                 point(k+.017,j+1,.034),point(k-.017,j+1,.034),'96999e',12)
+    # Lapped flashing skirts the lantern at the foot of the metal roof.
+    for y,r,h,c in [(SPRING-.163,16.013,.134,'786d5e'),
+                    (SPRING-.024,15.992,.114,'d0c7b7'),
+                    (SPRING+.114,15.667,.164,'858481')]:
+        frieze(y,r,h,c)
     head=SPRING+RISE
     for y,r,h,tint in [(head,.903,.197,SLATE),(head+.14,1.217,.146,INK),
                        (head+.279,1.147,.172,SLATE),(head+3.417,1.181,.205,SLATE),

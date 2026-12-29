@@ -39,7 +39,7 @@ def glass(o,f,tower=False,detail=False):
         h=high-low
         c=(low+high)*.5
         if not detail:
-            panes(f,left,right,low+.181,high-.163,n,1,q,39,INK,.019)
+            panes(f,left,right,low+.181,high-.163,n,1,q,43,INK,.019)
             f.slab(middle,low,right-left+.09,.355,.249,WHITE,q+.073,17)
             f.slab(middle,low-.19,right-left+.095,.039,.247,'7c7970',q+.089,12)
         for k in range(n):
@@ -51,7 +51,7 @@ def glass(o,f,tower=False,detail=False):
                 for y in (low+h*.216,high-h*.221):
                     f.slab(x,y,span+.026,.047,.078,'687475',q+.034,12)
                 f.slab(x+span/2,c,.057,h-.221,.082,'8a8d8d',q+.037,12)
-                f.pane(x,c,span-.057,h-.387,q+.018,('193045','1d3445','23384b','163245')[(idx//2+k)%4],39)
+                f.pane(x,c,span-.057,h-.387,q+.018,('193045','1d3445','23384b','163245')[(idx//2+k)%4],43)
             elif k:f.slab(x-span*.5,c,.054,h,.078,'67747d',q+.032,12)
         if tower and not detail:
             for r in (.197,.682):
@@ -60,6 +60,15 @@ def glass(o,f,tower=False,detail=False):
                 f.slab(.026,c,.126,h,.157,TRIM,q+.056,12)
             if f.j==16 and idx==1:
                 f.slab(middle,low+.479,right-left,.761,.063,'65707b',q+.049,12)
+    if detail:
+        for row,y in enumerate(bounds[:-1]):
+            # Recessed blue-black spandrels and cast covers under each slab.
+            if row:
+                f.face(middle,y-.318,right-left,.246,'424d57',q+.103,12)
+                f.slab(middle,y-.444,right-left,.083,.084,METAL,q+.152,12)
+            for k in range(0,n,3):
+                f.slab(left+k*span+.041,(y+bounds[row+1])/2,
+                       .09,bounds[row+1]-y-.30,.104,'aab2b2',q+.118,12)
     if not detail:
         f.slab(middle,bounds[-1],right-left+.11,.418,.338,TRIM,q+.051,17)
         for j in range(5):
@@ -173,6 +182,152 @@ def roof(o,fs):
     # Corner riser at the loading end.
     fs[2].slab(fs[2].length*.317,h+.634,4.991,1.31,8.671,'c9b79d',-4.465,12)
 
+
+def service_return(f,detail):
+    """Narrow western fold beside the stair. Continue the stair palette.
+    The precise locations of the slit windows are inferred from the return.
+    No public door or new landing is implied on this side.
+    """
+    if f.j==18:
+        if not detail:
+            for y in (5.315,9.862,14.214,18.77):
+                f.slab(f.c,y,f.length,.207,.331,TRIM,.15,12)
+        return
+    for lo,hi in ((.91,4.72),(5.71,9.34),(10.22,13.74),(14.59,18.47)):
+        if f.j==19:
+            # Recessed stair lights, in pairs on one shared vertical axis.
+            start=.78
+            span=f.length-1.56
+            if not detail:
+                panes(f,start,start+span,lo+.61,hi-.4,4,1,.18,43,INK,.07)
+                f.slab(f.c,lo+.47,span+.27,.22,.466,TRIM,.209,12)
+                for q in (-1,1):
+                    f.slab(f.c+q*(span/2+.093),.5*(lo+hi),.229,hi-lo,.473,WHITE,.161,17)
+            else:
+                f.face(f.c,hi-.88,span,.072,METAL,.233,12)
+        elif f.j==20:
+            # The blank end facing the forecourt has a vertical service joint.
+            if not detail:
+                f.slab(f.c,lo-.29,f.length+.026,.243,.441,TRIM,.17,12)
+                register(f,f.c,lo+.765,2.286,.673,.17)
+                for u in (.325,f.length-.325):
+                    f.slab(u,(lo+hi)*.5,.157,hi-lo+.25,.225,WHITE,.107,17)
+
+
+def return_courses(f,detail):
+    """Preserve the nine-bay grouping visible on the east end in 22."""
+    if f.j==1:
+        # The endmost wall is largely blind. Preserve both blank fields.
+        for i in (0,3,6,9):
+            u=10.49+(i-.5)*3.839
+            if not detail:
+                f.slab(u,9.77,.543,18.71,.54,WHITE,.221,17)
+                f.slab(u,18.57,.816,.41,.741,TRIM,.252,12)
+        if not detail:
+            for y in (5.32,14.17,18.77):
+                f.slab(f.c,y,f.length,.214,.414,'e7daca',.179,12)
+            for x in (.63,f.length-.52):
+                pipe(f,x,.29,18.94,.368)
+        else:
+            for x in (5.56,f.length-6.06):
+                for y in (5.32,14.17):
+                    register(f,x,y+.47,2.017,.582,.153)
+
+
+def north_return(o,f,detail):
+    """Four roof waves bound the broad glazed bands in aerial 22.
+    Grouping below their spring lines is inferred from the west glass
+    and the east slots. Keep all posts on the same axes across floors.
+    """
+    left=10.613
+    right=f.length-10.604
+    pitch=(right-left)/16.
+    assert 3.6<pitch<4.1
+    # The west end turns into the glass stair. At the east end two
+    # narrow lights lead into the predominantly blind end wall.
+    caps=(4.667,9.41,13.935,18.018)
+    if not detail:
+        for k in range(5):
+            u=left+4*k*pitch
+            f.slab(u,9.864,.687,18.51,.691,TRIM,.281,17)
+            f.slab(u,18.379,.943,.42,.813,WHITE,.297,17)
+        for u in (.371,f.length-.381):pipe(f,u,f.level,18.91,.53)
+        for y in (5.315,9.862,14.214,18.662):
+            f.slab(f.c,y,f.length+.084,.24,.622,WHITE,.245,17)
+            f.slab(f.c,y-.162,f.length+.046,.083,.331,'9b8e7d',.288,12)
+        f.slab(f.c,18.906,f.length+.179,.196,.721,WHITE,.295,17)
+        for s in (-1,1):
+            f.slab(4.78+s*2.786,9.674,.31,18.492,.59,WHITE,.344,17)
+    else:
+        for k in (1,3):pipe(f,left+4*k*pitch,.71,18.39,.706)
+
+    rows=[]
+    for row,head in enumerate(caps):
+        # Each four-module span is either split at its centre or
+        # has one long middle light flanked by two shorter ones.
+        sill=(1.42,6.781,11.214,15.498)[row]
+        runs=[]
+        for section in range(4):
+            lengths=(2,2) if row==0 or (section in (1,2) and row==3) else (1,2,1)
+            axis=section*4
+            for length in lengths:
+                a=left+axis*pitch+.498
+                b=left+(axis+length)*pitch-.498
+                assert b>a and (not runs or a-runs[-1][1]>.96)
+                runs.append((a,b,length*3))
+                axis+=length
+            assert axis==4*(section+1)
+        for k,(a,b,bars) in enumerate(runs):
+            u=(a+b)*.5
+            c=(head+sill)*.5
+            if not detail:
+                panes(f,a,b,sill,head,bars,1,.199,43,INK,.043)
+                f.slab(u,sill-.123,b-a+.24,.168,.493,'c6bca9',.201,12)
+                f.slab(u,head+.041,b-a+.13,.091,.326,'afa394',.161,12)
+                # The continuous transom remains in the distance mesh.
+                f.slab(u,head-.61,b-a,.069,.123,'778182',.246,12)
+            else:
+                f.recess(u,c,b-a,head-sill,.193,.454,'948978')
+                for x in (a,b):f.slab(x,c,.084,head-sill+.087,.176,METAL,.249,12)
+                if bars==6:
+                    f.slab(u,c,.127,head-sill,.203,'a5a49c',.249,12)
+                    f.slab(u,sill+.129,b-a,.073,.14,INK,.234,12)
+        rows.append([[round(a,3),round(b,3)]for a,b,_ in runs])
+        if not detail:
+            panes(f,2.211,7.346,sill-.244,head+.218,4,1,.337,43,INK,.078)
+            f.slab(4.777,sill-.391,5.603,.202,.663,TRIM,.314,12)
+            f.slab(4.777,head-.539,5.131,.083,.121,METAL,.388,12)
+            for u in (right+2.868,right+5.836):
+                f.pane(u,head-.943,1.417,1.881,.196,GLASS[3],16)
+                f.slab(u,head-2.012,1.628,.174,.498,TRIM,.215,12)
+        else:
+            for u in (right+2.868,right+5.836):
+                f.window(u,head-.943,1.417,1.881,.493,row,1,2,16,.209)
+    if not detail:
+        o['north_window_groups']=rows
+        o['north_window_basis']='Aerial 22: long upper light and east end. Four bay groups inferred.'
+    return max(map(len,rows))+3
+
+
+def air_units(f,h):
+    # Two intakes per roof unit. Keep the fan grilles and risers out of
+    # the walkable footprint and below the height of the barrel roof.
+    for i in range(6):
+        station=13.031+i*6.976
+        for u in (station-.944,station+.944):
+            for k in range(4):
+                a=k*pi/4
+                x,z=.53*cos(a),.53*sin(a)
+                beam(f.pt(u-x,h+1.685,-25.423-z),f.pt(u+x,h+1.685,-25.423+z),.024,METAL,4)
+        for side in (-1,1):
+            register(f,station+side*.91,h+.694,1.49,.82,-24.204)
+        f.slab(station,h+.123,4.262,.186,2.733,'76726b',-25.43,12)
+    for k in range(8):
+        u=20.917+k*5.14
+        f.slab(u,h+.794,.167,1.481,.167,METAL,-27.24,12)
+        f.slab(u,h+.11,.43,.178,.84,STONE,-27.24,12)
+
+
 def outside(o,f,detail):
     j=f.j;w=f.length;h=f.h
     if j==10:return 0
@@ -208,13 +363,18 @@ def outside(o,f,detail):
             if j==13:
                 pipe(f,w-.39,f.level,h,.518)
         return 0
-    if j in (18,19) or w<4.98:return 0
+    if j in (18,19,20):
+        service_return(f,detail)
+        return 0
+    if w<4.98:return 0
+    if j==0:return north_return(o,f,detail)
+    return_courses(f,detail)
     if j==1:
         # EAST: nine large square bays plus a single stack of slots next
         # to the blank return. No uniformly glazed end wall.
         xs=[(10.49+k*3.839,2.221) for k in range(9)]+[(w-1.776,1.282)]
     else:
-        n={0:19,2:4,3:3,4:10,5:1,6:2,17:3,20:1}.get(j,2)
+        n={2:4,3:3,4:10,5:1,6:2,17:3}.get(j,2)
         xs=[((k+.5)*w/n,min(w/n*.643,2.711))for k in range(n)]
     y=ground(f.x+o['pos'][0]+f.dx*f.c,f.z+o['pos'][2]+f.dz*f.c)-o['pos'][1]
     for k,(u,width) in enumerate(xs):
@@ -231,8 +391,6 @@ def outside(o,f,detail):
                 f.pane(u,(lo+high)/2,width,high-lo,.192,GLASS[(row+k)%6],16)
                 if j!=1:
                     f.slab(u,lo-.216,width+.133,.243,.454,'c4b8a5',.162,12)
-                    if k and j==0:
-                        f.slab(u-w/(2*len(xs)),h*.514,.476,h*.989,.487,WHITE,.196,17)
     if not detail:
         if j in (2,3,4):
             f.slab(f.c,4.586,w-.221,.191,1.961,'a09b8e',.896,12)
@@ -268,7 +426,9 @@ def build():
 
 def detail(o):
     rec=layer(o,'学子餐厅 · 玻璃转角、东西侧窗组与弧顶',5)
-    for f in sides(o):
+    fs=sides(o)
+    air_units(fs[0],o['cap_y'])
+    for f in fs:
         n=outside(o,f,True)
         if n:
             rec['walls'].append(f.j)

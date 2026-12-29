@@ -95,12 +95,17 @@ def service_stair(o,f):
     line=.466 if j==9 else .636
     u=w*line
     width=8.235 if j==9 else 4.741
-    outer=3.425 if j==9 else 2.938
-    run=1.434
+    # The west service entrance falls towards the road. Preserve the
+    # existing 1.504 m landing, but let eleven 280 mm treads reach the
+    # lower grade. The old three risers here were almost half a metre
+    # each. The revised arrangement is inferred, not surveyed.
+    run,outer,count=(1.434,3.425,3) if j==9 else (3.080,4.584,11)
     base=a.grade(u,outer)+.019
     deck=a.grade(u,.0)+.367
     if deck<base+.186:deck=base+.316
-    stair(o,*a.world(u,outer),width,run,deck-base,3,f.angle,APRON,outer-run+.024,base)
+    if j==10:
+        assert 0. < (deck-base)/count < .20, 'B08 west service riser'
+    stair(o,*a.world(u,outer),width,run,deck-base,count,f.angle,APRON,outer-run+.024,base)
     if j==9:
         # A small service threshold, not a second public canteen sign.
         f.slab(u,deck+1.988,width-1.133,3.948,.193,'576876',.183,17)

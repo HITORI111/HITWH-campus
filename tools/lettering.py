@@ -76,7 +76,7 @@ def build(x,y,z,width,height,thickness,metal='c18a33',side='77491d'):
     import buildkit as bk
     return extrude(strokes(),LABEL,SOURCE,x,y,z,width,height,thickness,metal,side)
 
-def extrude(chars,label_text,source,x,y,z,width,height,thickness,metal,side):
+def extrude(chars,label_text,source,x,y,z,width,height,thickness,metal,side,frame=None):
     import buildkit as bk
     # Preserve the spacing and the transparent interiors of each character.
     all_points=np.vstack([p[0][0] for group in chars for p in group])
@@ -85,6 +85,8 @@ def extrude(chars,label_text,source,x,y,z,width,height,thickness,metal,side):
     center=(mn+mx)*.5
     def at(p,depth):
         u,v=(p-center)/(mx-mn)
+        if frame is not None:
+            return frame.p(x+width*u,y-height*v,z+depth)
         return (x+width*u,y-height*v,z+depth)
     first=len(bk.current['verts'])
     tags=[]
@@ -99,7 +101,7 @@ def extrude(chars,label_text,source,x,y,z,width,height,thickness,metal,side):
                     bk.quad(at(b,0),at(a,0),at(a,thickness),at(b,thickness),side,0)
         tags.append([label_text[j],start,len(bk.current['verts'])-start])
     bk.current.update(raised_text=label_text,letter_source=source,letter_geometry=tags,
-                      plaque=[x,y,z,width,height,thickness])
+                      plaque=[*(frame.p(x,y,z) if frame else (x,y,z)),width,height,thickness])
     print('Raised inscription',bk.current['id'],len(chars),'glyphs',(len(bk.current['verts'])-first)//3,'faces')
 if __name__=='__main__':
     print([(LABEL[i],len(g),sum(len(p[1])for p in g))for i,g in enumerate(strokes())])

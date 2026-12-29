@@ -123,7 +123,7 @@ def _row(x, z, length, angle, y, levels, pitch=3.7, spacing=3.1, glass=GLASS,
                     quad(point(t0,0),point(t0,.16),point(t1,.16),point(t1,0),WHITE)
 
 
-def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True,rear=True):
+def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True,rear=True,sides=True):
     from hall import row
     box(x,foot+h/2,z,width,h,depth,IVORY,17)
     box(x,foot+h-.14,z,width+.88,.42,depth+.88,WHITE)
@@ -131,7 +131,7 @@ def _body(x,z,width,depth,foot,h,levels,spacing=3.4,front=True,rear=True):
     box(x,foot+h+.04,z,width-.66,.3,depth-.66,'a4a39b')
     pitch=(h-.92)/levels
     for d in range(0 if front else 1,4):
-        if d==2 and not rear:continue
+        if (d==2 and not rear) or (d%2 and not sides):continue
         row(x-sin(d*pi/2)*width*.5,z+cos(d*pi/2)*depth*.5,
              (depth if d%2 else width)-.5, d*pi/2,foot+.25,levels,pitch,spacing)
     if foot==0:

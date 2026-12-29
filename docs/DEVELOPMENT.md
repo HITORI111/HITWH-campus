@@ -157,6 +157,22 @@ godot --headless --path game --fixed-fps 60 -- --verify --ridge-width --all-stop
 
 核对退出码、日志中的 `FAILURES: 0` 和实际跑过的路线。涉及旧档时使用测试副本，避免覆盖玩家存档。新增检查优先放到对应的 [活动布景](../game/scripts/verify_stage.gd)、[角色与路线](../game/scripts/verify_residents.gd) 或 [室内](../game/scripts/verify_indoor.gd) 测试中。
 
+### 地图与通行检查
+
+仅有用地边界时，用不可见的移动限制。可见栏杆应另有依据，地图图例只沿实际建模的栏杆绘制。北门外的校名在进校方向左手边，宁学楼海侧单独留出绿带和围栏。可以用 `-- --visit=north_crossing`、`-- --visit=xuezi_grade` 和 `-- --visit=m_rear_parking` 复查门区、学子路及明学楼北侧停车场。
+
+改地形、建筑碰撞或步行面后，可在一次无窗口运行中比较两个画质档，再执行全场回归。以下命令适用于 macOS 和 Linux。日志和 CSV 保存在仓库外。只看日志时可省略 `CAMPUS_QA`。
+
+```sh
+review_dir="$(mktemp -d)"
+CAMPUS_QA="$review_dir" godot --headless --path game --fixed-fps 60 --quit-after 11000 -- --verify --campus-audit --ridge-width --all-stops
+cmp "$review_dir/roads.csv" "$review_dir/roads-light.csv"
+```
+
+- [道路检查](../game/scripts/verify_roads.gd)用 `map.road_ids` 对应道路来源。沿宽度至少 6 米的路段，在中线与左右各偏移 1.5 米的轨迹上采样，间距不超过 0.8 米。地图包括步行街与越过边界的延伸段，不能据此指定通行权限。只检查当前画质的道路时用 `--verify --road-audit`。
+- 测试车身长 4.50 米、宽 1.90 米、高 1.80 米，底部离地 0.16 米。按四个轮位拟合支撑面，再检查车身和底部。CSV 中 `station`、`offset`、`rise` 的单位为米，`grade`、`bank` 为坡比。允许接触的仅限指定路段靠近边界的空气墙，以及小西门、小铁门的外侧轨迹。发现其他接触时按碰撞物和坐标复查。
+- [通行路线](../game/scripts/verify_approaches.gd)检查学子路连续上坡、明学楼前浅凹、停车场入口和环道。北门与主楼下穿路另做双向车身扫掠。静态车身和转弯检查不包含动态驾驶、悬架或制动。
+
 ### 提交与交接
 
 - 检查暂存文件、`git diff --cached --check` 和最终差异。只提交本次相关文件。原片、本地缓存、生成包、个人路径、密钥及未经授权的素材不进仓库。新增公开输入说明来源、许可和体积。

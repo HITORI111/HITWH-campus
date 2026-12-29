@@ -380,8 +380,10 @@ func weather():
 	season=source.season
 	detail=int(source.trial_on)
 	if study!=null and study.progress>=4:
+		study.glass.set_shader_parameter("dark",float(dark))
 		study.solid.set_shader_parameter("dark",float(dark))
 		study.solid.set_shader_parameter("season",float(season))
+	glass.set_shader_parameter("dark",float(dark))
 	material.set_shader_parameter("dark",float(dark))
 	material.set_shader_parameter("season",float(season))
 	material.set_shader_parameter("full",detail==1)

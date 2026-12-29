@@ -13,6 +13,7 @@ uniform bool aged = false;
 uniform bool dining = false;
 uniform float repeat_height=0.;
 varying vec3 part;
+varying vec3 part_normal;
 uniform vec3 reading = vec3(0.,-100.,0.);
 varying vec3 p;
 varying vec3 n;
@@ -21,6 +22,7 @@ varying flat float kind;
 
 void vertex(){
     part=VERTEX;
+    part_normal=NORMAL;
     vec4 w = MODEL_MATRIX*vec4(VERTEX,1.);
     p = (to_room*w).xyz;
     n = normalize(mat3(to_room)*MODEL_NORMAL_MATRIX*NORMAL);
@@ -44,6 +46,36 @@ float grout(vec2 uv,float thickness){
     vec2 b=(1.-smoothstep(vec2(thickness)-.52*g,vec2(thickness)+.52*g,a))*min(vec2(1.),vec2(2.*thickness)/g);
     return max(b.x,b.y);
 }
+// Coordinates follow a rotated desk or chair, even in a MultiMesh.
+// Each face projects its long axis in metres. Soften the finish before
+// grooves fall below a pixel, and retain the silhouette in light mode.
+vec2 surface_uv(vec3 q,vec3 axis){
+    vec3 a=abs(axis);
+    return a.y>max(a.x,a.z) ? q.xz : a.x>a.z ? q.zy : q.xy;
+}
+
+float grain_veneer(vec2 q,float near_field){
+    float curl=mist(q*vec2(1.43,4.14));
+    float run=q.y+.035*curl+.009*sin(5.7*q.x+3.6*curl);
+    float coarse=mist(vec2(1.83*q.x,24.*run));
+    float fine=near_field*(1.-smoothstep(.002,.014,fwidth(run)));
+    float detail=0.;
+    if(fine>.001){
+        detail=mist(vec2(4.74*q.x,119.*run+coarse*1.9))-.5;
+    }
+    return 1.+.119*(coarse-.5)+.069*(curl-.5)+.103*detail*fine;
+}
+
+float upholstery(vec2 q,float near_field){
+    vec2 thread=q*vec2(236.,287.);
+    float fade=near_field*(1.-smoothstep(.16,.84,length(fwidth(thread))));
+    float weave=.0;
+    if(fade>.001){
+        weave=cos(thread.x*6.283)*cos(thread.y*6.283);
+    }
+    return .968+.068*mist(q*8.21)+fade*.042*weave;
+}
+
 void fragment(){
     vec3 face=normalize(n);
     vec3 aim=normalize(eye);
@@ -60,11 +92,13 @@ void fragment(){
     vec2 chart=clamp((p.xz*vec2(1.,-1.)-limits.xy)/limits.zw,vec2(.002),vec2(.998));
     vec3 light=texture(baked,vec2(chart.x,(chart.y+level)/decks)).rgb;
     vec3 c=COLOR.rgb;
-    float facing=max(0.,dot(face,aim));
+    float facing=clamp(dot(face,aim),0.,1.);
     float edge=pow(1.-facing,3.);
     float sky=light.b*(1.-dark);
     float near_field=(1.-smoothstep(7.,31.,length(eye)))*float(full);
-    float micro=(hash(floor(uv*398.))-.5)*near_field;
+    vec2 footprint=fwidth(uv);
+    float grain_fade=near_field*(1.-smoothstep(.0012,.0053,length(footprint)));
+    float micro=(hash(floor(uv*398.))-.5)*grain_fade;
     float cloud=mist(uv*1.67);
     float lamp=light.g;
     vec3 energy=mix(vec3(.734,.751,.782),vec3(.64,.633,.613),dark)+lamp*vec3(.211,.192,.152)+sky*vec3(.20,.244,.294);
@@ -118,21 +152,65 @@ void fragment(){
         vec3 tree=season>2.5?vec3(.784,.844,.852):season>1.5?vec3(.85,.664,.318):vec3(.397,.61,.31);
         c=mix(c,tree*(.59+.743*crown),mask);
         c=mix(c,vec3(.127,.173,.239)+vec3(.66,.48,.259)*block*frame*step(.708,hash(floor(far_uv/3.5))),dark);
-        c=mix(c,vec3(.713,.806,.84),.085+.197*edge);
+        // Exterior panes keep their simulated view. A shallow indoor
+        // reflection slides over it as the viewer moves past the opening.
+        vec3 ray=reflect(-aim,face);
+        vec2 ceiling=(p.xz+ray.xz*3.8)/vec2(3.9,2.7);
+        vec2 tile=abs(fract(ceiling+.5)-.5);
+        vec2 aa=max(fwidth(ceiling),vec2(.008));
+        vec2 strip=1.-smoothstep(vec2(.173,.037)-aa,vec2(.173,.037)+aa,tile);
+        float lum=strip.x*strip.y*smoothstep(.12,.56,ray.y)
+                 *(1.-smoothstep(.035,.25,length(aa)));
+        vec3 room=mix(vec3(.183,.278,.313),vec3(.821,.897,.932),smoothstep(-.31,.63,ray.y));
+        vec2 interior=uv+sight*5.83;
+        float opening=(interior.x+.212*interior.y)/5.4;
+        float width=max(.004,fwidth(opening));
+        float offset=abs(fract(opening)-.5);
+        float reflection=(1.-smoothstep(.017,.139+width,offset))*(1.-smoothstep(.083,.25,width));
+        float streak=1.-smoothstep(.006,.022+width,offset);
+        c=mix(c,room,(.041+.36*edge)+.08*dark);
+        c+=mix(vec3(.184,.211,.217),vec3(.264,.19,.111),dark)*lum;
+        c+=vec3(.088,.095,.099)*reflection*(.54+streak)*(1.-.9*dark);
     }else{
         float highlight=.0;
+        vec2 surface=surface_uv(part,part_normal);
+        // A large soft window and a smaller light strip provide two
+        // lobe widths. The effective roughness varies by finish.
+        vec3 ray=reflect(-aim,face);
+        float broad=smoothstep(.04,.95,dot(ray,vec3(-.496,.79,.359)));
+        float keylight=smoothstep(.75,.999,dot(ray,vec3(.273,.95,.152)));
+        float available=.40+.48*lamp+.54*sky;
         if(kind==1. || kind==12.){
             vec2 grid=uv*(kind==12.?vec2(3.333,3.333):vec2(1.383,1.383));
             c*=.986+.03*hash(floor(grid))-.224*grout(grid,.0041)+micro*.03;
             highlight=(.058+.16*edge)*(.22+.78*lamp+.59*sky);
-        }else if(kind==2.){
-            vec2 g=uv*vec2(4.91,68.7);
-            float grain=mist(g+vec2(.5,3.3*mist(uv*4.)));
-            c*=(.903+.184*grain+.048*micro+.072*(cloud-.5));
-            highlight=.067*edge;
-        }else if(kind==3.){
-            c*=.92+.07*cloud+.032*micro;
-            highlight=.16*edge+.10*smoothstep(.34,.85,facing)*(.5+lamp);
+        }else if(kind==2. || kind==23.){
+            // Timber and clear-coated veneer. Keep a readable top edge
+            // without turning the whole tabletop into a mirror.
+            c*=grain_veneer(surface,near_field)+.032*micro;
+            float varnish=kind==23. ? 1. : .56;
+            highlight=available*(.041*edge+.087*varnish*broad+.123*varnish*keylight);
+        }else if(kind==3. || kind==22.){
+            // Brushed aluminium receives a narrow highlight. Painted
+            // steel stays darker, including where the frame meets a leg.
+            float paint=float(kind==22.);
+            c*=.945+.041*cloud+.029*micro;
+            highlight=available*(.121*edge+.137*broad+.174*keylight)*mix(1.,.49,paint);
+        }else if(kind==20.){
+            // Moulded shell, with broad daylight rolling over the radius.
+            c*=.993+.023*micro;
+            highlight=available*(.079*edge+.088*broad+.086*keylight);
+        }else if(kind==21.){
+            c*=upholstery(surface,near_field);
+            highlight=available*(.023*broad+.079*edge);
+        }else if(kind==24.){
+            // Satin laminate, quieter than varnish and ungrouted.
+            c*=.993+.024*micro+.019*(cloud-.5);
+            highlight=available*(.044*edge+.054*broad+.041*keylight);
+        }else if(kind==25.){
+            c*=.927+.017*micro;
+            highlight=available*(.026*edge+.013*broad);
+
         }else if(kind==8.){
             c*=(1.-.274*grout(uv/.60,.0096))*(.979+.048*cloud);
             energy=vec3(.663,.675,.691)+light.g*vec3(.264,.247,.223)+.138*sky;
@@ -142,10 +220,10 @@ void fragment(){
         }else if(kind==10.){
             c*=1.-.383*grout(uv*vec2(12.,.001)+.3,.075);
         }else if(kind==11. || kind==4.){
-            float threads=.5+.5*cos(uv.x*313.)*cos(uv.y*322.);
-            c*=.925+.067*micro+.098*mist(uv*8.5)+.039*threads*near_field;
-            if(kind==11.)c*=.979+.042*mist(uv*vec2(33.,6.));
-            highlight=.094*edge;
+            // LINEN also labels accessories, green leaves and dishware.
+            if(kind==11.)c*=upholstery(surface,near_field);
+            else c*=.944+.058*micro+.098*mist(uv*8.5);
+            highlight=.079*edge+.024*available*broad;
         }else if(kind==13.){
             c*=.912+.169*cloud+.061*micro;
             highlight=.067*(mist(uv*vec2(.615,22.))+.2);
@@ -153,6 +231,13 @@ void fragment(){
             energy=mix(energy,vec3(1.),.68);
         }else{
             c*=.984+.035*cloud+.041*micro;
+        }
+        if(kind>=20. && kind<=25.){
+            // A short contact shadow under glides, not a stain at seat
+            // height on ordinary walls or objects on other storeys.
+            float foot=1.-smoothstep(.0,.087,max(.0,h));
+            energy*=1.-.236*foot;
+            highlight*=1.-.27*foot;
         }
         c=c*energy+vec3(.936,.959,1.)*highlight*ambient;
     }
@@ -192,7 +277,7 @@ void fragment(){
             c*=.822+.25*cloud-.22*low*grime;
             float crack=abs(mist(uv*vec2(2.1,1.13)+.032*mist(uv*11.5))-.41);
             c*=1.-.31*(1.-smoothstep(.001,.009,crack))*smoothstep(.52,.689,s);
-        }else if(kind==2. || kind==19.){
+        }else if(kind==2. || kind==19. || kind==23.){
             vec2 wood=side.y>.6 ? part.zx:side.x>.6 ? part.zy:part.xy;
             float stains=mist(wood*vec2(4.7,29.)+.21*cloud);
             float grain=mist(wood*vec2(6.,121.)+.063*cloud);
@@ -201,7 +286,7 @@ void fragment(){
             float scratches=mist(wood*vec2(9.,130.)+.16*sin(wood.x*9.));
             c=mix(c,vec3(.883,.676,.43),.62*edge_wear*smoothstep(.36,.71,s));
             c*=1.-.27*grime*shoe-.135*smoothstep(.725,.886,scratches)*near_field;
-        }else if(kind==3.){
+        }else if(kind==3. || kind==22.){
             // Cream enamel worn through around welded joints and ladder rungs.
             float join=1.-smoothstep(.025,.19,min(abs(h-1.752),abs(h-.439)));
             float wear=s+.084*shoe+.064*join+.065*mist(uv*3.62)-.106*smoothstep(2.05,2.36,h);
@@ -221,7 +306,7 @@ void fragment(){
         }else if(kind==8.) {
             float leak=mist(uv*1.236+.42*mist(uv*4.07));
             c*=vec3(.943,.909,.82)*(.914+.128*s-.125*smoothstep(.68,.82,leak));
-        }else if(kind==11.){
+        }else if(kind==11. || kind==21.){
             c*=vec3(.935,.918,.839)*(.798+.276*cloud);
         }else if(kind==4. && side.y<.32){
             c*=.878+.141*cloud-.24*shoe*grime;

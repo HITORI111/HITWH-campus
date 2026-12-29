@@ -151,6 +151,21 @@ def sites(place,paint):
     from north_sites import Site
     from buildkit import solid,beam
     s=Site('m_bikes','M 楼前 · 自行车区',-257,42,place,paint)
+    # 222.38 and 223.60 show a yellow centreline, shoulders and arrows
+    # between M and the north stand. Follow the new gutter elevation.
+    street=roads[110496033]
+    def lane(x,d=0.):
+        p=street.interpolate(street.project(Point(x,51.)))
+        return p.x,p.y+d
+    s.outline(LineString([lane(-302),lane(-218)]),.14,'e6ba4c')
+    for side in (-1,1):
+        for x in range(-299,-222,5):
+            s.outline(LineString([lane(x,side*3.1),lane(x+2.31,side*3.1)]),.135)
+        x=-258.-7.97*side
+        z=1.486*side
+        s.outline(LineString([lane(x-1.783*side,z),lane(x+1.525*side,z)]),.203)
+        for arm in (-1,1):
+            s.outline(LineString([lane(x+.191*side,z+.471*arm),lane(x+1.536*side,z)]),.191)
     # The front strip follows the road rather than covering its shoulder.
     # There are two rows of racks on each side of the M steps. In 222.38
     # the separate blue fabric awnings are temporary event structures.
@@ -199,9 +214,7 @@ def sites(place,paint):
         paint(LineString([a,b]).buffer(1.603),17)
     # Only retain the single clear example on the east of the forecourt.
     xx,zz,yaw=-160.438,43.276,1.48
-    place('northcar_porcelain',xx,zz,1.,yaw)
-    solid(*s.q(xx,zz,.729),4.41,1.53,1.876,yaw)
-    s.cars=1
+    s.car('northcar_porcelain',xx,zz,yaw)
     # Sheared hedges follow all four facade planes, with their own curved
     # ground patches. Reuse the same leaf material as the rest of campus.
     from parterres import _surfaces
