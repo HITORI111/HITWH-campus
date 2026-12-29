@@ -11,6 +11,12 @@
 
 跨模块改动按涉及的章节一起检查。例如改楼门同时移动任务交接点，要核对门、碰撞、提示和导航是否还指向同一入口。
 
+## 角色系统
+
+人物、换装、面部、动画、头发、布料和 NPC LOD 按 [角色系统规范](CHARACTER_SYSTEM.md) 处理，资产来源和真人照片特殊 NPC 按 [人物素材库](CHARACTER_ASSET_LIBRARY.md) 登记。
+
+当前公开仓库保留的 `student` 人物路径只作为 Crowd 过渡和历史兼容。正式 Hero 路线以 `HITWH_Humanoid_v1`、`CharacterAssembler` 和 `Character Preview Slice v1` 为准。短期视觉验收通过前，不扩展大批量 NPC 和服装。
+
 ## 任务与进度
 
 [目标](../GOAL.md)、[待办](../TODO.md) 和 [核验记录](../DONE.md) 分工如下。这三处是版本进度的依据，手册负责说明如何判断完成。
