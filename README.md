@@ -2,7 +2,7 @@
 
 0.8 版用 Godot 4.8 和 Python 还原哈尔滨工业大学（威海）的室外校园及部分校舍内部。场景包括学子路、图书馆、日月湖、主楼广场、望海园、运动场、宿舍区等，支持步行与飞行、四季、昼夜和校园活动。
 
-[开发手册](docs/DEVELOPMENT.md) · [目标](GOAL.md) · [待办](TODO.md) · [核验记录](DONE.md)
+[开发手册](docs/DEVELOPMENT.md) · [角色系统规范](docs/CHARACTER_SYSTEM.md) · [人物素材库](docs/CHARACTER_ASSET_LIBRARY.md) · [目标](GOAL.md) · [待办](TODO.md) · [核验记录](DONE.md)
 
 ## 下载游戏
 

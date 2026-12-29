@@ -11,6 +11,14 @@
 
 跨模块改动按涉及的章节一起检查。例如改楼门同时移动任务交接点，要核对门、碰撞、提示和导航是否还指向同一入口。
 
+## 角色系统
+
+人物、换装、面部、动画、头发、布料和 NPC LOD 按 [角色系统规范](CHARACTER_SYSTEM.md) 处理，资产来源和真人照片特殊 NPC 按 [人物素材库](CHARACTER_ASSET_LIBRARY.md) 登记。
+
+从[重建交接说明](CHARACTER_REBUILD_HANDOFF.md)开始，核对[开发基线](CHARACTER_V1_BASELINE.md)和[旧预览的视觉问题](CHARACTER_VISUAL_CORRECTION.md)。旧 `student` 路径只用于 Crowd 过渡和历史兼容。正式 Hero 的独立预览不得加载校园场景或地图数据。
+
+阶段 A 只制作一个 `male_standard` 角色，按[实现方案](CHARACTER_HERO_IMPLEMENTATION.md)提交有窗口画面、资产报告和保存、读取、回滚结果。用户确认后才进入四体型的 `Character Preview Slice v1`。
+
 ## 任务与进度
 
 [目标](../GOAL.md)、[待办](../TODO.md) 和 [核验记录](../DONE.md) 分工如下。这三处是版本进度的依据，手册负责说明如何判断完成。
