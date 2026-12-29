@@ -39,6 +39,8 @@ func run(main):
 		preload("res://scripts/verify_roads.gd").new().run(self,main)
 	elif "--eggs" in inputs:
 		preload("res://scripts/verify_eggs.gd").new().run(self,main)
+	elif "--puzzles" in inputs:
+		await preload("res://scripts/verify_puzzles.gd").new().run(self,main)
 	elif "--indoor-bench" in inputs:
 		await preload("res://scripts/indoor_bench.gd").new().run(self,main)
 	elif "--indoor" in inputs:
@@ -339,4 +341,5 @@ func physics(m):
 		print("Story end ",s.stage)
 		s.handle_key(KEY_Y)
 	s.handle_key(KEY_J)
+	await preload("res://scripts/verify_puzzles.gd").new().run(self,m)
 	await preload("res://scripts/verify_indoor.gd").new().run(self,m)

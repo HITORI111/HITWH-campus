@@ -200,7 +200,7 @@ func eat_at(x:float,d:float)->bool:
 	press(KEY_F)
 	return check(r.seats.current.is_empty() and here()==anchor,"didn't stand up at aisle")
 
-func route()->bool:
+func route(stop_before_use := "")->bool:
 	var j:=0
 	var fixes:=0
 	for op in r.plan.routes:
@@ -227,6 +227,7 @@ func route()->bool:
 				if not check(not item.is_empty(),tag+" unknown interaction"):return false
 				look(current*r.MODEL.pos(item.p))
 				if not check(m.focus.shown.get("id","")==key+".item."+arg,tag+" focused "+str(m.focus.shown.get("id"))):return false
+				if arg==stop_before_use:return true
 				var signals:=actions.size()
 				var is_on:bool=item.kind=="lecture" and r.active.screens[arg].visible
 				press(KEY_F)
@@ -249,6 +250,7 @@ func route()->bool:
 			_:
 				check(false,"Unknown route "+str(op))
 				return false
+	if not stop_before_use.is_empty():return check(false,"missing fixture on walk "+stop_before_use)
 	print("VISIT ",key," route passed ",j," segments, ",fixes," controls; peak ",peak)
 	return true
 

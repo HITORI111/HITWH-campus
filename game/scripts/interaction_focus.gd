@@ -11,10 +11,11 @@ func clear():
 	button=0
 
 func _pick(m)->Dictionary:
-	if m.hud.map_open or m.guide.opened or m.wardrobe.opened or m.evidence.visible:return {}
+	if m.puzzles.opened() or m.hud.map_open or m.guide.opened or m.wardrobe.opened or m.evidence.visible:return {}
 	if not m.flying and not m.swimming:
 		var indoor:Dictionary=m.indoor.focus()
-		if not indoor.is_empty() or m.indoor.inside or m.indoor.passage:return indoor
+		if not indoor.is_empty() or m.indoor.inside or m.indoor.passage:
+			return m.puzzles.registry.offer(m,indoor)
 		if m.story.can_interact():
 			return {"kind":"story","id":"story."+m.story.stage,"prompt":""}
 		var egg:Dictionary=m.eggs.offer()
@@ -48,7 +49,7 @@ func resolve(m):
 	m.story.show_actions(kind=="story")
 
 func _token()->String:
-	return "%s|%s|%s|%s"%[shown.get("kind",""),shown.get("id",""),shown.get("action",""),shown.get("generation",0)]
+	return "%s|%s|%s|%s|%s"%[shown.get("kind",""),shown.get("id",""),shown.get("action",""),shown.get("generation",0),shown.get("puzzle","")]
 
 func request(m,key:int):
 	if m.inspection_pending:return
@@ -69,6 +70,8 @@ func execute(m):
 	var kind:String=shown.get("kind","")
 	if kind=="story":
 		m.story.handle_key(pressed)
+	elif pressed==KEY_G and shown.has("puzzle"):
+		m.puzzles.request_transition(shown)
 	elif pressed==KEY_G:
 		if m.contact==null:
 			m.hud.notify("靠近一位同学，按 G 试穿同款")

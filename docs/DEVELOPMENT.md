@@ -90,6 +90,8 @@ capture_campus_views before
 - 0.8 的 [剧情数据](../game/data/story.json) 和 [剧情脚本](../game/scripts/story.gd) 仍通过地点名解析位置，存档保存剧情标识、版本、阶段和标记。[区域数据](../game/data/zones.json) 与 [区域脚本](../game/scripts/zones.gd) 有自己的锚点。
 - [交互焦点](../game/scripts/interaction_focus.gd) 已在执行前重算目标并核对动作。[世界脚本](../game/scripts/world.gd) 仍通过 `set_event()` 切换活动和碰撞。下面的注册表、导演、会话和覆盖层是目标设计，不能假定主线已提供这些 API。
 - 推进时先统一目标和交互，再分离状态存储，接着用一条简单剧情验证事件管理。随后迁移临时布景和比赛，补齐失败与清理测试，最后再增加跨活动分支。
+- [独立解谜](PLAY.md#独立解谜)只管理自身的室内面板。用 [puzzle_catalog.gd](../game/scripts/puzzle_catalog.gd) 登记地点和关卡。楼层图与 G 提示共享设施 ID，执行前复查室内实例和视线。每次只允许一个解谜会话，切换地点或活动时清理。解谜不改变原有活动、碰撞、剧情或设施状态。
+- 关卡顺序、初始盘面和操作编码参与存档回放。更改旧关规则时应先处理版本兼容。新增关卡须通过[解谜专项](../game/scripts/verify_puzzles.gd)，覆盖实走、普通操作、提示解法、重开与退出。运行 `godot --headless --path game --fixed-fps 60 -- --verify --puzzles`，也可随全场回归一起验证。
 
 ### 事件定义与交互
 

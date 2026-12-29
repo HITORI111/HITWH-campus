@@ -63,3 +63,9 @@ Apple 芯片 Mac，Godot 4.8。重建使用 `python3 -B tools/rebuild.py --force
 - [重建交接说明](docs/CHARACTER_REBUILD_HANDOFF.md)列出六份人物规范、独立工作目录和后续验收命令。先验收一个 `male_standard` 角色，再进入四体型预览。
 - 在 macOS 上执行 `python3 -B tools/rebuild.py --check` 和 `python3 -B tools/rebuild.py --force`。重建生成 32 个输出，未改动受跟踪文件。该检查只覆盖现有项目。
 - 公开仓库当前没有正式 Hero 人物资产。旧 `student` 路径继续作为 Crowd 过渡，不能作为视觉验收通过的证据。
+
+## 2026-12-29 独立解谜（解谜分支验证）
+
+- 在 `48ac24d` 基础上增加[四种室内小游戏](docs/PLAY.md#独立解谜)，每种三关。图书馆二层总服务台和中庭展陈、明学楼 M104 讲台、六公寓两翼床下阅读灯提供 G 操作，F 仍使用原设施。三张校园插画为本次手写的 SVG 卡片。
+- Apple 芯片 Mac，Godot 4.8。运行 `godot --headless --path game --fixed-fps 60 -- --verify --puzzles`，从门外开门实走到五处设施，12 关完成、12 次结算、7,771 个模拟步，失败数为 0。覆盖普通操作、提示、撤销、重置、换关、存档恢复、过期输入、素材缺失、重入及切换活动或地点时清理。
+- 全场运行 `godot --headless --path game --fixed-fps 60 -- --verify --ridge-width --all-stops`，通过 33 处入口、85 次客梯到站、8 次扶梯乘坐、两条既有剧情结局及旧档检查。用 Metal 复核标准和轻量画质的界面。未在 Windows 原生环境试玩，以上不代表已发布。

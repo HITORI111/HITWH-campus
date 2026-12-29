@@ -62,6 +62,12 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 
 室外数字键 1–9 依次前往日月湖广场、南校门、主楼、图书馆、十四公寓、运动场、学子路、工大时刻和校史馆。0 到学子餐厅，P 切换快递点。
 
+### 校园解谜（开发版）
+
+当前源码增加了四种独立小游戏，每种三关。已发布的 v0.8 安装包不含此功能。
+
+先试 **B → 9 → 图书馆**，按 F 开门，走到二层右前方的 D1 总服务台，面向柜台按 **G** 玩书箱华容道。中庭展陈有明信片拼图，明学楼 M104 讲台有八数码，六公寓寝室阅读灯有熄灯游戏。按 M 看标记，F 仍操作原设施。面板内按 H 提示、U 撤销、R 重置、Esc 原地返回。详见[四种玩法与操作](docs/PLAY.md#独立解谜)。
+
 ### 更新与存档
 
 新版请解压到新目录，先确认能运行再移走旧版。两个平台的存档都在游戏目录之外。剧情保存在 `story.json`，角色装扮保存在 `campus-look-06.json`，画质设置保存在 `render-06.cfg`。0.8 沿用旧文件名。所在位置、门的开关、借书和取餐状态不跨次保存。
@@ -69,7 +75,7 @@ GitHub 自动生成的 **Source code** 和绿色 **Code → Download ZIP** 提�
 - Windows 按 `Win + R`，粘贴 `%APPDATA%\Godot\app_userdata\山海之间 · 哈工大（威海）`。
 - Mac 在 Finder 按 `Command + Shift + G`，粘贴 `~/Library/Application Support/Godot/app_userdata/山海之间 · 哈工大（威海）`。
 
-换电脑前先退出游戏。需要迁移时先备份目标电脑上的同名文件，再复制这三个文件中实际存在的项目。无需复制着色器缓存。未设置过的项目可能还没有保存文件。[Godot 用户数据路径说明](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)
+开发版的解谜进度单独存放在 `campus-puzzles-v1.json`。换电脑前先退出游戏。需要迁移时先备份目标电脑上的同名文件，再复制上述文件中实际存在的项目。无需复制着色器缓存。未设置过的项目可能还没有保存文件。[Godot 用户数据路径说明](https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html)
 
 ### 常见问题
 
