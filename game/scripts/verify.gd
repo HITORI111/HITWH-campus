@@ -23,7 +23,9 @@ func run(main):
 	for i in range(6):await get_tree().physics_frame
 	print("WORLD LOADED ",main.world.registry.size())
 	var inputs:=OS.get_cmdline_user_args()
-	if "--indoor-bench" in inputs:
+	if "--eggs" in inputs:
+		preload("res://scripts/verify_eggs.gd").new().run(self,main)
+	elif "--indoor-bench" in inputs:
 		await preload("res://scripts/indoor_bench.gd").new().run(self,main)
 	elif "--indoor" in inputs:
 		await preload("res://scripts/verify_indoor.gd").new().run(self,main)
@@ -234,6 +236,8 @@ func physics(m):
 	var walkers=preload("res://scripts/verify_residents.gd").new()
 	walkers.run(self,m)
 	walkers.roster(self,m)
+	# The greeting fixture above expects the original patrol station.
+	preload("res://scripts/verify_eggs.gd").new().run(self,m)
 	for i in range(9):
 		m.travel(i)
 		var origin:Vector3=m.walker.position

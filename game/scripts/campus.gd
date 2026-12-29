@@ -9,6 +9,7 @@ var show_hud:=true
 signal outfit_changed(style:Dictionary)
 var avatar:=preload("res://scripts/avatar.gd").new()
 var wildlife:=preload("res://scripts/wildlife.gd").new()
+var eggs:=preload("res://scripts/egg_director.gd").new()
 var students:=preload("res://scripts/locals.gd").new()
 var contacts:=preload("res://scripts/soft_contact.gd").new()
 var contact
@@ -75,6 +76,9 @@ func _ready():
 	wildlife.name="Residents"
 	add_child(wildlife)
 	wildlife.setup(world)
+	eggs.name="EasterEggs"
+	add_child(eggs)
+	eggs.setup(self)
 	students.name="Students"
 	add_child(students)
 	students.setup(world,closet)
@@ -179,7 +183,8 @@ func _notification(what:int):
 func floor_for(x:float,z:float,feet:float)->float:
 	return world.decks.accessible(x,z,world.lakes.wet_floor(x,z),feet)
 
-func _place(x:float,z:float,angle:float,tilt:float,from_height:float=-INF):
+func _place(x:float,z:float,angle:float,tilt:float,from_height:float=-INF,landing:=false):
+	if not landing:eggs.clear()
 	indoor.reset()
 	last_spot=-1
 	clear_interaction()
@@ -299,7 +304,7 @@ func _try_ground():
 	if not _allowed(p) or world.inside_building(p) or not get_world_3d().direct_space_state.intersect_shape(shape,1).is_empty():
 		hud.notify("下方有障碍，请移至空地再降落")
 		return
-	_place(p.x,p.z,yaw,0,p.y)
+	_place(p.x,p.z,yaw,0,p.y,true)
 
 func service_travel(i:int):
 	if hud.map_open:hud.toggle_map()
@@ -564,13 +569,18 @@ func _step(axis:Vector3,fast:bool,dt:float):
 func _exit_tree():
 	indoor.cancel()
 
+func outdoor_animals(dt:float):
+	eggs.tick(minf(dt,.1))
+	var player:=walker.position if not indoor.inside else Vector3(0.,-500.,0.)
+	wildlife.tick(cam.position,player,dt)
+
 func _process(dt):
 	indoor.service(dt)
 	if wardrobe.opened:return
 	_view()
 	# Indoor culling must not pause a race or advance an NPC twice.
 	var exterior_player:=walker.position if not indoor.inside else Vector3(0.,-500.,0.)
-	wildlife.tick(cam.position,exterior_player,dt)
+	outdoor_animals(dt)
 	students.tick(cam.position,exterior_player,dt)
 	if not indoor.inside or indoor.passage:
 		world.update_view(cam.position)
