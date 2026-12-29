@@ -17,8 +17,11 @@ func _pick(m)->Dictionary:
 		if not indoor.is_empty() or m.indoor.inside or m.indoor.passage:return indoor
 		if m.story.can_interact():
 			return {"kind":"story","id":"story."+m.story.stage,"prompt":""}
+		var egg:Dictionary=m.eggs.offer()
+		if not egg.is_empty():return egg
 		var actor=m.students.choose(m.walker.position,m.yaw)
 		var cat=m.wildlife.target(m.walker.position)
+		if cat!=null and cat.guard>0.:cat=null
 		if cat!=null:
 			var delta:Vector3=cat.position-m.walker.position
 			if delta.dot(Vector3(-sin(m.yaw),0,-cos(m.yaw)))<-.3 or not m.students.visible_line(m.walker.position+Vector3.UP*1.17,cat.position+Vector3.UP*.32):
@@ -45,7 +48,7 @@ func resolve(m):
 	m.story.show_actions(kind=="story")
 
 func _token()->String:
-	return shown.get("id","")+"|"+shown.get("action","")
+	return "%s|%s|%s|%s"%[shown.get("kind",""),shown.get("id",""),shown.get("action",""),shown.get("generation",0)]
 
 func request(m,key:int):
 	if m.inspection_pending:return
@@ -80,6 +83,8 @@ func execute(m):
 		var line:String=m.students.talk(m.contact,m.walker.position)
 		m.hud.speech(m.contact.data.name+"    /    "+m.contact.data.role,line)
 		if m.avatar.third:m.avatar.gesture(false)
+	elif kind=="egg":
+		m.eggs.observe(shown)
 	elif kind=="cat":
 		m.hud.speech("",m.wildlife.interact(m.walker.position))
 	elif kind=="inspect":

@@ -39,6 +39,18 @@ def _fit_edges():
     targets={1563921430:(-210.2,51.24),1563921045:(-210.25,-13.48),
              1563921125:(-213.45,-89.95),1850432817:(-146.4,-89.36),
              1563921058:(-213.55,-123.18)}
+    # Use the two open aisles of the H forecourt. The old centrelines
+    # crossed the flag base and the parked cars. Move connecting points
+    # together so that the four turn-offs still share their end nodes.
+    targets.update({6160574909:(-32.8,42.1),1484764454:(50.6,42.1),
+                    6160574910:(-32.8,63.4),6160574911:(50.6,63.4)})
+    # The fitted N west corner left just 1.47 m to the nominal
+    # 14 m road. A small seaward offset on this bend leaves a verge,
+    # observed railing and access behind the building. Two inferred
+    # points only; do not move N, the Tanhai junction or the source map.
+    for point_id in (1232916203,1232916296):
+        x,z=n[point_id]
+        targets[point_id]=(x-3.5,z-.42)
     for i,g in list(roads.items()):
         p=[targets.get(k,n[k]) for k in w[i]['nodes']]
         if i==135176930:
@@ -48,6 +60,23 @@ def _fit_edges():
             from rear_grade import ROAD
             p=p[:2]+[(-33.755,-52.746),(-29.75,-53.947),(-24.68,ROAD),(25.2,ROAD),
                      (31.917,ROAD+.291),(36.735,-52.852),(40.929,-50.357)]+p[3:]
+            # Bend around the two terminal pavilions; preserve the underpass.
+            a=p.index(targets[1484764454])
+            p=p[:a]+[(68.,49.2),(61.,48.),(55.7,44.),*p[a:a+2],
+                     (-39.,44.),(-44.7,48.),(-50.8,50.)]+p[a+2:]
+        if i==110496029:
+            p=p[:2]+[(-70.,66.3),(-58.,65.3),(-44.,63.4),*p[2:4],
+                     (56.,63.8),(69.,66.4),(89.,68.9),p[-1]]
+        if i==142940655:
+            # The west stand is deeper than the GIS track. Curve the
+            # driving surface around its outside without moving the track.
+            p=p[:4]+[(-338.6,178.),(-338.,190.),(-334.,209.),(-329.,222.),
+                     (-322.,234.),(-313.,244.),(-300.,255.),p[-1]]
+        if i==142891311:
+            # Leave the southern research colonnade and turn inside the
+            # physical boundary instead of crossing the corner of its rim.
+            p=p[:7]+[(280.8,397.),(280.2,402.4),(277.,406.5),(271.5,409.),
+                     (95.8,409.)]+p[9:]
         if i==1226893279:
             p=[(x-1.18,z-.92) if -438<x<-432 and 38<z<43 else (x,z) for x,z in p]
             # Retain the surveyed endpoints, ease the tight corner away from A.

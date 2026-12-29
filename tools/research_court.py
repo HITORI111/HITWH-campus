@@ -99,9 +99,7 @@ def _south(patch,place,paint):
     patch(Polygon([(168.054,396.46),(180.91,396.864),(181.233,399.634),
                    (173.266,400.163),(168.121,399.773)]),14)
     for name,x,z,a in [('porcelain',171.304,398.084,-.059),('steel',177.752,398.36,.074)]:
-        place('northcar_'+name,x,z,1.,a)
-        solid(*site.q(x,z,.729),4.41,1.53,1.876,a)
-        site.cars+=1
+        site.car('northcar_'+name,x,z,a)
     # A frame of mature trees, preserving the actual approach to the doors.
     for j,points in enumerate([((109.15,398.32),(128.113,393.616)),
                                ((174.188,393.287),(194.566,399.922))]):
@@ -118,9 +116,7 @@ def _courts(patch,place,paint):
     site=Site('yanxue-returns','研学楼 · 门廊侧带与绿化',128.51,339.12,place,paint)
     site.rec.update(category='research_court',source='228.58, 230, 338.5 s')
     for x,z,a in [(121.44,330.873,1.88),(121.718,365.318,-1.93)]:
-        place('northcar_porcelain',x,z,1.,a)
-        solid(*site.q(x,z,.729),4.41,1.53,1.876,a)
-        site.cars+=1
+        site.car('northcar_porcelain',x,z,a)
     # Preserve a continuous paved connection to the northern side of
     # the west court. Do not paint onto the curved vehicular link.
     patch(Polygon([(83.34,313.01),(87.79,304.834),(97.316,296.26),

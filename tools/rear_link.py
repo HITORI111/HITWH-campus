@@ -49,7 +49,20 @@ def _upper_wall(o):
     for k in range(5):
         x=11.5+(k-2)*4.423
         # Unperforated panels above each window, framed with white returns.
-        f.slab(x,17.907,3.789,7.966,.141,IVORY,.039,17)
+        # The five fields above the short windows are solid in the
+        # 47.9 / 50.6 s sweep. Keep them blind. A recessed central field,
+        # two arrises and the shadow of the upper trim show the depth.
+        f.slab(x,18.194,3.673,6.934,.146,'d7d7cd',.038,17)
+        for side in (-1,1):
+            f.slab(x+side*1.652,18.338,.151,6.731,.167,WHITE,.159,17)
+            f.slab(x+side*1.539,18.338,.049,6.71,.092,'b9b9ae',.163,12)
+        for y,col,width,rise,depth in [(14.791,TRIM,3.703,.107,.377),
+                                      (14.917,WHITE,3.559,.162,.46),
+                                      (21.484,'aaa99d',3.641,.129,.335),
+                                      (21.627,IVORY,3.729,.163,.491)]:
+            f.slab(x,y,width,rise,depth,col,.169,12)
+        for j in range(1,6):
+            f.slab(x,14.94+j*1.082,3.093,.016,.023,'bdbcb2',.122,12)
         window(f.pt,x,1.989,h+5.169,2.157,GLASS[(k*2)%len(GLASS)],.187,.212,False)
         if k in (1,3):
             window(f.pt,x,1.991,h+1.474,2.311,GLASS[(k+1)%len(GLASS)],.136,.172,False)
@@ -57,6 +70,10 @@ def _upper_wall(o):
             v=x-2.211
             f.slab(v,17.073,.815,10.795,.933,WHITE,.445,17)
             f.slab(v,17.123,.417,10.312,.996,FOAM,.536,17)
+            for dx in (-.246,.246):
+                f.slab(v+dx,17.079,.041,9.571,.113,'b8b7af',.923,12)
+            for y,width in ((12.388,.904),(21.472,.951)):
+                f.slab(v,y,width,.104,.997,'acaca4',.514,12)
             for y,w in [(11.768,1.17),(12.054,1.041),(21.747,1.069),(22.,1.171)]:
                 f.slab(v,y,w,.229,1.014,TRIM,.556,17)
     for y,w,t,depth,clr in [(LOW-.224,23.117,.26,.641,WHITE),(11.616,16.314,.291,.819,WHITE),
@@ -70,6 +87,11 @@ def _upper_wall(o):
         quad(f.pt(a,23.122,-.264),f.pt(11.5,24.53,-.264),f.pt(11.5,24.53,1.222),f.pt(a,23.122,1.222),STONE,12)
         for y,r in [(23.124,.104),(23.003,.052)]:
             beam(f.pt(a,y,1.221),f.pt(11.5,y+1.398,1.221),r,WHITE,6)
+    # Continue the H cornice under both sloping edges.
+    for j in range(22):
+        f.slab(2.724+.837*j,22.209,.38,.232,.417,IVORY,.933,17)
+    for s in (-1.,1.):
+        beam(f.pt(11.5+s*8.257,23.22,1.003),f.pt(11.5,24.386,1.003),.059,'a3967a',6)
     # The upstairs portal is small and centred. Model the separate hood,
     # arched light and reveals instead of a curtain-wall entrance.
     f.slab(11.5,h+1.602,3.571,3.493,.315,'677271',.201,12)

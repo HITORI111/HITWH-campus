@@ -4,6 +4,7 @@ extends MultiMeshInstance3D
 ## in water and does not span discontinuous decks, retaining walls or ice.
 var w
 var used:=0
+const Sighting=preload("res://scripts/egg_sighting.gd")
 const LIMIT:=112
 func setup(terrain):
 	w=terrain
@@ -66,5 +67,8 @@ func tick(m):
 	for cat in m.wildlife.cats:
 		var opacity:=.341*(1.-smoothstep(7.,15.,here.distance_to(cat.position)))
 		stamp(cat.position,cat.rotation.y,.36,.693,opacity)
+	for session in m.eggs.sessions.values():
+		if session is Sighting and session.animal:
+			stamp(session.position,session.rotation.y,.33,.46-.14*session.curl,.55,.014)
 	multimesh.visible_instance_count=used
 	visible=used>0

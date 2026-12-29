@@ -153,7 +153,14 @@ def flank(f,n,close,h,ornament=True,west=False):
         u=step*(k+.5)
         courses(f,u,close,h,seed=k+f.j,shade=ornament)
         if not close:
-            if k:f.slab(u-step*.5,9.111+pitch*2.,.244,pitch*4+.066,.31,PORCELAIN,.129,17)
+            if k:
+                v=u-step*.5
+                f.slab(v,9.111+pitch*2.,.494,pitch*4+.066,.46,PORCELAIN,.196,17)
+                f.slab(v,9.414,.714,.468,.53,STONE,.231,17)
+                f.slab(v,h-5.342,.697,.326,.56,PORCELAIN,.246,17)
+            # Window jambs run to the belt, stopping short of the attic arch.
+            for side in (-1,1):
+                f.face(u+side*.972,9.111+pitch*2.,.087,pitch*4-.286,'c7bfb5',.155,12)
             if k%2==1:f.slab(u,9.111+pitch*2.,2.283,pitch*4-.056,.119,CHALK,.044,17)
         if west and (f.j+k)%4!=0:
             y=9.12+pitch*((f.j+3*k)%3+.294)
@@ -170,6 +177,8 @@ def end_wall(f,kind,close,h):
         if not close:
             f.slab(f.c,17.411,w-.168,16.665,.169,CHALK,.061,17)
         if close:
+            for u0 in (.44,w-.44):
+                f.slab(u0,17.42,.316,16.96,.316,PORCELAIN,.175,17)
             for y in (11.458,15.477,19.724,23.903):f.face(f.c,y,w-.139,.031,STONE,.194,12)
         # The narrow slit belongs to the return beside the featureless
         # part of each stair core, visible behind the foreground tower.
@@ -221,7 +230,11 @@ def steel(f,u,start,end,width,close,lower=False):
         f.slab(u,(start+end)*.5,width+.186,h+.091,.093,REVEAL,.046,12)
         rows=2 if lower else 4
         for j in range(rows):
-            f.pane(u,start+h*(j+.5)/rows,width-.068,h/rows-.077,.112,GLASS,37)
+            f.pane(u,start+h*(j+.5)/rows,width-.068,h/rows-.077,.112,
+                   '16282d' if not lower else '1b3039',19)
+            if j:
+                # A spandrel at each gallery floor instead of one continuous mirror.
+                f.face(u,start+h*j/rows,width,.36,'2f4145',.171,12)
         for j in range(1,rows):
             f.slab(u,start+h*j/rows,width+.124,.119,.19,IRON,.228,12)
         for j in range(1,5):
@@ -240,6 +253,36 @@ def steel(f,u,start,end,width,close,lower=False):
                 for s in (-1,1):f.slab(u,y+s*.464,width*.758,.067,.111,'858b8a',.298,12)
                 for j in range(4):
                     f.face(u+(j-1.5)*width*.214,y,.054,.931,'858b8a',.354,12)
+
+
+
+def _soffit(w,pt,center,span,depth,apex):
+    """Return the curved fascia into the two jambs. Radial seams are
+    estimated. Keep this trim in the near mesh, off the collision hull."""
+    for j in range(20):
+        t=pi*((j+.5)/20.-.5)
+        a=pt(t,apex-1.105,.19)
+        x=center+(span-.19)*.18*sin(t)
+        b=w.pt(x,apex-1.105,1.17+(depth-.19)*.18*cos(t))
+        beam(a,b,.025,'928678',4)
+    for i in range(40):
+        a=pi*(i/40.-.5)
+        b=a+pi/40.
+        for low,high,q,tone,kind in [(-1.025,-.945,-.128,'675f56',12),
+                                    (-.84,-.778,-.031,'ffdb91',22)]:
+            quad(pt(a,apex+low,q),pt(b,apex+low,q),
+                 pt(b,apex+high,q),pt(a,apex+high,q),tone,kind)
+        if i%2==0:
+            beam(pt(a,apex-.89,-.025),pt(a,apex-.286,-.025),.022,'82766a',4)
+    # Raised perimeter curb and two equipment covers seen above the porch.
+    for j in range(20):
+        a,b=pi*(j/20.-.5),pi*((j+1)/20.-.5)
+        beam(pt(a,apex+.169,.46),pt(b,apex+.169,.46),.062,STONE,5)
+    for s in (-1,1):
+        u=center+span*.753*s
+        w.slab(u,apex+.216,1.753,.36,2.411,'cabfae',1.745,12)
+        for k in range(6):
+            w.face(u,apex+.117+k*.042,1.503,.021,'645d58',2.965,12)
 
 
 def colonnade(o,w,kind,detail):
@@ -298,6 +341,14 @@ def colonnade(o,w,kind,detail):
             w.slab(u,floor+1.67,pitch-.189,3.361,.274,IRON,.135,12)
             doors(w,u,floor+.036,pitch-.627,3.134,6,.439)
             w.slab(u,floor+3.318,pitch-.073,.233,.191,IRON,.496,12)
+            # Glazed door pairs, pull handles and the stone threshold.
+            for leaf in range(6):
+                step=(pitch-.627)/6.
+                centre=u+(leaf-2.5)*step
+                v=centre+step*(.33 if leaf%2==0 else -.33)
+                w.slab(v,floor+1.38,.042,.831,.111,'cfc3a8',.564,12)
+                w.face(centre,floor+.273,step-.089,.314,IRON,.48,12)
+            w.slab(u,floor+3.596,pitch-.167,.107,.713,STONE,.522,12)
             for j in range(4):
                 w.slab(u+(j-1.5)*pitch/4,floor+3.269,.09,.182,.07,STONE,.633,12)
             solid(*w.pt(u,floor+1.637,.251),pitch-.397,3.591,.512,w.angle)
@@ -310,7 +361,16 @@ def colonnade(o,w,kind,detail):
                 v=center+u*(6.631+1.267*k)
                 w.slab(v,apex+.536,1.018,1.026,.594,STONE,1.274,12)
                 w.face(v,apex+.552,.831,.817,IRON,1.594,12)
+                for j in range(5):
+                    w.slab(v,apex+.267+.135*j,.81,.042,.06,'8b8c85',1.632,12)
     else:
+        _soffit(w,pt,center,span,depth,apex)
+        # Narrow perimeter fixture, visible from the upper approaches
+        # and in the evening flight. Follow the ellipse without filling it.
+        for j in range(40):
+            a,b=pi*(j/40.-.5),pi*((j+1)/40.-.5)
+            quad(pt(a,apex-.882,-.081),pt(b,apex-.882,-.081),
+                 pt(b,apex-.796,-.081),pt(a,apex-.796,-.081),'f7cf87',22)
         for j in range(8):
             t=(j/7.-.5)*2.302
             cyl(*pt(t,apex-1.132,2.627),.143,.08,'f9deaf',9,kind=2)

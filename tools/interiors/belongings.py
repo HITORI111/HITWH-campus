@@ -121,13 +121,8 @@ def desk_fan(m,x,d,h,tone='dde0d7',radius=.143):
             m.pipe((0,-.059,0),(0,-.069,0),r*.195,tone,LINEN,9)
 
 def stool(m):
-    m.b(0,0,.429,.341,.345,.057,'ae7447',WOOD)
-    for s in (-1,1):
-        for t in (-1,1):
-            m.b(.131*s,.131*t,.212,.033,.033,.414,'7a6551',WOOD)
-            m.b(.131*s,.131*t,.026,.038,.038,.049,DARK,ALU)
-        m.b(0,.13*s,.142,.274,.027,.035,'925531',WOOD)
-        m.b(.13*s,0,.296,.029,.277,.037,'925531',WOOD)
+    from . import seating
+    seating.stool(m)
 
 def quilt(m,x,d,h,seed=0):
     """Raised pillow, folded quilt with rounded drop and sewn stripe."""

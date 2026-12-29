@@ -98,8 +98,8 @@ def building(i,p):
         levels=13;col='c2c4be';facade=17;base='5c6672';roof='999eaa'
     if i in (1226934978,1262432756):levels=1
     if i==174336460:levels=5
-    if i==174332835:levels=2;col='f4e7cd';roof='71869a'
-    if i==174336170:levels=4;col='f6ecdc'
+    if i==174332835:levels=2;col='f1d9b6';roof='656e7c'
+    if i==174336170:levels=4;col='eed9b9'
     if i==174337608:levels=4;col='f0ebe2'
     if i==174337191:levels=4
     if i in (425467442,424022301,425467438):base='b2514a';col='eee5da'
