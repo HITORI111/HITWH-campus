@@ -88,21 +88,51 @@ def _prototypes():
     _bike('3b837c',False)
 
 
-class Site:
+class Markings:
+    def __init__(self,rec):
+        self.rec=rec
+        self.x,self.y,self.z=rec['pos']
+        self.stripes=set()
+
+    def q(self,x,z,h=0):return (x-self.x,ground(x,z)-self.y+h,z-self.z)
+
+    def outline(self,shape,width=.126,colour='ece8d6'):
+        """Thin angled lines cannot be represented by the 25 cm land map.
+        Split both sides at all triangle intersections of the actual height
+        field, so even the turning bays have a straight, surface-bound edge.
+        """
+        coords=list(shape.exterior.coords) if hasattr(shape,'exterior') else list(shape.coords)
+        for (a,b),(u,v) in zip(coords,coords[1:]):
+            key=tuple(sorted([(round(a,3),round(b,3)),(round(u,3),round(v,3))]))
+            if key in self.stripes:continue
+            self.stripes.add(key)
+            dx=u-a;dz=v-b;size=hypot(dx,dz)
+            if size<.027:continue
+            nx=-dz/size*width*.5;nz=dx/size*width*.5
+            points={0.,1.}
+            for k in [-1,1]:
+                for t,d in ((a+k*nx,dx),(b+k*nz,dz),(a+b+k*(nx+nz),dx+dz)):
+                    if abs(d)<.0001:continue
+                    for j in range(floor(min(t,t+d))+1,ceil(max(t,t+d))):
+                        points.add(round((j-t)/d,6))
+            def edge(t,s):
+                return self.q(a+dx*t+nx*s,b+dz*t+nz*s,.017)
+            last=0.
+            for t in sorted(points):
+                if t-last<.0002:continue
+                quad(edge(last,-1),edge(last,1),edge(t,1),edge(t,-1),colour,20)
+                last=t
+        self.rec['mark_segments']=len(self.stripes)
+
+class Site(Markings):
     def __init__(self,id,label,x,z,place,paint):
-        self.x=x
-        self.z=z
-        self.y=ground(x,z)
-        self.rec=node(id,label,x,z,'landmark')
+        super().__init__(node(id,label,x,z,'landmark'))
         self.rec['category']='north_court'
         self.place=place
         self.paint=paint
         self.rng=Random(int(abs(x*69+z*123)))
-        self.stripes=set()
         self.cars=0
         self.bikes=0
-
-    def q(self,x,z,h=0):return (x-self.x,ground(x,z)-self.y+h,z-self.z)
 
     def part(self,x,z,y,w,h,d,tone,a=0,block=False):
         pos=self.q(x,z,y)
@@ -133,33 +163,14 @@ class Site:
             self.place('bush',x+(u*w if w>d else 0),z+(u*d if w<=d else 0),.84,self.rng.random()*pi)
         solid(*self.q(x,z,.29),w*.9,.73,d*.9)
 
-    def outline(self,shape,width=.126,colour='ece8d6'):
-        """Thin angled lines cannot be represented by the 25 cm land map.
-        Split both sides at all triangle intersections of the actual height
-        field, so even the turning bays have a straight, surface-bound edge.
-        """
-        coords=list(shape.exterior.coords) if hasattr(shape,'exterior') else list(shape.coords)
-        for (a,b),(u,v) in zip(coords,coords[1:]):
-            key=tuple(sorted([(round(a,3),round(b,3)),(round(u,3),round(v,3))]))
-            if key in self.stripes:continue
-            self.stripes.add(key)
-            dx=u-a;dz=v-b;size=hypot(dx,dz)
-            if size<.027:continue
-            nx=-dz/size*width*.5;nz=dx/size*width*.5
-            points={0.,1.}
-            for k in [-1,1]:
-                for t,d in ((a+k*nx,dx),(b+k*nz,dz),(a+b+k*(nx+nz),dx+dz)):
-                    if abs(d)<.0001:continue
-                    for j in range(floor(min(t,t+d))+1,ceil(max(t,t+d))):
-                        points.add(round((j-t)/d,6))
-            def edge(t,s):
-                return self.q(a+dx*t+nx*s,b+dz*t+nz*s,.017)
-            last=0.
-            for t in sorted(points):
-                if t-last<.0002:continue
-                quad(edge(last,-1),edge(last,1),edge(t,1),edge(t,-1),colour,20)
-                last=t
-        self.rec['mark_segments']=len(self.stripes)
+    def car(self,model,x,z,yaw,scale=1.):
+        # Keep the solid in the site record for static clearance queries.
+        # The runtime uses the same four tyre contacts as the rendered car.
+        assert model.startswith('northcar_')
+        self.place(model,x,z,scale,yaw)
+        self.rec.setdefault('parked_boxes',{})[str(len(self.rec['solids']))]=scale
+        solid(*self.q(x,z,.729*scale),4.41*scale,1.53*scale,1.876*scale,yaw)
+        self.cars+=1
 
     def bays(self,x,z,n,heading,occupied,spacing=2.77,cant=0):
         # Width is measured along the row, yaw follows local +X.
@@ -172,9 +183,7 @@ class Site:
             if k in occupied:
                 typ=self.rng.choice(['porcelain','porcelain','steel','ink','ink','berry'])
                 yaw=heading+cant+self.rng.uniform(-.035,.035)+(pi if self.rng.random()<.33 else 0)
-                self.place('northcar_'+typ,u,v,1.,yaw)
-                solid(*self.q(u,v,.729),4.41,1.53,1.876,yaw)
-                self.cars+=1
+                self.car('northcar_'+typ,u,v,yaw)
 
     def bike_row(self,x,z,count,a,electric=True):
         for j in range(count):

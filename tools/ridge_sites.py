@@ -56,9 +56,7 @@ def garage(place,paint):
             if np.ptp(samples)<.28 and rng.random()<p_car:
                 yaw=angle+pi/2+rng.choice([0.,pi])
                 model='northcar_'+rng.choice(['steel','porcelain','porcelain','ink','berry','ink'])
-                place(model,u,v,.99,yaw)
-                solid(*site.q(u,v,.69),4.41,1.556,1.88,yaw)
-                site.cars+=1
+                site.car(model,u,v,yaw,.99)
             # Wheel stops sit on the inside edge; no barrier on the aisle.
             p=pt+1.835*normal
             box(*site.q(*p,.07),width*.581,.125,.171,'827f75',12,angle)

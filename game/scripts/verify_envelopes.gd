@@ -146,24 +146,64 @@ func run(test,main):
 		qa.check(m.walker.position.y>top-.14,"dropped through roof "+id)
 		tested+=1
 	print("Vertical sweeps on repaired roofs, canteen and 14A: ",tested)
-	# Ground movement, high-altitude bounds and physical fence at the southern perimeter.
+	# Ground movement, high-altitude bounds and invisible stop at the southern perimeter.
 	m._place(66,407,PI,0)
 	m._step(Vector3.FORWARD,true,1.4)
-	qa.check(m.walker.position.z>415 and m.walker.position.z<418.2,"southern fence failed")
-	print("Fence contact: ",m.walker.position)
+	qa.check(m.walker.position.z>415 and m.walker.position.z<418.2,"southern limit failed")
+	print("Boundary contact: ",m.walker.position)
 	m.walker.position=Vector3(66,100,407)
 	m.flying=true
 	m._step(Vector3.FORWARD,true,.45)
 	qa.check(m._inside_boundary(m.walker.position),"flight escaped campus")
-	var rim_count:=0
+	# Check every invisible span and every join, including at steep corners.
+	var limit:StaticBody3D=w.get_node("CampusLimit")
+	qa.check(not w.data.instances.has("rail"),"invented perimeter rail")
+	qa.check(not w.data.nodes.any(func(n):return n.get("category","")=="perimeter"),"visible campus perimeter")
+	var observed:=0
+	var iron_checks:=0
 	for rec in w.data.nodes:
-		if rec.get("category","")!="perimeter":continue
-		for b in rec.solids:
-			var pos:Vector3=w.registry[rec.id].to_global(Vector3(b[0],b[1],b[2]))
-			qa.check(touches(pos,rec.id),"missing fence "+rec.id)
-			rim_count+=1
-	print("Perimeter collider centres: ",rim_count)
-	qa.check(rim_count>1000,"missing fence spans")
+		if not rec.has("rail_path"):continue
+		qa.check(rec.id=="north-ning-fence" and rec.building_gap>2.2 and rec.road_gap>1.,"gate fence intersects building or road")
+		qa.check(w.data.map.perimeter.has(rec.rail_path),"fence missing from map")
+		observed+=1
+		var line:Array=rec.rail_path
+		for j in range(1,line.size()):
+			var a:=Vector2(line[j-1][0],line[j-1][1])
+			var b:=Vector2(line[j][0],line[j][1])
+			var n:=ceili(a.distance_to(b)*2.)
+			for k in range(n+1):
+				var xz:=a.lerp(b,float(k)/n)
+				var point:=Vector3(xz.x,w.terrain_y(xz.x,xz.y)+1.05,xz.y)
+				qa.check(touches(point,rec.id),"gap in north fence "+str(xz))
+				iron_checks+=1
+	qa.check(observed==1 and w.data.map.perimeter.size()==observed,"north enclosure only")
+	print("N west fence ",observed," run, ",iron_checks," contacts")
+	var points:Array=w.data.map.walkable
+	var spans:=0
+	var edge_probe:=PhysicsShapeQueryParameters3D.new()
+	var toe:=SphereShape3D.new()
+	toe.radius=.024
+	edge_probe.shape=toe
+	edge_probe.collision_mask=1
+	for i in range(1,points.size()):
+		var a:=Vector2(points[i-1][0],points[i-1][1])
+		var b:=Vector2(points[i][0],points[i][1])
+		if a.distance_to(b)<.001:continue
+		for p in [a,(a+b)*.5]:
+			var at:=Vector3(p.x,w.land_height(p.x,p.y)+.85,p.y)
+			edge_probe.transform=Transform3D(Basis.IDENTITY,at)
+			qa.check(state.intersect_shape(edge_probe,32).any(func(h):return h.collider==limit),"open campus limit "+str(at))
+		spans+=1
+	qa.check(spans>0 and limit.get_child_count()==spans,"campus edge count")
+	qa.check(points[0]==points[-1] and limit.find_children("*","MeshInstance3D").is_empty(),"limit must be closed and invisible")
+	for pin in w.data.map.gates:
+		var found:=false
+		for rec in w.data.nodes:
+			if rec.id!="gate" and rec.get("category","")!="gate":continue
+			var p:Vector3=w.registry[rec.id].position
+			if Vector2(p.x,p.z).distance_to(Vector2(pin[1],pin[2]))<.01:found=true
+		qa.check(found,"gate marker not on a portal: "+str(pin))
+	print("Invisible limits: ",spans," spans + joins, gate markers ",w.data.map.gates.size())
 	for p in w.data.map.service_views:
 		m._place(p[1],p[2],p[3],p[4])
 		qa.check(m._allowed(m.walker.position) and not w.inside_building(m.walker.position),"service spawn "+p[0])

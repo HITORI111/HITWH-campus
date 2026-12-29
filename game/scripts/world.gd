@@ -268,7 +268,7 @@ func _batch(mesh:ArrayMesh,placements:Array,key:String,mode:int):
 		if key.ends_with("_far"):
 			layer.visibility_range_begin=204. if mode==2 else 92.
 			layer.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		layer.visibility_range_end=245. if key in ["lamp","avenue_light","plaza_light","bush","bench","curb_seat","rail","goldleaf","gardenlamp","muhly_far"] else 790.
+		layer.visibility_range_end=245. if key in ["lamp","avenue_light","plaza_light","bush","bench","curb_seat","goldleaf","gardenlamp","muhly_far"] else 790.
 		if key.begins_with("lotus_"):
 			layer.layers=2
 			layer.visibility_range_end=128.
@@ -416,21 +416,27 @@ func _make(rec:Dictionary,mesh:ArrayMesh,faces:PackedVector3Array):
 	if rec.id.begins_with("kerb-"):
 		geo.visibility_range_end=184
 		geo.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if rec.get("category","")=="perimeter":
-		geo.visibility_range_end=610
-		geo.visibility_range_end_margin=25
 	var body := StaticBody3D.new()
 	base.add_child(body)
 	body.name="Collider"
 	body.collision_mask=0
 	_enclosure(rec,body,faces)
-	for b in rec.solids:
+	var parked:Dictionary=rec.get("parked_boxes",{})
+	for index in rec.solids.size():
+		var b:Array=rec.solids[index]
 		var shape := BoxShape3D.new()
 		shape.size=Vector3(b[3],b[4],b[5])
 		var coll := CollisionShape3D.new()
 		coll.shape=shape
 		coll.position=Vector3(b[0],b[1],b[2])
 		coll.rotation.y=-b[6]
+		if not parked.is_empty() and parked.has(str(index)):
+			var scale_factor:float=parked[str(index)]
+			var origin:=base.position+coll.position
+			var pose:=parked_pose([origin.x,origin.y,origin.z,scale_factor,b[6]])
+			coll.basis=pose.basis.orthonormalized()
+			coll.position=pose*Vector3(0.,.729,0.)-base.position
+			coll.set_meta("parked",true)
 		body.add_child(coll)
 	for b in rec.signs:
 		var label := Label3D.new()
@@ -601,6 +607,33 @@ func nearby_lamps(camera_pos:Vector3):
 		lights[k].visible=k<near.size() and (trial_on or k<3)
 		if k<near.size():lights[k].position=near[k]
 
+# Physical backstop for bodies moving faster than a walking step. No
+# MeshInstance3D or interaction target: the map boundary is not a fence.
+func _playable_limits(points:Array):
+	var limit:=StaticBody3D.new()
+	limit.name="CampusLimit"
+	limit.collision_mask=0
+	add_child(limit)
+	for j in range(1,points.size()):
+		var a:=Vector2(points[j-1][0],points[j-1][1])
+		var b:=Vector2(points[j][0],points[j][1])
+		var span:=a.distance_to(b)
+		if span<.001:continue
+		var mid:=(a+b)*.5
+		# Preserve the elevated photo positions beyond the south gate.
+		# Campus._inside_boundary still limits flight to that small pocket.
+		var top:=380.
+		if mid.y>=430. and absf(mid.x)<15.01:
+			top=land_height(mid.x,mid.y)+4.5
+		var lower:=-32.
+		var panel:=CollisionShape3D.new()
+		var shape:=BoxShape3D.new()
+		shape.size=Vector3(span+.12,top-lower,.12)
+		panel.shape=shape
+		panel.rotation.y=-(b-a).angle()
+		panel.position=Vector3(mid.x,(top+lower)*.5,mid.y)
+		limit.add_child(panel)
+
 func _ready():
 	woven.shader=preload("res://scripts/woven.gdshader")
 	skin.shader=preload("res://scripts/surface.gdshader")
@@ -613,6 +646,7 @@ func _ready():
 	assert(render.schema==1)
 	var stream:=FileAccess.open("res://data/render.bin",FileAccess.READ)
 	_land(stream,render.ground)
+	_playable_limits(data.map.walkable)
 	lakes.name="Water"
 	add_child(lakes)
 	granite.shader=preload("res://scripts/inscribed.gdshader")

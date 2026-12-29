@@ -23,7 +23,9 @@ func run(main):
 	for i in range(6):await get_tree().physics_frame
 	print("WORLD LOADED ",main.world.registry.size())
 	var inputs:=OS.get_cmdline_user_args()
-	if "--eggs" in inputs:
+	if "--road-audit" in inputs:
+		preload("res://scripts/verify_roads.gd").new().run(self,main)
+	elif "--eggs" in inputs:
 		preload("res://scripts/verify_eggs.gd").new().run(self,main)
 	elif "--indoor-bench" in inputs:
 		await preload("res://scripts/indoor_bench.gd").new().run(self,main)
@@ -221,6 +223,7 @@ func physics(m):
 	preload("res://scripts/verify_ridge.gd").new().run(self,m)
 	preload("res://scripts/verify_hall.gd").new().run(self,m)
 	preload("res://scripts/verify_link.gd").new().run(self,m)
+	preload("res://scripts/verify_roads.gd").new().crossings(self,m)
 	preload("res://scripts/verify_residential.gd").new().run(self,m)
 	preload("res://scripts/verify_junction.gd").new().run(self,m)
 	preload("res://scripts/verify_aprons.gd").new().run(self,m)

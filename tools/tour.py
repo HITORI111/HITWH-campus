@@ -46,6 +46,13 @@ def catalog():
     add(2,'south_gate','南校门',0,415,0,.14,'主轴正门')
     for (lab,x,z,y,pt),(id,*_) in zip(gates.views(),gates.SITES):
         add(2,id,lab,x,z,y,pt,dict(north_gate='探海路往北环海路',foot_gate='通往居民区，门内有外卖柜',southwest_gate='西南侧道路入口',west_gate='居民区步道交点，门位待核',east_gate='槐云路东端')[id])
+    # Stand on the outer approach, facing into campus. Share the gate basis
+    # with the threshold and the chart, including when its setback changes.
+    _,_,gx,gz,dx,dz,*_=gates.SITES[0]
+    add(5,'north_arrival','北门 · 从门外回望',gx-17*dx-4.1*dz,gz-17*dz+4.1*dx,
+        atan2(-dx,-dz)+.428,.034,'沿探海路看铁艺门扇与红色校名，门位和尺度为估计')
+    add(5,'north_crossing','北门 · 斑马线',gx-10.8*dx-9.3*dz,gz-10.8*dz+9.3*dx,
+        atan2(-dx,-dz)+.944,.025,'从门外沿斑马线看向左侧红字、围栏与两组石柱')
     for i,conf in entries.SPECS.items():
         for index,(edge,f,kind,width,col) in enumerate(conf):
             X,Z,r=entries.frame_at(i,edge,f)
@@ -199,4 +206,7 @@ def catalog():
         ('east_backlot','航拍 · 槐云路北院',206.577,9.22,.846,-.618,42.2,'从院内看长条楼的分段屋面及背面楼梯间')]:
         add(7,key,label,x,z,yaw,tilt,tip)
         if alt:rows[-1]['height']=alt
+    add(5,'m_rear_parking','明学楼北侧停车场',-217.2,-35.95,pi*.5,.001,'从功学楼侧路进入，左侧是明学楼，右侧是大服。车位布局为估计')
+    add(5,'xuezi_grade','学子路 · 望向探海楼',-318.99,-329.,-.019,.031,'沿路缓坡向上，经过学子餐厅、宁学楼和图书馆')
+    add(5,'m_sag','体育场北侧 · 明学楼前',-298.5,51.,-1.554,.025,'从学子路口看两侧略高的路面')
     return rows

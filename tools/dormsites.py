@@ -316,7 +316,9 @@ def _six(place,paint,path):
             place('bench',x,z,.916,ANG+u*pi/2)
             solid(*site.q(x,z,.43),1.91,.88,.581,ANG+u*pi/2)
         for v in (19.33,36.51):
-            site.lamp(*plan(u*14.92,v))
+            # The west foot of the last pair used to touch the approach lane.
+            offset=11.75 if u<0 and v==36.51 else 14.92
+            site.lamp(*plan(u*offset,v))
         # Low masonry walls with planting, on the outer margins only.
         for v in [24.66,31.03]:
             x,z=plan(u*20.27,v)

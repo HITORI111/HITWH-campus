@@ -167,6 +167,11 @@ def landscaping(paint,place,road):
             u=HX+side*a
             if side<0 and u< -53 and z>61:continue
             if side>0 and u>63 and z>61:continue
+            # Keep this grove outside the revised drive and the two turns.
+            from geo import roads
+            if any(roads[rid].distance(Point(u,z))<4.28 for rid in
+                   (110496029,135176930,657768280,657768281)):
+                continue
             paint(Point(u,z).buffer(1.22),0)
             place('tree',u,z,rng.uniform(.92,1.27),rng.random()*pi)
     # A low spreading tree next to the three masts, not an upright conifer.
