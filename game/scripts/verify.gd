@@ -23,7 +23,19 @@ func run(main):
 	for i in range(6):await get_tree().physics_frame
 	print("WORLD LOADED ",main.world.registry.size())
 	var inputs:=OS.get_cmdline_user_args()
-	if "--road-audit" in inputs:
+	if "--campus-audit" in inputs:
+		# Compare the same roads at both detail settings in one process.
+		# Restore the original quality for the standard campus regression.
+		var full:bool=main.world.trial_on
+		for high in [true,false]:
+			main.world.set_trial(high)
+			await get_tree().physics_frame
+			preload("res://scripts/verify_roads.gd").new().run(self,main,
+					"roads.csv" if high else "roads-light.csv")
+		main.world.set_trial(full)
+		await get_tree().physics_frame
+		await physics(main)
+	elif "--road-audit" in inputs:
 		preload("res://scripts/verify_roads.gd").new().run(self,main)
 	elif "--eggs" in inputs:
 		preload("res://scripts/verify_eggs.gd").new().run(self,main)
