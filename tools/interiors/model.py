@@ -53,6 +53,7 @@ class Model:
         self.seating=[[] for _ in floors]
         self.lifts=[]
         self.partition={}
+        self.shading={}
     def pos(self,x,d,h=0.):
         u,v,z,a=self.T
         return (u+x*cos(a)-d*sin(a),v+x*sin(a)+d*cos(a),z+h)
@@ -248,6 +249,8 @@ class Model:
             n=len(p)
             v=p.reshape(-1,3)
             norm=normals.repeat(3,axis=0)
+            if key in self.shading:
+                self.shading[key](p,norm,colors)
             col=colors.repeat(3,axis=0).astype('<f4')*(1./255.)
             assert np.isfinite(v).all() and np.isfinite(norm).all()
             return [n*3,*self.packet(stream,v.tobytes()+norm.tobytes()+col.tobytes())]

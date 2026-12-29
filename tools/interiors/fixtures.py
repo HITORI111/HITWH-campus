@@ -1,5 +1,6 @@
 """Reusable room components. Coordinates are (x, depth, height)."""
 from .model import *
+from . import seating
 
 def rail(m,p,q,h0,h1=None,tint=STEEL,glass=False,block=True):
     h1=h0 if h1 is None else h1
@@ -105,14 +106,9 @@ def lights(m,x1,d1,x2,d2,h,pitch=3.86,wide=1.55):
         for j in range(k):
             panel(m,x1+(i+.5)*(x2-x1)/n,d1+(j+.5)*(d2-d1)/k,h,wide)
 def bench(m,x,d,l=2.08,a=0,col=OAK):
-    with m.frame(x,d,0,a):
-        for j in range(4):
-            m.b(0,(j-1.5)*.124,.456,l,.109,.057,col,WOOD)
-            m.b(0,.221,.579+j*.102,l,.047,.087,col,WOOD)
-        for side in (-1.,1.):
-            m.b(side*l*.381,0,.238,.082,.448,.459,INK,ALU)
-            m.b(side*l*.381,.24,.668,.047,.065,.554,INK,ALU)
-        m.block(0,0,.465,l,.497,.93)
+    key=f'bench:{l:.4f}:'+col
+    m.instance(key,lambda v:seating.bench(v,l,col),x,d,a=a)
+    m.block(x,d,.465,l,.497,.93,a)
 def pot(m,x,d,s=.75):
     m.cyl(x,d,s*.244,.192*s,.485*s,'dbd3bd',STONE,n=12,r2=.303*s,hit=True)
     m.cyl(x,d,.479*s,.275*s,.038,'5a4635',WALL,12)
@@ -134,28 +130,12 @@ def display(m,x,d,y,w=.525,c='395b72',a=0):
         m.b(0,-.181,.016,w*.84,.132,.032,DARK,ALU)
         m.b(w*.556,-.175,.024,.062,.086,.044,INK,ALU)
 def chair(m,tone,style=0):
-    # Positive depth is the view direction. Use the same mesh at every seat.
-    w=.49 if style==0 else .554
-    m.b(0.,0.,.457,w,.457,.094,tone,LINEN)
-    m.b(0.,-.212,.739,w,.073,.473,tone,LINEN)
-    m.b(0.,-.22,.965,w-.033,.085,.042,tone,LINEN)
-    for s in (-1.,1.):
-        t=(w*.5-.063)*s
-        m.b(t,-.215,.501,.029,.032,.769,STEEL,ALU)
-        m.b(t, .133,.234,.03,.03,.434,STEEL,ALU)
-        m.b(t,-.034,.027,.061,.482,.031,INK,ALU)
-        if style:
-            m.b(t,-.025,.626,.051,.389,.066,'634637',WOOD)
-            m.b(t,.093,.555,.043,.047,.163,INK,ALU)
+    seating.chair(m,tone,style)
 def seat(m,x,d,angle=0,tone='3f6285',style=0,collide=True):
     m.instance('seat-'+str(style)+tone,lambda v:chair(v,tone,style),x,d,a=angle)
     if collide:m.block(x,d,.45,.494,.476,.9,angle)
 def table(m,w,l,col,metal=INK,h=.765):
-    m.b(0,0,h-.036,w,l,.073,col,WOOD)
-    m.b(0,0,h-.1,w-.086,l-.115,.076,metal,ALU)
-    for i in (-1,1):
-        for j in (-1,1):
-            m.b(i*(w/2-.08),j*(l/2-.062),h*.426,.045,.052,h*.855,metal,ALU)
+    seating.table(m,w,l,col,metal,h)
 def desk(m,x,d,w=1.8,l=.742,col=PALE,a=0,metal=INK):
     k=f'table:{w:.3f}-{l:.3f}'+col+metal
     m.instance(k,lambda v:table(v,w,l,col,metal),x,d,a=a)
