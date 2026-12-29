@@ -10,7 +10,7 @@ from facades import Wall
 from architecture import layer,stair,doors,sign,METAL
 from frontage5 import Skin
 LIME='f3f0e7'; BUFF='ead5b5'; TRIM='e4d8be'; STONE='98928a'
-BRONZE='525453'; RUST='902637'
+BRONZE='525453'; RUST='a34243'
 # Derived only for the extruded shells. The porch occupies the forward projection.
 # The intermediate terrace of M visibly lies behind its two classroom wings.
 M_AXIS=-258.65
@@ -80,7 +80,7 @@ def _light(w,u,y,width,height,bars,col,detail,depth=.356,top=.151):
     if not detail:
         w.recess(u,y,width,height,q-.013,depth,'a39c8f')
         w.panel(u,y,width+.03,height+.037,'212c2c',q-.019,12)
-        w.pane(u,y,width-.107,height-.103,q,col,16)
+        w.pane(u,y,width-.107,height-.103,q,col,44 if col in G_GLASS else 16)
         w.slab(u,y-height*.5-.051,width+.177,.113,.304,LIME,depth-.06,12)
         w.panel(u,y+height*.5+.039,width+.09,.071,'867f75',depth+.01,12)
         w.panel(u,y+top*height,width,.065,BRONZE,q+.059,12)
@@ -151,6 +151,12 @@ def _m_wing(w,h,detail):
                    M_GLASS[(k+2*j)%5],detail,.38,.088)
             if detail:
                 w.slab(u,r*h+h*.067+.067,.329,.194,.157,LIME,.389,12)
+                # White lug sills and a narrow drip line across one
+                # group only. The end wings keep their shorter slots.
+                bottom=r*h-h*(.066 if not j else .0645)
+                w.slab(u,bottom-.133,step*.679,.057,.387,'aa9482',.266,12)
+                for side in (-1,1):
+                    w.slab(u+side*step*.237,bottom-.187,.137,.249,.247,LIME,.31,17)
     for j in range(4):
         u=w.c+(j-1.5)*step
         top=h-2.297
@@ -253,7 +259,13 @@ def _g_wing(w,h,detail,front):
             _light(w,u,mid,width,h*(.225 if j==1 else .213),2,G_GLASS[(k+j*2)%5],
                    detail,.337,.116)
         if not detail:
-            w.slab(u,h*.453,width,.155*h,.183,'d59d82',.081,17)
+            w.slab(u,h*.453,width,.155*h,.183,'e0ac98',.081,17)
+            # The upper green transom is particularly clear in 224.13.
+            # It has a separate sill, with slimmer wing lights above.
+            for floor in (.252,.661):
+                low=h*(floor-.106)
+                w.slab(u,low-.137,width+.167,.051,.347,'967765',.215,12)
+                w.panel(u,low-.025,width+.263,.052,'fff1d3',.401,12)
         elif front:
             # Incised fans over the upper lights are relief in the
             # plaster, not another row of arched glass.
@@ -343,13 +355,13 @@ def _g_gallery(w,h,detail,center):
 
 def _round_end(w,u,y,r,gap,d,detail):
     if not detail:
-        w.panel(u,y,r*2,gap*2,G_GLASS[0],d,1)
+        w.panel(u,y,r*2,gap*2,G_GLASS[0],d,44)
         for s in (-1.,1.):
             for j in range(14):
                 def point(k,radius):
                     a=pi*k/14
                     return w.pt(u+radius*cos(a),y+s*(gap+radius*sin(a)),d+.018)
-                tri(w.pt(u,y+s*(gap-.006),d),point(j,r),point(j+1,r),G_GLASS[2],1)
+                tri(w.pt(u,y+s*(gap-.006),d),point(j,r),point(j+1,r),G_GLASS[2],44)
                 quad(point(j,r),point(j+1,r),point(j+1,r+.117),point(j,r+.117),LIME,17)
             w.slab(u,y+s*gap,2*r+.406,.142,.222,TRIM,d+.062,12)
     else:
@@ -416,7 +428,10 @@ def _g_small_towers(w,h):
         rim=[w.pt(u+p*1.174,h+3.311,-.901+q*1.174)
              for p,q in [(-1,-1),(1,-1),(1,1),(-1,1)]]
         top=w.pt(u,h+5.297,-.901)
-        for j in range(4):tri(rim[j-1],top,rim[j],RUST,0)
+        for j in range(4):
+            tri(rim[j-1],top,rim[j],RUST,0)
+            beam(rim[j],top,.032,'844337',5)
+            beam(rim[j-1],rim[j],.043,'843634',5)
         cyl(*top,.101,.374,'8e3435',7,.042)
 
 def _dish(x,z,y,radius,azimuth):
@@ -483,7 +498,7 @@ def _lantern(x,z,h,m):
             quad(pt(-.969,.0,q),pt(.969,.0,q),pt(.969,1.448,q),pt(-.969,1.448,q),G_GLASS[1],1)
             for j in range(14):
                 def arc(n):return pt(.969*cos(pi*n/14),1.447+.968*sin(pi*n/14),q)
-                tri(pt(0,1.447,q),arc(j),arc(j+1),G_GLASS[1],1)
+                tri(pt(0,1.447,q),arc(j),arc(j+1),G_GLASS[1],44)
             beam(pt(-.969,1.429,q+.043),pt(.969,1.429,q+.043),.039,BRONZE,5)
             beam(pt(0,.0,q+.043),pt(0,2.376,q+.043),.036,BRONZE,5)
         for k in range(8):
@@ -499,7 +514,7 @@ def _lantern(x,z,h,m):
                 return lateral(radius*cos(b),radius*sin(b),depth)
             # Lip and glass in distinct planes.
             for j in range(28):
-                tri(lateral(.0,.0,r+.027),window(j,1.056,r+.031),window(j+1,1.056,r+.031),G_GLASS[1],1)
+                tri(lateral(.0,.0,r+.027),window(j,1.056,r+.031),window(j+1,1.056,r+.031),G_GLASS[1],44)
                 quad(window(j,1.056,r+.054),window(j+1,1.056,r+.054),
                      window(j+1,1.144,r+.109),window(j,1.144,r+.109),TRIM,17)
             beam(lateral(-1.047,.0,r+.079),lateral(1.047,.0,r+.079),.038,BRONZE,6)
@@ -512,10 +527,16 @@ def _lantern(x,z,h,m):
         t=j/18
         radius=r*max(0.,1.-t**(2.012 if m else 1.571))**.518
         return x+radius*cos(k*tau/40),top+rise*t,z+radius*sin(k*tau/40)
+    # Two profiles from 09 and 224.13: a pointed G crown, a short M
+    # cupola. Narrow sheet joints follow the curvature of each shell.
     for k in range(40):
         for j in range(18):
             quad(point(k,j),point(k,j+1),point(k+1,j+1),point(k+1,j),RUST,0)
-            if not m and k%5==0:beam(point(k,j),point(k,j+1),.023,'7c2339',4)
+            if k%(5 if m else 4)==0:
+                beam(point(k,j),point(k,j+1),.03,'86373c',5)
+    for j in ([5,11,16] if m else [4,9,14,17]):
+        for k in range(40):
+            beam(point(k,j),point(k+1,j),.022,'8e363b',4)
     cyl(x,top+.104,z,r+.063,.237,RUST,40)
     cyl(x,top+rise+.179,z,.256,.576,'8e3435',11,.119)
     cyl(x,top+rise+.492,z,.161,.106,BRONZE,10)
@@ -589,6 +610,22 @@ def _portico(o,h,m,x,z,detail):
         panel=c-door*.5-.526
         f.slab(panel,y+2.097,.675,.462,.168,DARK,.889,12)
         sign('M'if m else 'G',*f.pt(panel,y+2.079,1.005),.286,TRIM,0.)
+    # Keep the canopy height and its physical opening. Glazed leaves
+    # and the glazed upper hall are different parts of the composition.
+    if detail:
+        for n in range(6):
+            t=c+(n-2.5)*(door-.223)/6.
+            hand=t+(.267 if n%2==0 else -.267)
+            for k in (.937,1.472):
+                f.slab(hand,y+k,.036,.046,.139,'8f9190',.954,12)
+            f.slab(hand,y+1.203,.041,.588,.047,'d6d8d7',1.017,12)
+        if not m:
+            for s in (-1,1):
+                f.slab(c+3.719*s,y+4.311,.518,.418,1.759,BUFF,1.079,17)
+                f.slab(c+3.719*s,y+4.554,.666,.137,1.923,TRIM,1.11,12)
+            # Dark soffit inside the return under the G balcony.
+            for u in (-2.168,0.,2.168):
+                f.slab(c+u,4.938,.388,.057,.302,'ecdebd',1.671,22)
     if not m:return
     lift=.653
     # Sloping glazed side walls return to the deep recesses, so the
@@ -643,10 +680,19 @@ def _portico(o,h,m,x,z,detail):
         for j in range(4):
             f.slab(c+(j-1.5)*3.281,h+.949,2.504,1.622,.115,DARK,-.443,12)
     else:
+        # A recessed soffit, with the beams carried at the same four
+        # axes as the white columns in the photograph. No event tents.
+        for us in (-9.577,-6.56,6.56,9.577):
+            f.slab(c+us,y+4.626+lift,.39,.214,7.316,'e1d0b4',3.935,17)
+            f.slab(c+us,y+4.499+lift,.454,.062,7.337,'fff6e1',3.933,12)
+        for d in (1.489,3.914,6.919):
+            f.slab(c,y+4.618+lift,20.347,.195,.309,'e0ceb5',d,17)
         for u in (-8.,-3.991,0.,3.991,8.):
             f.slab(c+u,y+4.656+lift,.39,.069,.316,'f5e1c2',5.438,22)
         for side in (-1,1):
             for col in (6.56,9.577):
+                for rise,width,depth in ((.097,1.395,1.383),(.268,1.297,1.335),(.724,1.267,1.301)):
+                    f.slab(c+side*col,y+rise,width,.069,depth,'847c75',7.175,12)
                 x0,y0,z0=f.pt(c+side*col,y+.437,7.175)
                 box(x0,y0,z0+.661,.824,.521,.053,TRIM,12)
                 for t in range(10):

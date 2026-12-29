@@ -236,6 +236,76 @@ def forecourt():
                     s,t=edge(inner,-.734);o,r=edge(outer,-.734)
                     quad(a,c,o,s,'d3cec3',12) if not j else quad(b,d,r,t,'d3cec3',12)
 
+
+def stonework():
+    """Non-structural mouldings on the existing stone and bronze frames.
+
+    The paired shafts leave the original entrance clear. Placement follows
+    the four arched bays on each side of the portico in the 16 s view.
+    """
+    for s in (-1,1):
+        step=(49.12-14.75)/4.
+        for k in range(4):
+            u=s*(14.75+step*(k+.5))
+            # Projecting keystone and a narrow shadow at the spring line.
+            box(u,29.32,20.529,.783,.572,.362,WHITE,17)
+            box(u,29.64,20.517,1.014,.133,.476,IVORY,17)
+            box(u,26.549,20.693,step-.647,.089,.142,BAND,12)
+            for d in (-1,1):
+                x=u+d*step*.318
+                box(x,28.577,20.31,.132,2.697,.159,'cacbc5',12)
+            for j in range(4):
+                x=u+step*((j+.5)*.25-.5)
+                box(x,30.814,20.514,.43,.266,.485,WHITE,17)
+        for j in range(8):
+            x=s*(14.75+34.37*(j+.5)/8.)
+            box(x,4.904,20.373,.382,.516,.388,WHITE,17)
+        # Recessed panels and horizontal joints at the outer end bays.
+        for x in (s*49.729,s*57.4):
+            box(x,16.36,20.328,.547,31.91,.391,IVORY,17)
+            for y in (6.171,26.56,31.67):
+                box(x,y,20.44,.858,.28,.549,WHITE,17)
+        for y in (6.002,6.34,30.87):
+            box(53.64*s,y,20.328,8.73,.189,.587,WHITE,17)
+        # Return the end pediments around both corners of the projecting
+        # pavilions. A lower band connects the four piers below each gable.
+        end=37. if s<0 else 40.
+        for z in (-1.,1.):
+            x=69*s+10.42*z
+            box(x,11.21,end+.11,.89,22.12,.405,WHITE,17)
+            for y in (4.77,7.41,21.97):
+                box(x,y,end+.268,1.19,.299,.558,TRIM,12)
+        for k in range(18):
+            box(69*s+(k-8.5)*.94,22.116,end+1.053,.449,.267,.389,WHITE,17)
+        # Carry the tier at the first setback around the upper portico.
+        for u in (10.998,14.432):
+            box(s*u,21.26,21.542,.476,27.81,.352,WHITE,17)
+        for y in (9.68,20.442,33.799):
+            box(s*12.714,y,21.676,4.09,.216,.537,IVORY,17)
+        for u in (11.67,13.28,3.09,4.71):
+            for h,w in ((2.21,1.21),(7.83,1.36)):
+                box(s*u,h,29.371,w,.108,w,'d7cebb',12)
+
+    # A fine metal reveal at the head of the glazed vestibule. Each
+    # mullion stops at the entrance transoms and cannot cover a door.
+    for x in (-11.82,-5.41,-2.419,2.419,5.41,11.82):
+        box(x,4.571,22.24,.119,6.861,.245,'a49576',12)
+    for y in (4.491,6.728,7.707):
+        box(0,y,22.247,25.86,.092,.173,BRONZE,12)
+    for x in (-7.822,0.,7.822):
+        box(x,4.58,22.41,4.86,.189,.62,'c5b9a0',12)
+        for j in range(5):
+            box(x+(j-2)*.887,5.64,22.288,.058,1.98,.127,FRAME,12)
+    # The upper parapet has a small, darker coping in the top-down view.
+    for w,d,top in ((24.886,17.804,39.72),(19.068,15.863,51.47),(10.012,9.866,64.18)):
+        for s in (-1,1):
+            box(0,top+.934,11.477+s*(d*.5+.733),w+1.8,.087,.381,'957e66',12)
+            box(s*(w*.5+.733),top+.934,11.477,.381,.087,d+1.45,'957e66',12)
+    for k in range(6):
+        y=73.16+2.339*k
+        cyl(0,y,11.477,.38-.032*k,.128,WHITE,12,kind=12)
+
+
 def tower():
     from landmarks import _body
     # Setbacks and pinnacles. The height anchor is the top of the central mast.
@@ -269,7 +339,7 @@ def tower():
              (71.634,1.512),(71.906,1.216),(72.38,.749),(72.68,.392),
              (76.21,.244),(76.325,.557),(76.774,.633),(77.196,.312),(77.393,.219),(88.631,.057)]
     for j,((y,r),(top,a))in enumerate(zip(profile,profile[1:])):
-        shade='bca98a' if j<6 else GILT if j in (6,7,8,9,12,13,14) else '8c8981'
+        shade='9ea3a5' if j<6 else GILT if j in (6,7,8,9,12,13,14) else '8c8981'
         cyl(0,(y+top)*.5,11.477,r,top-y,shade,24,a)
     for j in range(12):
         a=tau*j/12.
@@ -285,13 +355,15 @@ def main():
     import hall_courts
     _body(0,11.,116.,18.,0.,31.78,7,front=False,rear=False)
     hall_courts.rear(rec)
+    hall_courts.clerestory(rec)
     _body(.5,-22.5,23.,49.,0.,22.64,6,front=False,rear=False)
     for s in [-1,1]:
         width=22.
         x=69.*s
         start=-41. if s<0 else 3.
         end=37. if s<0 else 40.
-        _body(x,(start+end)/2,width,end-start,0,22.59,5,front=False,rear=False)
+        _body(x,(start+end)/2,width,end-start,0,22.59,5,front=False,rear=False,sides=False)
+        hall_courts.wing_faces(rec,s,start,end)
         hall_courts.north_end(rec,x,start,22.59,s)
         row(x,end,width-.64,0,.27,5,4.318,3.619,width=.548)
         _gable(x,22.701,end+1.033,17.682,2.327)
@@ -312,3 +384,4 @@ def main():
     rear_link.bridge(rec)
     rec['contact_end']=len(rec['verts'])
     forecourt()
+    stonework()

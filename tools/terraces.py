@@ -50,9 +50,9 @@ def roof(o,f,i,colour,mode,n):
         t=u/L
         p=(a*(1.-t)+b*t)*(1.-v/width)+(d*(1.-t)+c*t)*v/width
         return p[0]-x,h+.136+up,p[1]-z
-    def patch(q0,q1,q2,q3,tone):
+    def patch(q0,q1,q2,q3,tone,kind=45):
         if np.cross(np.subtract(q1,q0),np.subtract(q2,q0))[1]<0:q0,q1,q2,q3=q3,q2,q1,q0
-        quad(q0,q1,q2,q3,tone,28)
+        quad(q0,q1,q2,q3,tone,kind)
     # A red weathering strip turns down over the front and both short ends.
     # The skyward half of 29, 24 and the hill group is grey in 7.5 and 16.
     p0,p1=point(-.249,-.332),point(L+.249,-.332)
@@ -61,7 +61,8 @@ def roof(o,f,i,colour,mode,n):
     edge=point(-.247,width+.207),point(L+.247,width+.207)
     if hip:
         patch(edge[0],edge[1],r1,r0,colour)
-        tri(p0,r0,edge[0],colour,28);tri(p1,edge[1],r1,colour,28)
+        tri(p0,r0,edge[0],colour,45);tri(p1,edge[1],r1,colour,45)
+        for v,ridge in zip(edge,(r0,r1)):beam(v,ridge,.094,'9f4435',6)
         for u in [0,L]:beam(point(u,width+.244),point(u,-.287),.118,LIME,6)
     else:
         for u,s,front in ((0,1,p0),(L,-1,p1)):
@@ -74,8 +75,21 @@ def roof(o,f,i,colour,mode,n):
             patch(front,ridge,rear,tail,colour)
             tri(ridge,rear,inner,'9f8875',17)
             beam(point(v,width-.039,.289),point(v,t0+.01,rise+.084),.079,'b59d82',6)
-        patch(point(end,t0,.21),point(L-end,t0,.21),point(L-end,width,.21),point(end,width,.21),'9c9e96')
+        patch(point(end,t0,.21),point(L-end,t0,.21),point(L-end,width,.21),point(end,width,.21),'9c9e96',12)
         quad(r0,r1,point(L-end,t0,.152),point(end,t0,.152),'ddd1b9',17)
+        # The return in 15/16 is substantially lower than the roof
+        # ridge. Turn the flashing onto the terrace, not over the vents.
+        for v,up,depth,ink in ((t0+.119,.264,.087,'928f84'),
+                               (width-.095,.311,.113,'b9b9ae')):
+            beam(point(end,v,up),point(L-end,v,up),depth,ink,6)
+        for k in range(n):
+            u=end+(k+.5)*(L-2*end)/n
+            cap=.68*width+.32*t0
+            for delta in (-.67,.67):
+                box(*point(u,cap+delta,.336),1.906,.18,.105,'817f75',12,f.angle)
+            for j in range(4):
+                box(*point(u,cap-.601,.401+.105*j),1.424,.041,.073,'626663',12,f.angle)
+            box(*point(u,cap,.934),1.922,.06,1.276,'cccbc1',12,f.angle)
         for u in np.linspace(end+1.724,L-end-1.661,max(2,int(L/4.987))):
             beam(point(u,t0,.312),point(u,width-.239,.326),.054,'858581',5)
         for k in range(n):
@@ -91,6 +105,10 @@ def roof(o,f,i,colour,mode,n):
         beam(q0,q1,.134,LIME,6)
     f.slab(f.c,h-.013,L+.592,.223,.595,LIME,.079,17)
     f.slab(f.c,h-.259,L+.259,.11,.512,'b6b5a9',.104,12)
+    # Thin half-round gutter and eave return. Follow the actual edge
+    # even on the skewed blocks instead of aligning with the map axes.
+    beam(point(-.21,-.385,-.121),point(L+.21,-.385,-.121),.064,'827768',6)
+    f.slab(f.c,h+.038,L+.449,.079,.141,'ab5741',.369,12)
     # Each opening has a short vertical face, two cheeks and two roof
     # planes. Its silhouette is smaller than an additional storey.
     count=n if mode not in ('cell','pair','bay') else max(1,n-1)
@@ -102,7 +120,6 @@ def roof(o,f,i,colour,mode,n):
     for u in windows:
         span=1.346 if mode!='hill' else 1.189
         peak=1.647 if mode!='hill' else 1.445
-        t=span*1.281
         v=peak*t0/rise
         for s in (-1,1):
             f.slab(u+span*s*.76,h+.376,.095,1.018,1.483,'e6e4d5',-.406,17)
@@ -110,6 +127,14 @@ def roof(o,f,i,colour,mode,n):
             patch(f.pt(u,h+peak+.071,.421),f.pt(u+s*span,h+.768,.423),
                   f.pt(u+s*span,h+.768,-v),f.pt(u,h+peak+.071,-v),colour)
             beam(f.pt(u,h+peak+.075,.442),f.pt(u+s*span,h+.769,.445),.07,TRIM,5)
+            # Close the triangular cheek where a dormer emerges from
+            # the slope. Stop precisely at the parent pitch.
+            edge_u=u+s*span*.881
+            at=(.768-.136)*(t0+.332)/rise-.332
+            tri(f.pt(edge_u,h+.743,.324),f.pt(edge_u,h+.14,.324),
+                f.pt(edge_u,h+.743,-at),'ddd9c8',17)
+            f.slab(u+s*.614*span,h+.431,.093,.795,.127,TRIM,.391,12)
+        beam(f.pt(u,h+peak+.081,.45),f.pt(u,h+peak+.081,-v),.051,'ad513b',6)
         f.slab(u,h+.411,span*1.584,.913,1.846,LIME,-.542,17)
         f.pane(u,h+.437,span*1.066,.683,.404,TEAL,16)
         f.slab(u,h+.447,.064,.797,.116,TRIM,.438,12)
@@ -168,6 +193,14 @@ def _entrance(o,f,u,wide):
         f.slab(u+s*(span*.5-.136),foot+.21,.303,.685,depth+.214,'a9a197',depth*.5,12)
     f.slab(u,top,span+.498,.211,depth+1.172,'b9b4a9',depth*.5+.432,12)
     f.slab(u,top+.111,span+.618,.081,depth+1.271,'777b75',depth*.5+.449,12)
+    # The gallery apron is a shallow cantilever. Support it off
+    # the two cheeks; leave the physical walk and headroom intact.
+    f.slab(u,top-.064,span+.457,.077,.138,'81796e',depth+1.012,12)
+    f.slab(u,top-.129,span+.56,.067,.117,'f1eee2',depth+.972,12)
+    f.slab(u,top-.132,.497,.043,.193,'fff0c3',depth+.51,22)
+    for side in (-1.,1.):
+        col=u+side*(span*.5-.155)
+        beam(f.pt(col,top-.582,depth+.091),f.pt(col,top-.141,depth+.831),.048,'686457',6)
     # Short plinth follows the local walk. Keep its outside end on grade.
     f.slab(u,foot-.18,span+.263,.532,depth+.824,STONE,depth*.5+.302,12)
     o.setdefault('unit_faces',[]).append(dict(wall=f.j,point=[x0+a,z0+b],normal=[f.dz,-f.dx],toe=foot+y0,width=leaf))
@@ -322,6 +355,18 @@ def _short(f,o,i,detail):
         narrow=i==288412043
         if front and not detail:
             f.slab(x,h*.477,2.697,h-.186,.545,'eee7d7',.26,17)
+        if not front:
+            # Stair windows above a unit door are short, set inward
+            # and aligned to the same jambs on the two upper floors.
+            # The reveal is inferred; no extra room or entrance.
+            if not detail:
+                f.slab(x,h*.633,1.949,h*.636,.076,'c9c4b2',.054,17)
+                for side in (-1.,1.):
+                    f.slab(x+.928*side,h*.635,.127,h*.639,.189,'efeadd',.095,17)
+            else:
+                for pos in (1,2):
+                    f.slab(x,(pos+.53)*floor-1.,1.677,.126,.361,LIME,.162,12)
+                f.slab(x,h-.732,1.997,.123,.328,WHITE,.15,12)
         for k in range(3):
             y=(k+.53)*floor+.061
             if not front and not k:

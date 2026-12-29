@@ -4,6 +4,7 @@ uniform float season = 1.0;
 uniform float dark = 0.0;
 uniform bool realism=true;
 uniform bool facade_wash=false;
+uniform bool research_lighting=false;
 uniform bool gate_lighting=false;
 varying vec3 pos;
 varying vec3 norm;
@@ -103,8 +104,7 @@ void fragment(){
         if (id==1.) EMISSION+=vec3(1.,.60,.25)*dark*step(.59,hash(floor(pos.xz*.25)+floor(pos.y*.23)))*.86;
     }
     if(id==19.){
-        // Dark glass set back beneath deep eaves, also used by narrow
-        // service bays. The frame occludes most of the bright sky.
+        // Recessed panes and service bays: less sky than a flush pane.
         float fresnel=pow(1.-abs(dot(NORMAL,VIEW)),2.);
         vec3 bounce=reflect(normalize(pos-CAMERA_POSITION_WORLD),normalize(norm));
         float horizon=smoothstep(-.28,.12,bounce.y);
@@ -123,7 +123,7 @@ void fragment(){
     }
     // Recessed windows have explicit reveals and UVs for just the clear opening.
     // The reflection is an analytic approximation of the tree belt, not ray tracing.
-    if(id==16. || id==41. || id==37. || id==39. || (realism && id==1. && abs(norm.y)<.24)){
+    if(id==16. || id==41. || id==37. || id==39. || id==43. || id==44. || id==19. || id==21. || (id==1. && abs(norm.y)<.24)){
         vec3 dir=normalize(pos-CAMERA_POSITION_WORLD);
         vec3 outward=normalize(norm);
         if(dot(dir,outward)>0.)outward=-outward;
@@ -132,17 +132,41 @@ void fragment(){
         float fresnel=.133+.665*pow(1.-edge,4.);
         vec3 projected=pos+bounce*(12./max(.21,edge));
         vec2 horizon=vec2(dot(projected.xz,vec2(outward.z,-outward.x)),projected.y-pos.y+local_pos.y);
-        float treeheight=7.2+4.4*undulation(horizon*.076)+1.97*undulation(horizon*.4)+1.4*undulation(horizon*2.);
-        float lawn=1.-smoothstep(.4,3.1,horizon.y);
-        float sky=smoothstep(treeheight-1.,treeheight+1.,horizon.y);
+        // A broken canopy leaves patches of bright sky between trees.
+        // Vary the reflected image across the facade, not per pane.
+        float canopy=undulation(vec2(horizon.x*.091,variant+.25));
         float sparkle=undulation(horizon*vec2(.61,.79)+.27);
-        vec3 street=mix(vec3(.042,.104,.047),vec3(.185,.263,.077),sparkle);
+        float treeheight=3.3+6.6*canopy+2.1*sparkle;
+        if(realism)treeheight+=1.24*undulation(horizon*1.74);
+        float lawn=1.-smoothstep(.2,2.47,horizon.y);
+        float sky=smoothstep(treeheight-1.13,treeheight+.48,horizon.y);
+        sky=max(sky,(1.-smoothstep(.12,.39,canopy))*(1.-lawn));
+        vec3 street=mix(vec3(.041,.076,.067),vec3(.206,.283,.137),sparkle);
         if(season>1.5)street=mix(vec3(.117,.081,.04),vec3(.456,.244,.066),sparkle);
         if(season>2.5)street=mix(vec3(.27,.286,.278),vec3(.612,.682,.711),sparkle);
         street=mix(street,vec3(.26,.247,.238),lawn);
-        vec3 reflection=mix(street,mix(vec3(.601,.749,.851),vec3(.154,.381,.578),smoothstep(-.12,.63,bounce.y)),sky);
-        reflection*=1.-dark*.86;
-        if(id==16. || id==41.){
+        vec2 breeze=horizon*vec2(.092,.123);
+        float clouds=smoothstep(.42,.71,undulation(breeze+vec2(bounce.x,0.)));
+        vec3 air=mix(vec3(.51,.713,.899),vec3(.109,.298,.55),smoothstep(-.15,.58,bounce.y));
+        air=mix(air,vec3(.907,.913,.896),clouds*.47);
+        vec3 reflection=mix(street,air,sky)*(1.-dark*.86);
+        if(id==21.){
+            // Recessed, bronze-framed green blinds seen in H's 21 s view.
+            float amount=hash(floor(COLOR.rg*1830.)+floor(local_pos.xz*.37));
+            float depth=edge;
+            vec3 reflected=bounce;
+            float glow=smoothstep(-.16,.21,reflected.y);
+            float sight=UV.y+reflected.y*.09;
+            float curtain=smoothstep(1.319-amount*1.454,1.36-amount*1.454,sight);
+            float seam=1.-smoothstep(.009,.024,abs(UV.x-.5));
+            vec3 glass=mix(vec3(.004,.012,.016),vec3(.045,.091,.113),glow)*(.452+.684*amount);
+            vec3 fabric=vec3(.051,.205,.139)*(.498+.471*amount+.065*sin(UV.x*88.));
+            col=mix(glass,fabric,curtain*.839)+vec3(.045,.088,.095)*pow(1.-depth,3.);
+            col*=1.-.15*seam;
+            col*=.43+.57*smoothstep(.01,.149,min(UV.x,min(1.-UV.y,1.-UV.x)));
+            vec3 light=mix(vec3(.332,1.083,.796),vec3(1.81,1.427,.626),step(.63,amount));
+            EMISSION=dark*light*(.496+.486*(1.-curtain))*(.018+.96*step(.46,amount));
+        }else if(id==16. || id==41.){
             // Parallax is confined to the room behind each framed window.
             float choice=hash(floor(COLOR.rb*1600.)+vec2(variant,floor(COLOR.g*2900.)));
             vec2 inner=UV+vec2(dot(dir,vec3(outward.z,0.,-outward.x))*.132,dir.y*.164)/max(.33,edge);
@@ -161,6 +185,44 @@ void fragment(){
                 col=mix(col,reflection*vec3(.34,.42,.52),.44);
                 EMISSION*=.63;
             }
+        }else if(id==44.){
+            // G wing: cool green upper lights over a darker classroom.
+            // Turned arch heads and the round tower windows use the
+            // same glass, without the rectangular upper transom mask.
+            float upper=smoothstep(.603,.637,UV.y);
+            // A little green survives in the upper light, but the
+            // lower pane also reveals the cool shade of the classroom.
+            vec3 film=mix(vec3(.014,.034,.041),vec3(.026,.114,.084),upper);
+            vec2 room_uv=UV+vec2(dot(dir,vec3(outward.z,0.,-outward.x)),dir.y)*.137/max(.33,edge);
+            float room_rim=smoothstep(.24,.51,abs(room_uv.x-.5));
+            float curtain=room_rim*(1.-upper)*step(.001,UV.x);
+            film+=vec3(.048,.055,.052)*curtain;
+            col=mix(film,reflection*vec3(.54,.72,.69),.125+.38*fresnel);
+            EMISSION=dark*vec3(.389,.273,.117)*(.23+.37*upper+.31*step(.46,hash(floor(COLOR.rb*970.))));
+        }else if(id==43.){
+            // Continuous food-hall glazing. Cool sky and canopy over a
+            // darker stair. The night light follows floor datums, not UV seams.
+            float floor_key=step(5.17,local_pos.y)+step(9.61,local_pos.y)+step(14.03,local_pos.y);
+            float mullion=min(min(UV.x,1.-UV.x),min(UV.y,1.-UV.y));
+            float rim=smoothstep(.0,.048,mullion);
+            float shade=undulation(horizon*.12);
+            // The reflection travels across the whole sheet. The shallow
+            // room, its ceiling and blinds sit behind the individual pane.
+            float tangent=dot(dir,vec3(outward.z,0.,-outward.x));
+            vec2 inner=UV+vec2(tangent*.46,dir.y*.22)/max(.42,edge);
+            float ceiling=smoothstep(.73,.976,inner.y);
+            float depth=1.-smoothstep(.09,.44,inner.y);
+            float fins=.96-.27*smoothstep(.42,.497,abs(fract(inner.x*.834+.3)-.5));
+            float room=(.7+.3*fins)*(.75+.29*ceiling-.25*depth);
+            vec3 tint=mix(vec3(.008,.019,.037),vec3(.028,.052,.073),sky)*room;
+            vec3 cast=reflection*vec3(.33,.46,.56);
+            col=mix(tint,cast,.247+.49*fresnel);
+            col*=.61+.27*rim+.16*shade;
+            float lumen=.21+.22*step(.43,hash(vec2(floor_key,variant)));
+            float stripe=1.-smoothstep(.009,.024,abs(inner.y-.82));
+            float mask=smoothstep(.01,.081,mullion);
+            EMISSION=dark*mix(vec3(.032,.059,.078),vec3(.68,.421,.203),step(.24,floor_key))
+                    *lumen*(.69*room+mask*(.28+.71*stripe));
         }else if(id==39.){
             // Blue-grey refraction glass on the dining stair, much darker
             // than the recessed curtain wall on the library. The long bright
@@ -183,10 +245,32 @@ void fragment(){
             col=mix(col*vec3(.663,.658,.764),glazing,.19+fresnel*.471);
             EMISSION=glazing*(.216+.178*sky)*(1.-dark)+vec3(.64,.787,.879)*ceiling*(.044+.297*dark)
                      +vec3(.169,.141,.09)*dark*step(.371,hash(vec2(pane,variant)));
-        }else{
+        }else if(id==1.){
             col=mix(col*.59,reflection*vec3(.596,.796,.955),min(.98,.18+fresnel));
         }
-        gloss=.61;
+        // Reflected light reaches the eye even when the wall is in
+        // shade. Leave the night-time windows and library wash intact.
+        // ID 19 reuses the dark recessed layer defined above.
+        if(id!=37.){
+            float grazing=pow(1.-edge,2.);
+            float sheen=.146+.354*grazing;
+            if(id==19.)sheen*=.776;
+            if(id==1. || id==16. || id==41.)sheen*=.61;
+            // The continuous sky glint moves with the reflected ray.
+            // Only rectangular panes have UVs for a thin return highlight.
+            vec2 span=fwidth(UV);
+            float framed=step(.00001,span.x+span.y);
+            float falloff=framed*(1.-smoothstep(.05,.314,length(span)));
+            float side=min(UV.x,1.-UV.x);
+            float bead=falloff*(1.-smoothstep(.0,.068,side));
+            float strip=falloff*(1.-smoothstep(.009,.033+span.y,abs(UV.y+.137*bounce.y-.823)));
+            strip*=smoothstep(.026,.107,side);
+            float gleam=pow(max(0.,dot(bounce,vec3(.417,.453,.788))),31.);
+            vec3 daylight=reflection*sheen+vec3(.016,.032,.048)*(1.-sky);
+            daylight+=vec3(.784,.913,1.)*(.129*strip+.075*bead+.074*clouds*sky+.29*gleam);
+            EMISSION+=(1.-dark)*daylight;
+        }
+        gloss=mix(.69,.754,1.-edge);
     }
     if(id==17. || (realism && (id==0. || id==6.) && win<.5 && abs(norm.y)<.2)){
         vec2 q=vec2(dot(local_pos.xz,vec2(norm.z,-norm.x)),local_pos.y);
@@ -199,24 +283,6 @@ void fragment(){
         col*=mix(vec3(.976,.968,.924),vec3(1.014,1.015,1.023),stains);
         gloss=.07;
     }
-    if(id==21.){
-        // Recessed, bronze-framed green blinds seen in H's 21 s view.
-        float amount=hash(floor(COLOR.rg*1830.)+floor(local_pos.xz*.37));
-        float depth=clamp(abs(dot(NORMAL,VIEW)),.0,1.);
-        vec3 reflected=reflect(normalize(pos-CAMERA_POSITION_WORLD),normalize(norm));
-        float glow=smoothstep(-.16,.21,reflected.y);
-        float sight=UV.y+reflected.y*.09;
-        float curtain=smoothstep(1.319-amount*1.454,1.36-amount*1.454,sight);
-        float seam=1.-smoothstep(.009,.024,abs(UV.x-.5));
-        vec3 glass=mix(vec3(.004,.012,.016),vec3(.045,.091,.113),glow)*(.452+.684*amount);
-        vec3 fabric=vec3(.051,.205,.139)*(.498+.471*amount+.065*sin(UV.x*88.));
-        col=mix(glass,fabric,curtain*.839)+vec3(.045,.088,.095)*pow(1.-depth,3.);
-        col*=1.-.15*seam;
-        col*=.43+.57*smoothstep(.01,.149,min(UV.x,min(1.-UV.y,1.-UV.x)));
-        vec3 light=mix(vec3(.332,1.083,.796),vec3(1.81,1.427,.626),step(.63,amount));
-        EMISSION=dark*light*(.496+.486*(1.-curtain))*(.018+.96*step(.46,amount));
-        gloss=.498;
-    }
     if(id==22.){
         EMISSION=dark*vec3(2.31,1.43,.596);
         gloss=.21;
@@ -227,6 +293,22 @@ void fragment(){
         float fade=1.-smoothstep(.017,.218,length(fwidth(metric)));
         col*=.97+.062*undulation(metric*3.)-.214*(1.-smoothstep(.03,.116,line))*fade;
         gloss=.212;
+    }
+    if(id==45.){
+        // Pitch-aligned rows. The world axes would turn one side of a
+        // hip through 90 degrees. Fade individual tile joints at distance.
+        vec2 fall=norm.xz/max(.001,length(norm.xz));
+        vec2 along=vec2(fall.y,-fall.x);
+        vec2 m=vec2(dot(pos.xz,along),dot(pos.xz,fall));
+        vec2 cell=m/vec2(.244,.328);
+        float fade=1.-smoothstep(.052,.29,length(fwidth(m)));
+        float tile=hash(floor(cell)+variant);
+        vec2 st=fract(cell);
+        float course=1.-smoothstep(.012,.101,min(st.y,1.-st.y));
+        float ridge=smoothstep(.292,.456,abs(st.x-.5));
+        col*=.979+.065*undulation(pos.xz*.64);
+        col*=1.+fade*(.117*(tile-.5)+.092*ridge-.216*course-.055*st.y);
+        gloss=.167+.042*ridge*fade;
     }
     if(id==35.){
         vec2 grain=local_pos.xz*vec2(1.416,1.083)+local_pos.y*vec2(-.67,1.39);
@@ -366,20 +448,68 @@ void fragment(){
             EMISSION+=dark*col*vec3(1.21,.736,.394)*(rooflight+wash+.033);
         }
     }
+    if(research_lighting){
+        // Local heights on the research hall and both gallery meshes use
+        // the same 8 m datum. Light only the stone, not the window film.
+        float h=local_pos.y;
+        float vertical=1.-smoothstep(.12,.66,abs(norm.y));
+        float pale=smoothstep(.26,.66,col.r);
+        if(id==17. || id==12. || id==0.){
+            float under=min(abs(h-8.49),min(abs(h-25.74),abs(h-30.04)));
+            float ledge=1.-smoothstep(.04,.43,under);
+            float lift=smoothstep(0.,8.,h);
+            col*=1.-vertical*(.185*ledge+.076*(1.-lift));
+            float edge=min(abs(h-8.82),abs(h-26.21));
+            float pool=1.-smoothstep(.05,2.48,edge);
+            float bay=cos(.94*local_pos.x+1.08*local_pos.z);
+            // The 338.5 s pass shows a bright ring at the gallery,
+            // separate uplight pools and a much darker parapet.
+            float focused=pow(abs(bay),4.);
+            float wash=(.065+.163*lift+.271*focused+.306*pool)*vertical;
+            float parapet=1.-smoothstep(26.,30.54,h);
+            wash*=.32+.68*parapet;
+            float gallery=1.-smoothstep(0.,1.35,min(abs(h-37.32),abs(h-43.47)));
+            float upper=(.197+.91*gallery+.12*focused)*(.125+.875*vertical);
+            wash=mix(wash,upper,smoothstep(30.6,31.8,h));
+            EMISSION+=dark*pale*vec3(1.94,.931,.145)*wash*(1.-.367*ledge);
+        }
+        if(id==42.){
+            // Brushed aluminium courses retain the observed darker skirt.
+            float t=clamp((h-48.409)/15.851,0.,1.);
+            float lift=pow(1.-abs(dot(NORMAL,VIEW)),2.);
+            col*=mix(.73,1.08,t);
+            col+=vec3(.038,.059,.088)*lift*(1.-dark);
+            METALLIC=.28;
+            gloss=.42;
+            float band=1.-smoothstep(.46,.91,t);
+            EMISSION+=dark*vec3(1.58,.667,.048)*(.016+.714*band*(1.-t))*col;
+        }
+    }
     if(facade_wash){
         // Warm architectural uplights on H (358853967 at 05:18), with
         // separately controlled bands on the two upper setbacks.
         vec3 q=local_pos;
         float height=q.y;
         float wall=1.-smoothstep(.24,.65,abs(norm.y));
+        // The north return is normally in shadow. Model the narrow
+        // contact shadow between its four piers and five blind panels.
+        if(q.z< -46.99 && q.z> -47.31 && abs(q.x-.5)<11. && height>14.7 && height<21.71){
+            float pier=abs(fract((q.x-.5)/4.423+.5)-.5)*4.423;
+            float recess=smoothstep(1.14,2.21,pier);
+            col*=1.-.281*recess-.155*smoothstep(20.92,21.7,height);
+        }
         if((id==0.||id==17.) && wall>.01){
             float band=abs(fract((q.x+.125*q.z)/7.163)-.5);
             float falloff=1.-smoothstep(.107,.235+.226*smoothstep(0.,22.,height),band);
             float floor_rim=1.-smoothstep(.076,2.46,min(abs(height-31.66),min(abs(height-39.66),min(abs(height-51.55),abs(height-64.23)))));
-            float lights=.233+falloff*.19+.237*(1.-smoothstep(.0,12.,height))+.758*floor_rim;
+            float lights=.146+falloff*.22+.24*(1.-smoothstep(.0,12.,height))+.78*floor_rim;
             lights+=.14*smoothstep(28.,41.,height);
             float shade=smoothstep(.051,.63,col.r)*(.32+.68*wall);
-            EMISSION+=dark*vec3(1.514,.781,.172)*lights*shade;
+            // Warm horizontal strips and darker joints under the ledges.
+            float upper_edge=1.-smoothstep(.051,.47,abs(height-31.03));
+            float lower_edge=1.-smoothstep(.021,.34,abs(height-6.0));
+            col*=1.-.19*max(upper_edge,lower_edge);
+            EMISSION+=dark*vec3(1.72,.822,.14)*lights*shade;
             col*=.76+.24*smoothstep(.0,2.21,height);
         }
         if(q.y>71.9&&q.y<86.6)EMISSION+=dark*vec3(.48,1.189,1.285)*(.38+.62*step(.5,fract(q.y*2.751)));
