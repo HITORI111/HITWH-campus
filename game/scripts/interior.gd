@@ -138,7 +138,8 @@ func _side(value:bool):
 	app.hud.refresh_indoor()
 	if inside:
 		level=int(plan.get("entry_level",0))
-		app.hud.notify(active.record.title+"    ·    F 交互    M 楼层图")
+		var extra:="    ·    图中 G 为解谜点" if app.puzzles.registry.pins.has(front_key) else ""
+		app.hud.notify(active.record.title+"    ·    F 交互    M 楼层图"+extra)
 		app.story.tick(app.walker.position,app.cam,true)
 	else:
 		app.story.tick(app.walker.position,app.cam,app.guide.opened or app.hud.map_open)

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 720 480">
+  <!-- An illustrated campus postcard, drawn for the puzzle. -->
+  <defs>
+    <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#6cacac"/><stop offset="1" stop-color="#ffdfaf"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#a3cbbb"/><stop offset="1" stop-color="#277074"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H720V263H0z"/>
+  <circle cx="480" cy="123" r="65" fill="#ffe5a7"/>
+  <path fill="#f8e9c8" d="M342 91q25-14 53-11 28-46 70-4 26-5 64 15zM92 134q28-15 48-10 23-41 69-8 35-21 77 12l39 6zM547 50q24-16 53-15 35-41 76 9l28 6z"/>
+  <path fill="#769b92" d="M0 198L72 129 177 184 248 160 339 191 383 168 468 201 537 153 646 94 720 138V270H0z"/>
+  <path fill="#537e75" d="M0 205Q144 148 342 211L459 234 556 186 613 129 631 143 720 107V275H0z"/>
+  <path fill="#f6d796" d="M208 212V174H270V150H317V188H349V249H208z"/>
+  <path fill="#c47c51" d="M317 150l22 12v22h29v51h-51zM270 150h47v-5h-47zM208 174v-6h62v6z"/>
+  <path stroke="#366267" stroke-width="8" stroke-dasharray="6 5" d="M218 188h44M218 202h44M279 165h32M279 179h32M279 193h32M321 197h22"/>
+  <path fill="#e0984e" d="M0 203q27-67 66-28 31-34 54 8 23-18 40 7 28-25 51 7 51-7 72 36L0 257zM541 201q24-35 51-25 8-37 50-21 23-39 78-14v105H538z"/>
+  <path fill="#205555" d="M0 197q17-36 55-10 42-31 77 24 34-20 69 7 42-24 70 4 49-31 75-11 27-35 71 3 34-21 63 1 12-42 55-29 17-38 51 2 23-23 39-8 41-28 95-13v90H0z"/>
+  <path fill="#e8bd78" d="M356 230h202v10H356z"/>
+  <path stroke="#f5ddac" fill="none" stroke-width="5" d="M363 235v-18h176v18m-152 0v-18m25 0v18m25 0v-18m25 0v18m25 0v-18m25 0v18"/>
+  <path fill="url(#water)" d="M0 241H720V480H0z"/>
+  <path fill="#588b7c" d="M0 241h400l-84 9 23 7-79 6 23 7-107 4-94 35L0 313zM720 241H538l43 7-31 4 54 5-16 4 58 5 74 20z"/>
+  <path fill="#efd99b" d="M382 248h147l-49 7H395zM427 262h83l-61 8-49-4zM374 280h118l-36 7h-50zM400 296l38-4 35 3-45 5zM414 306h41l-20 4zM439 325l52-3-15 6z"/>
+  <path fill="none" stroke="#bbe0c7" stroke-width="3" stroke-linecap="round" d="M179 278h56m-117 11h35m134-20h51M28 345h115m2-32h85m-58 40h34m248 23h81m48-91h100M557 307h33m-80 31h142m-126 49h105m-429 8h110m-34 24h99m14-12h48m20 22h49"/>
+  <path fill="#193c45" d="M229 322q28 3 54-7 20-6 36 4 12-9-4-27-20-23 3-35 11-6 21 0-1 9-12 9-16 2-3 20 31 39-8 51-56 12-87-15zM415 355q-11-3-16-21-1-10 8-23 8-16-8-15-13 0-15-9 14-10 26 0 13 10 3 28-18 28 10 29 23-6 42 6l14-3q-17 26-64 8z"/>
+  <path fill="#bf503b" d="M337 257l14 9h-17zM386 287l-14 8 16 2z"/>
+  <path fill="none" stroke="#60958c" stroke-width="3" d="M250 322q33 17 56 1m-33-2q22 6 26-2m118 32q25 9 41 1"/>
+  <path fill="none" stroke="#f5da9b" stroke-width="3" d="M210 342h133m-79 7h51m74 15h97m-49 6h60"/>
+  <path fill="none" stroke="#214448" stroke-width="4" stroke-linecap="round" d="M229 63q11-5 22 9 1-13 18-17m41 42q9-5 18 4 6-11 15-9m198 27q10-5 17 3 1-9 15-13"/>
+  <path fill="#163f43" d="M0 0h250Q230 48 181 31 145 68 125 44 100 93 65 64 37 132 0 117zM0 480V367L41 413 32 327 61 394 122 315 95 416 172 360 146 421 222 390 211 436 307 480zM720 480V302L659 386 668 300 625 392 596 358 587 420 544 398 551 455 493 480z"/>
+  <path fill="none" stroke="#0f3738" stroke-width="5" d="M55 423L73 280m492 184-11-116m70 81 68-141M102 451L165 313"/>
+  <path stroke="#b96938" stroke-width="12" stroke-linecap="round" d="M73 280l4-31m477 99-2-25m140-35 11-27M165 313l14-29"/>
+  <path fill="#bb653a" d="M0 0h178Q146 39 99 24 74 69 44 48 39 79 0 76z"/>
+  <path fill="#dca143" d="M61 74l12-8 12 8-15 4zM122 86l10-7 8 16-14-1zM536 392l9-5 11 9-11 4zM363 394l21-2-11 8zM208 372l14-8 10 11z"/>
+</svg>

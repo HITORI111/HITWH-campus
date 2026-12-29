@@ -17,6 +17,7 @@ var cat_near
 var contact_time:=.0
 var framing:=false
 var indoor:=preload("res://scripts/interior.gd").new()
+var puzzles:=preload("res://scripts/puzzle_director.gd").new()
 var focus:=preload("res://scripts/interaction_focus.gd").new()
 var hud := preload("res://scripts/hud.gd").new()
 var meter:=preload("res://scripts/frame_meter.gd").new()
@@ -92,6 +93,7 @@ func _ready():
 	flakes.setup(world)
 	var ui := CanvasLayer.new()
 	add_child(ui)
+	puzzles.setup(self,ui)
 	ui.add_child(hud)
 	hud.setup(world.data)
 	hud.add_child(meter)
@@ -167,6 +169,8 @@ func _wear(style:Dictionary,stored:bool):
 	outfit_changed.emit(style)
 
 func _capture(on:bool):
+	if not on and inspection_pending and focus.button==KEY_G and focus.shown.has("puzzle"):
+		clear_interaction()
 	captured=on
 	if not testing:
 		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
@@ -317,6 +321,10 @@ func _input(ev:InputEvent):
 	handle_input(ev)
 
 func handle_input(ev:InputEvent):
+	if puzzles.opened():
+		puzzles.handle(ev)
+		get_viewport().set_input_as_handled()
+		return
 	if indoor.lift.active():
 		indoor.lift.handle(indoor,ev)
 		get_viewport().set_input_as_handled()
@@ -498,13 +506,13 @@ func inspect():
 	focus.execute(self)
 
 func _physics_process(dt):
-	if testing:return
+	if testing or puzzles.opened():return
 	if not captured or hud.map_open or guide.opened or wardrobe.opened or evidence.visible:
 		world.doors.tick(walker.position,dt)
 		return
 	if inspection_pending:
 		inspect()
-		if wardrobe.opened:return
+		if wardrobe.opened or puzzles.opened():return
 	var rx:=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
 	var rz:=float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))
 	var up:=float(Input.is_physical_key_pressed(KEY_SPACE))-float(Input.is_physical_key_pressed(KEY_Q))
@@ -523,6 +531,7 @@ func _sweep(delta:Vector3):
 		if normal.y<-.5:jump_speed=minf(0,jump_speed)
 
 func _step(axis:Vector3,fast:bool,dt:float):
+	if puzzles.opened():return
 	if indoor.lift.active():
 		indoor.lift.advance(indoor,dt)
 		return
@@ -567,6 +576,7 @@ func _step(axis:Vector3,fast:bool,dt:float):
 	avatar.tick(walker.position,walker.position-old,dt,rise,immersion,flying)
 
 func _exit_tree():
+	puzzles.close(true)
 	indoor.cancel()
 
 func outdoor_animals(dt:float):
@@ -577,11 +587,12 @@ func outdoor_animals(dt:float):
 func _process(dt):
 	indoor.service(dt)
 	if wardrobe.opened:return
-	_view()
+	if not puzzles.opened():_view()
 	# Indoor culling must not pause a race or advance an NPC twice.
 	var exterior_player:=walker.position if not indoor.inside else Vector3(0.,-500.,0.)
 	outdoor_animals(dt)
 	students.tick(cam.position,exterior_player,dt)
+	if puzzles.opened():return
 	if not indoor.inside or indoor.passage:
 		world.update_view(cam.position)
 		contacts.tick(self)

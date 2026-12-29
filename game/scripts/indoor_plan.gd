@@ -113,6 +113,19 @@ func draw(h,visit):
 		var at:=_p([lift.x,lift.y])
 		h._panel(Rect2(at-Vector2(10,10),Vector2(20,20)),TEAL,4)
 		h._label("梯",at+Vector2(-10,5),13,h.LINEN,true,20,HORIZONTAL_ALIGNMENT_CENTER)
+	var pins: Array=visit.app.puzzles.registry.pins.get(visit.front_key,{}).get(shown,[])
+	for pin in pins:
+		var at:=_p(pin.p)
+		var title:String=visit.app.puzzles.registry.GAMES[pin.event_id].title
+		var dx:= -166. if visit.front_key.begins_with("d6") else -124. if at.x>PLOT.end.x-125 else 20.
+		var dy:= -57. if at.y>PLOT.position.y+60 else 32.
+		var badge:=Rect2(at+Vector2(dx,dy),Vector2(108,30))
+		h.draw_line(at,badge.get_center(),Color("ae452a"),2.,true)
+		h.draw_circle(at,5,Color("ae452a"))
+		h._panel(badge,Color("ae452a"),9)
+		h._label("G  "+title,badge.position+Vector2(0,20),15,h.LINEN,true,108,HORIZONTAL_ALIGNMENT_CENTER)
+	if not pins.is_empty():
+		h._label("G  靠近标记处的设施解谜",Vector2(377,826),16,Color("ae452a"),true)
 	if shown==visit.level:
 		var at:=offset+Vector2(visit.local.x,visit.local.z)*factor
 		h.draw_circle(at,16,INK)
