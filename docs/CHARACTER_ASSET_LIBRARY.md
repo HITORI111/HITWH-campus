@@ -1,8 +1,10 @@
 # 人物素材库
 
-人物素材库保存可重建输入、资产元数据、许可证和运行时交付物。它服务于四体型原型、正式 `HITWH_Humanoid_v1` 角色和真人照片转特殊 NPC 三条路线。
+人物素材库保存可重建输入、资产元数据、许可证和运行时交付物。它记录正式 `HITWH_Humanoid_v1` 角色和后续特殊 NPC 的来源及适配状态。旧 `HITWH_CharacterPrototype_v2` 条目只用于历史接口验证，相关文件已归档到 `private-archive/characters/legacy-prototype-v2/`。正式 Hero 资产必须通过 `character_v1` 装配，并达到 `validated` 或 `released` 状态。
 
 ## 目录边界
+
+阶段 A 的 Hero 资产和清单放在 `assets/characters/hero_v1/`，角色索引使用 `game/character_v1/data/character_catalog_v1.json`，工具放在 `tools/characters_v1/`。下列通用布局用于后续整合，独立预览不读写校园数据。
 
 ```text
 assets/characters/                    允许进入公开仓库的运行时资产和清单
@@ -35,7 +37,7 @@ npc.special_liu_an.v1
 
 ## 单个条目的元数据
 
-每个资产条目写入 `game/data/character_asset_library.json` 的 `entries`，并提供同名 `.asset.json` 清单。至少包含以下字段。
+每个资产条目写入对应阶段的目录索引，并提供同名 `.asset.json` 清单。下例用于说明通用字段，状态为 `prototype` 的示例不能用于正式 Hero。
 
 ```json
 {
@@ -57,7 +59,7 @@ npc.special_liu_an.v1
 }
 ```
 
-服装必须列出四种体型的适配状态。缺少任一体型时只能标记为 `partial`，不能进入默认换装集合。布料条目必须声明固定点、碰撞代理、模拟区域和关闭模拟后的回退姿态。
+阶段 A 只检查 `male_standard`。四体型适配从阶段 B 开始，届时服装必须列出四种体型的适配状态。缺少任一体型时只能标记为 `partial`，不能进入默认换装集合。布料条目必须声明固定点、碰撞代理、模拟区域和关闭模拟后的回退姿态。
 
 ## 资产状态
 
@@ -70,7 +72,7 @@ released      已进入公开构建并有许可证记录
 deprecated    保留历史兼容，禁止新增引用
 ```
 
-`HITWH_CharacterPrototype_v2` 只能引用 `prototype` 或更高状态。正式 Hero 角色只能引用 `validated` 或 `released` 状态。
+`HITWH_CharacterPrototype_v2` 只能引用 `prototype` 或更高状态，并且只属于历史原型。正式 Hero 角色只能引用 `validated` 或 `released` 状态，并从 `character_v1` 装配路径加载。
 
 ## 真人照片特殊 NPC
 
@@ -80,12 +82,12 @@ deprecated    保留历史兼容，禁止新增引用
 
 ## 交付检查
 
-每个新条目至少通过以下检查。
+阶段 A 按[正式 Hero 人物实现方案](CHARACTER_HERO_IMPLEMENTATION.md)验收单人体型、至少三个表情和一套服装。下列四体型、五个表情及多档资源检查按[各阶段范围](CHARACTER_V1_BASELINE.md)执行，不提前扩大制作范围。
 
 1. 稳定 ID、槽位、契约版本和许可记录齐全。
 2. GLB 能在 Godot 中导入，骨骼和 rest pose 与契约一致。
 3. 服装在四种体型上检查肩、腋下、腰、胯、裙摆、裤脚和鞋底边界。
 4. 面部预设能在 `neutral`、`smile`、`disdain`、`tired`、`surprised` 下保持可读。
 5. Hero、Near NPC 和 Crowd 资源齐全，关闭布料和面部通道后有明确回退。
-6. 运行 `python3 -B tools/verify_character_prototype.py` 和 Godot 原型核验。
+6. 阶段 A 之后运行 `tools/characters_v1/verify_character_v1.py` 和新的 Godot 预览入口。旧验证脚本已归档，只能用于历史恢复。
 7. 完整重建前运行 `python3 -B tools/rebuild.py --check`，确认没有把本地缓存或私有原片加入公开树。

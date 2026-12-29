@@ -55,6 +55,8 @@ style_reference_id: character_style_reference_01
 
 ## 3. 根因
 
+以下内容描述失败截图对应的旧原型。相关场景和装配脚本已归档，不需要在新工作树中恢复。
+
 ### 3.1 当前可见模型仍来自旧视觉适配器
 
 `game/scripts/character_prototype_assembler.gd` 仍然加载 `wardrobe_store.gd`，并通过旧 `WardrobeStore` 生成可见角色。`CharacterPrototypeAssembler` 目前提供了语义外壳，旧 `student` 网格仍然负责主要画面。
@@ -94,7 +96,7 @@ style_reference_id: character_style_reference_01
 
 ### Hero Visual Vertical Slice v0
 
-第一阶段只要求一个正式成人体型，建议使用 `male_standard` 作为第一个资产族。它必须包含：
+第一阶段只制作一个 `male_standard` 正式成人角色。它必须包含：
 
 - 真实成人比例的连续身体网格
 - 有体积和折叠的正式头部
@@ -117,7 +119,7 @@ Hero Visual Vertical Slice v0 通过后，按以下顺序扩展：
 3. 加入四个脸型预设和两种发型。
 4. 加入两种眼妆和有限颜色。
 5. 加入五种 `HITWH_FaceExpression_v1` 基线表情。
-6. 接入完整 `CharacterAssembler`、LOD、保存和失败回滚。
+6. 在阶段 A 既有的保存、读取和失败回滚检查上，补齐四体型装配与 LOD 切换检查。
 7. 经过用户视觉验收后，再扩展固定 NPC、儿童族群和更多表情。
 
 ## 7. 智能体禁止事项
@@ -142,20 +144,20 @@ Hero Visual Vertical Slice v0 通过后，按以下顺序扩展：
 - idle、walk、wave、point、talk 画面
 - 上装、下装和鞋的穿插检查
 - Godot 有窗口运行记录
-- 失败加载和回滚结果
+- 保存、读取和装配失败回滚结果
 - 尚未验证的动作、平台、表情和性能项目
 
 正式 Hero 资产和窗口画面没有通过前，`Character Preview Slice v1` 保持未完成状态。
 
 ## 9. 代码入口核对
 
-智能体开始修改前必须确认：
+阶段 A 交付前逐项核对以下内容。
 
-- `CharacterPrototypeAssembler` 是否仍然调用旧 `WardrobeStore`
+- 新 Hero 装配器是否与 `CharacterPrototypeAssembler` 和 `WardrobeStore` 完全隔离
 - 可见角色是否来自正式 GLB
 - `FaceController` 是否驱动真实网格通道
-- 服装是否有四体型清单和身体遮罩
+- 服装是否有当前阶段对应的体型清单和身体遮罩
 - 预览相机是否支持近景检查
-- 当前 `asset_status` 是否仍为 `prototype`
+- 正式资产的清单状态是否为 `validated` 或 `released`
 
 如果任一项不满足，先修正装配边界或报告阻塞，不继续添加内容数量。
