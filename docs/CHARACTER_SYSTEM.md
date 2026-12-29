@@ -46,7 +46,7 @@ Blender 是正式 Hero 资产的主作者端。MPFB 或其他合规人体生成�
 
 ### 2.1 参考图的视觉定义
 
-用户提供的参考图是一张 3D 游戏人物风格拼图。原图保留在会话或私有归档中，不复制到公开仓库。公开开发资料使用以下文字规范描述它。
+用户提供的参考图是一张 3D 游戏人物风格拼图。它登记为 `style_reference_id: character_style_reference_01`。本地工作区可以把授权参考文件放在 `references/characters/character_style_reference_01.png`，该目录已被忽略，不提交到公开仓库。公开开发资料使用以下文字规范描述它。
 
 - 处在真实人体和二次元之间的半写实 3D 风格
 - 成人角色保持真实人体比例，头身、肩胯、四肢和关节关系连续
@@ -61,7 +61,11 @@ Blender 是正式 Hero 资产的主作者端。MPFB 或其他合规人体生成�
 
 参考图中的具体角色、姿势、服装和配饰属于风格样本。正式游戏资产可以重新设计，但必须保持上述人体比例、面部体积、服装细节、材质层次和动作可读性。
 
-### 2.2 视觉验收标准
+### 2.2 参考资源使用规则
+
+本地智能体在有权限时可以查看 `references/characters/character_style_reference_01.png`。公开仓库只保留 `style_reference_id` 和文字化视觉规范。没有明确的公开分发授权时，不复制原图、缩略图或从图片提取的纹理到公开资产目录。
+
+### 2.3 视觉验收标准
 
 角色在正面、三分之二侧面、侧面和低角度下都要满足以下要求。
 
@@ -165,7 +169,11 @@ rig_contract: HITWH_Humanoid_Child_v1
 | 口型层 | 固定语义口型通道 |
 | 微表情层 | 低幅度、短时长、可取消的叠加 |
 
-第一版基础表情固定为 `neutral`、`smile`、`disdain`、`tired` 和 `surprised`。语音系统只能输出语义口型，不能直接写入网格顶点。
+第一版表情集合 `HITWH_FaceExpression_v1` 包含 `neutral`、`smile`、`disdain`、`tired` 和 `surprised`。这五个 ID 是 v1 基线，不是最终数量上限。
+
+后续表情通过新增稳定 ID 和表情资源扩展。已有 ID、语义和存档含义不能重命名或改变。`FaceController` 从版本化表情目录读取可用集合，不能把数量写死在运行时代码中。新增表情必须在所有已支持脸型上检查常态、过渡、三分之二侧面和低角度。旧存档遇到未知表情时回退到 `neutral` 并记录迁移结果。
+
+语音系统只能输出语义口型，不能直接写入网格顶点。
 
 ## 5. 服装、头发和布料
 
@@ -219,7 +227,7 @@ Godot 的二级运动父级骨架不得使用会破坏模拟的缩放。动态�
 
 ### `CharacterDefinition`
 
-保存 `actor_id`、`character_family`、`rig_contract`、身体、脸型、眼型、眼妆、发型、颜色、服装、配饰、默认表情和版本号。存档保存这些语义字段，不保存临时场景树。
+保存 `actor_id`、`character_family`、`rig_contract`、身体、脸型、眼型、眼妆、发型、颜色、服装、配饰、默认表情、`expression_set_version` 和版本号。存档保存这些语义字段，不保存临时场景树。
 
 ### `CharacterAssembler`
 
