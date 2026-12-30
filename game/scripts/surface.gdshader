@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float season = 1.0;
 uniform float dark = 0.0;
 uniform bool realism=true;
@@ -515,7 +516,8 @@ void fragment(){
         if(q.y>71.9&&q.y<86.6)EMISSION+=dark*vec3(.48,1.189,1.285)*(.38+.62*step(.5,fract(q.y*2.751)));
         if(id==19.&&height<8.3)EMISSION+=dark*vec3(.11,.069,.019);
     }
-    ALBEDO=col;
+    EMISSION=campus_output(EMISSION);
+    ALBEDO=campus_output(col);
     ROUGHNESS=.9-gloss;
     SPECULAR=.22+gloss*.52;
 }

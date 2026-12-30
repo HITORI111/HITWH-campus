@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform sampler2D pavement_map : filter_linear, repeat_disable;
 uniform sampler2D edge_map : filter_nearest, repeat_disable;
 uniform sampler2D land : filter_nearest, repeat_disable;
@@ -551,5 +552,6 @@ void fragment(){
     glow+=.51*exp(-dot(wing,wing));
     EMISSION=col*vec3(1.568,.868,.237)*glow;
  }
- ALBEDO=mix(col*(.954+a*.086),vec3(.666,.777,.876)*(.83+.194*n)*(1.-.24*contact),snow);
+ EMISSION=campus_output(EMISSION);
+ ALBEDO=campus_output(mix(col*(.954+a*.086),vec3(.666,.777,.876)*(.83+.194*n)*(1.-.24*contact),snow));
 }

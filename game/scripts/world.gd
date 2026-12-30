@@ -579,6 +579,11 @@ func set_climate(index:int,is_night:bool):
 	var snow := season==3
 	sun.light_energy=.32 if dark else .859 if snow else 1.43
 	sun.shadow_opacity=.431 if snow else .947
+	# Compatibility adds the shadowed directional light in a separate
+	# pass. Match the white facade and shaded street to the mobile path.
+	if RenderingServer.get_current_rendering_method()=="gl_compatibility" and sun.shadow_enabled:
+		sun.light_energy*=.17
+		sun.shadow_opacity=.431 if snow else .91
 	sun.light_color=Color("9eaeec") if dark else Color("e6edf5" if snow else "fff1dd")
 	sun.rotation_degrees=Vector3(-36 if not snow else -29,32,0)
 	env.ambient_light_energy=.48 if dark else .817 if snow else .389

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform sampler2D inscription : filter_linear_mipmap, repeat_disable;
 uniform float season=1.;
 uniform float dark=0.;
@@ -49,7 +50,7 @@ void fragment(){
     c*=1.-.225*rim;
     c=mix(c,vec3(.52,.013,.019)*(.79+.29*amt+.12*mineral),glyph);
     if(season>2.5)c=mix(c,vec3(.833,.877,.923),smoothstep(.24,.65,sn.y+fleck*.148));
-    ALBEDO=c;
+    ALBEDO=campus_output(c);
     ROUGHNESS=.785-.175*glyph+.053*(1.-fleck);
     SPECULAR=.31;
 }

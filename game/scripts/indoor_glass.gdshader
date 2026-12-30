@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled, blend_mix;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float dark=0.;
 varying vec3 glass_p;
 varying vec3 glass_n;
@@ -37,8 +38,8 @@ void fragment(){
     float soft=1.-smoothstep(.02,.159+width,band);
     float streak=(.67*bright+.33*soft)*(1.-smoothstep(.052,.24,width));
     vec3 diffuse=mix(vec3(.121,.22,.251),vec3(.408,.619,.797),sky);
-    ALBEDO=mix(tint,diffuse,.81)*(1.-.71*dark)+vec3(.147,.261,.329)*edge
+    ALBEDO=campus_output(mix(tint,diffuse,.81)*(1.-.71*dark)+vec3(.147,.261,.329)*edge
           +mix(vec3(.89,.96,1.),vec3(.9,.68,.32),dark)*ceiling
-          +vec3(.743,.862,.916)*streak*(1.-.83*dark);
+          +vec3(.743,.862,.916)*streak*(1.-.83*dark));
     ALPHA=.055+.269*edge+.191*ceiling+.137*streak*(1.-.83*dark);
 }

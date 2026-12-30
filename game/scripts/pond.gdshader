@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,blend_mix,unshaded;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform sampler2D levels:filter_linear,repeat_disable;
 uniform sampler2D scenery:filter_linear,repeat_disable;
 uniform vec4 area;
@@ -150,6 +151,6 @@ void fragment(){
  color+=reflection*(.026+.058*fresnel)*(1.-frost*.84);
  color+=vec3(1.,.886,.663)*glitter*.649*(1.-frost*.87);
  color*=1.-min(.84,body_shadow);
- ALBEDO=color*mix(1.06,.205,night);
+ ALBEDO=campus_output(color*mix(1.06,.205,night));
  ALPHA=clamp(.662+.249*smoothstep(.03,1.22,depth)+.207*fresnel+frost,.64,.998);
 }

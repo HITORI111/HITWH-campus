@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,diffuse_lambert_wrap,specular_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 #include "res://scripts/foliage.gdshaderinc"
 uniform sampler2D spray:filter_linear_mipmap,repeat_disable;
 varying vec3 crown_normal;
@@ -36,8 +37,8 @@ void fragment(){
     vec3 color=foliage_colour(family,light,seed,1.-step(.065,leaf.g),N.y);
     if(leaf.b<.089)color=vec3(.07,.054,.028);
     color*=COLOR.r*(.62+.52*leaf.r)*(.83+.34*COLOR.b);
-    ALBEDO=color;
+    ALBEDO=campus_output(color);
     BACKLIGHT=color*.43;
-    EMISSION=color*(.109+.071*seed)*(1.-dark);
+    EMISSION=campus_output(color*(.109+.071*seed)*(1.-dark));
     ROUGHNESS=.86;
 }

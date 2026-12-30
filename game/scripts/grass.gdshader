@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float limit = 31.0;
 uniform float season = 1.0;
 uniform float dark = 0.0;
@@ -26,7 +27,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = pigment;
+	ALBEDO=campus_output(pigment);
 	ROUGHNESS = .97;
 	BACKLIGHT = pigment * .21 * (1.-dark);
 }

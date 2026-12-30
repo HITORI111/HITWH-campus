@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform mat4 to_room;
 uniform vec4 limits;
 uniform vec4 elevation;
@@ -313,5 +314,5 @@ void fragment(){
             c=mix(c,vec3(.576,.509,.401),.6*smoothstep(.622,.807,s+.064*shoe));
         }else c*=.852+.123*cloud;
     }
-    ALBEDO=pow(max(vec3(.0),c),vec3(2.2));
+    ALBEDO=campus_output(pow(max(vec3(.0),c),vec3(2.2)));
 }

@@ -12,6 +12,9 @@ var counts:Array[int]=[]
 var near_batches:Array[MultiMeshInstance3D]=[]
 var far_batches:Array[MultiMeshInstance3D]=[]
 var detailed:=true
+# With custom data on the Compatibility path, the empty instance tint
+# can zero the leaf mesh's per-vertex colour. Only near meshes use it.
+var needs_tint:=RenderingServer.get_current_rendering_method()=="gl_compatibility"
 var active_instances:=0
 var close_instances:=0
 var solid_count:=0
@@ -71,6 +74,7 @@ func _make(mesh:Mesh,rows:Array,kind:int,cell:Vector2i,step:float)->MultiMeshIns
 	var multi:=MultiMesh.new()
 	multi.transform_format=MultiMesh.TRANSFORM_3D
 	multi.use_custom_data=true
+	multi.use_colors=needs_tint and kind>=0
 	multi.mesh=mesh
 	multi.instance_count=rows.size()
 	var layer:=MultiMeshInstance3D.new()
@@ -85,6 +89,7 @@ func _make(mesh:Mesh,rows:Array,kind:int,cell:Vector2i,step:float)->MultiMeshIns
 		var record:Dictionary=list[id]
 		var t:=Transform3D(Basis(Vector3.UP,-p[4]).scaled(Vector3.ONE*p[3]),Vector3(p[0],p[1],p[2])-origin)
 		multi.set_instance_transform(j,t)
+		if multi.use_colors:multi.set_instance_color(j,Color.WHITE)
 		multi.set_instance_custom_data(j,Color(id,record.family+row[2],record.center,record.span))
 	layer.multimesh=multi
 	layer.extra_cull_margin=.3 if kind>=0 else 13.
@@ -178,6 +183,7 @@ func old_pine(world):
 		var mass:=MultiMesh.new()
 		mass.transform_format=MultiMesh.TRANSFORM_3D
 		mass.use_custom_data=true
+		mass.use_colors=needs_tint
 		mass.mesh=meshes[6]
 		mass.instance_count=rows.size()
 		for k in rows.size():
@@ -185,6 +191,7 @@ func old_pine(world):
 			var size:float=c[3]
 			var tr:=Basis(Vector3.UP,c[4]).scaled(Vector3(size*1.177,size*.826,size*1.012))
 			mass.set_instance_transform(k,Transform3D(tr,Vector3(c[0],c[1]-.063,c[2])))
+			if needs_tint:mass.set_instance_color(k,Color.WHITE)
 			mass.set_instance_custom_data(k,Color(6,12,.0,1.))
 		var obj:=MultiMeshInstance3D.new()
 		obj.multimesh=mass

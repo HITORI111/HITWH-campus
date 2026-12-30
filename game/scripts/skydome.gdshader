@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode disable_fog;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float dark=0.;
 uniform float season=1.;
 uniform vec3 sun_axis=vec3(.43,.59,.69);
@@ -38,5 +39,5 @@ void sky(){
     float halo=exp(-dot(local,local)*164.);
     c+=step(.968,choice)*halo*smoothstep(.065,.365,h)*(1.-clouds)*vec3(.38,.423,.51);
  }
- COLOR=c;
+ COLOR=campus_output(c);
 }
