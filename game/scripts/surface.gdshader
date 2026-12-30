@@ -98,9 +98,9 @@ void fragment(){
         // Directional glass: a softer skyline in the lower pane and a sky gradient above.
         vec3 bounce=reflect(normalize(pos-CAMERA_POSITION_WORLD),normalize(norm));
         float horizon=smoothstep(-.09,.34,bounce.y+.018*sin(pos.x*.65+pos.z*.35));
-        float glint=pow(max(0.,dot(bounce,normalize(vec3(.55,.5,.68)))),22.);
+        float glint=pow(max(0.,dot(bounce,normalize(vec3(.55,.5,.68)))),15.);
         col*=.67+.46*horizon;
-        col+=vec3(.055,.108,.13)*horizon*(1.-dark)+vec3(.16,.138,.112)*glint;
+        col+=vec3(.055,.108,.13)*horizon*(1.-dark)+vec3(.091,.083,.069)*glint*(1.-dark);
         gloss=.66;
         if (id==1.) EMISSION+=vec3(1.,.60,.25)*dark*step(.59,hash(floor(pos.xz*.25)+floor(pos.y*.23)))*.86;
     }
@@ -130,7 +130,7 @@ void fragment(){
         if(dot(dir,outward)>0.)outward=-outward;
         vec3 bounce=reflect(dir,outward);
         float edge=clamp(-dot(dir,outward),.0,1.);
-        float fresnel=.133+.665*pow(1.-edge,4.);
+        float fresnel=.109+.575*pow(1.-edge,4.);
         vec3 projected=pos+bounce*(12./max(.21,edge));
         vec2 horizon=vec2(dot(projected.xz,vec2(outward.z,-outward.x)),projected.y-pos.y+local_pos.y);
         // A broken canopy leaves patches of bright sky between trees.
@@ -161,8 +161,8 @@ void fragment(){
             float curtain=smoothstep(1.319-amount*1.454,1.36-amount*1.454,sight);
             float seam=1.-smoothstep(.009,.024,abs(UV.x-.5));
             vec3 glass=mix(vec3(.004,.012,.016),vec3(.045,.091,.113),glow)*(.452+.684*amount);
-            vec3 fabric=vec3(.051,.205,.139)*(.498+.471*amount+.065*sin(UV.x*88.));
-            col=mix(glass,fabric,curtain*.839)+vec3(.045,.088,.095)*pow(1.-depth,3.);
+            vec3 fabric=vec3(.057,.179,.144)*(.498+.471*amount+.065*sin(UV.x*88.));
+            col=mix(glass,fabric,curtain*.78)+vec3(.045,.088,.095)*pow(1.-depth,3.);
             col*=1.-.15*seam;
             col*=.43+.57*smoothstep(.01,.149,min(UV.x,min(1.-UV.y,1.-UV.x)));
             vec3 light=mix(vec3(.332,1.083,.796),vec3(1.81,1.427,.626),step(.63,amount));
@@ -254,7 +254,7 @@ void fragment(){
         // ID 19 reuses the dark recessed layer defined above.
         if(id!=37.){
             float grazing=pow(1.-edge,2.);
-            float sheen=.146+.354*grazing;
+            float sheen=.101+.257*grazing;
             if(id==19.)sheen*=.776;
             if(id==1. || id==16. || id==41.)sheen*=.61;
             // The continuous sky glint moves with the reflected ray.
@@ -268,10 +268,10 @@ void fragment(){
             strip*=smoothstep(.026,.107,side);
             float gleam=pow(max(0.,dot(bounce,vec3(.417,.453,.788))),31.);
             vec3 daylight=reflection*sheen+vec3(.016,.032,.048)*(1.-sky);
-            daylight+=vec3(.784,.913,1.)*(.129*strip+.075*bead+.074*clouds*sky+.29*gleam);
+            daylight+=vec3(.784,.913,1.)*(.081*strip+.054*bead+.043*clouds*sky+.163*gleam);
             EMISSION+=(1.-dark)*daylight;
         }
-        gloss=mix(.69,.754,1.-edge);
+        gloss=mix(.556,.677,1.-edge);
     }
     if(id==17. || (realism && (id==0. || id==6.) && win<.5 && abs(norm.y)<.2)){
         vec2 q=vec2(dot(local_pos.xz,vec2(norm.z,-norm.x)),local_pos.y);
@@ -279,7 +279,7 @@ void fragment(){
         float stains=undulation(q*vec2(5.1,.37)+4.7+mineral*.13);
         float slope=1.-smoothstep(.0,1.4,local_pos.y+mineral*.28);
         float fiber=undulation(q*63.+stains*.06);
-        col*=.955+.072*mineral+.037*(stains-.5)+.082*(fiber-.5)*(1.-smoothstep(.009,.078,length(fwidth(q))));
+        col*=.964+.066*mineral+.031*(stains-.5)+.052*(fiber-.5)*(1.-smoothstep(.006,.028,length(fwidth(q))));
         col*=1.-.18*slope;
         col*=mix(vec3(.976,.968,.924),vec3(1.014,1.015,1.023),stains);
         gloss=.07;
@@ -308,7 +308,7 @@ void fragment(){
         float course=1.-smoothstep(.012,.101,min(st.y,1.-st.y));
         float ridge=smoothstep(.292,.456,abs(st.x-.5));
         col*=.979+.065*undulation(pos.xz*.64);
-        col*=1.+fade*(.117*(tile-.5)+.092*ridge-.216*course-.055*st.y);
+        col*=1.+fade*(.108*(tile-.5)+.079*ridge-.184*course-.043*st.y);
         gloss=.167+.042*ridge*fade;
     }
     if(id==35.){
@@ -369,9 +369,11 @@ void fragment(){
     if(id==12.) {
         // Cut stone, without the full-height facade seams.
         vec2 q=pos.xz+pos.y*vec2(.53,.11);
-        float fine=1.-smoothstep(.018,.097,length(fwidth(q)));
         col*=.953+.069*undulation(q*.78)+.038*undulation(q*4.4);
-        col*=1.+fine*(hash(floor(q*134.))-.5)*.144;
+        // Keep the colour variation in the stone. Drop the grain once
+        // the pixel spans several grains instead of sparkling at distance.
+        float grain_fade=1.-smoothstep(.004,.017,length(fwidth(q)));
+        col*=1.+grain_fade*(hash(floor(q*134.))-.5)*.094;
     }
     if(id==2.) EMISSION=col*(.42+dark*3.5);
     if(id==3.||id==5.){

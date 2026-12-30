@@ -102,7 +102,7 @@ void fragment(){
  vec3 zenith=mix(vec3(.536,.763,.912),vec3(.031,.097,.233),night);
  vec3 sky=zenith*(1.-.42*smoothstep(.11,.9,bounce.y));
  float edge=1.-smoothstep(1.12,8.1,shore);
- vec3 tree=mix(vec3(.037,.132,.056),vec3(.139,.29,.091),broad);
+ vec3 tree=mix(vec3(.045,.131,.094),vec3(.153,.273,.161),broad);
  if(season>1.5)tree=mix(vec3(.237,.126,.058),vec3(.663,.441,.096),broad);
  if(season>2.5)tree=vec3(.216,.227,.247);
  vec3 reflection=mix(sky,tree*(1.-.766*night),clamp(edge*.84+.364-bounce.y,0.,.894));
@@ -117,14 +117,14 @@ void fragment(){
     scene=pow(max(scene,vec3(.001)),vec3(1.68));
     reflection=mix(reflection,scene,visible*.963);
  }
- vec3 shallow=mix(vec3(.108,.166,.092),vec3(.196,.223,.055),traits.y);
- vec3 deeper=mix(vec3(.011,.089,.077),vec3(.096,.14,.017),traits.y);
+ vec3 shallow=mix(vec3(.106,.195,.146),vec3(.158,.226,.153),traits.y);
+ vec3 deeper=mix(vec3(.023,.108,.106),vec3(.051,.142,.119),traits.y);
  vec3 color=mix(shallow,deeper,smoothstep(.01,1.97,depth));
  color*=.777+.388*broad+.131*wrinkle;
  color*=mix(.784,1.,smoothstep(.47,3.,shore));
- float wash=(.103+.526*fresnel)*(1.-.265*traits.y);
+ float wash=(.123+.54*fresnel)*(1.-.143*traits.y);
  color=mix(color,reflection*vec3(.508,.611,.678),wash);
- color+=vec3(.031,.047,.008)*traits.y*sun;
+ color+=vec3(.013,.025,.021)*traits.y*sun;
  color+=foam*vec3(.42,.515,.544);
  // Distant lotus cover continues beyond the individual stereoscopic pads.
  if(traits.x>.5 && season<2.5){
@@ -149,7 +149,7 @@ void fragment(){
  ROUGHNESS=.168+.093*wrinkle+.432*frost;
  SPECULAR=.374;
  color+=reflection*(.026+.058*fresnel)*(1.-frost*.84);
- color+=vec3(1.,.886,.663)*glitter*.649*(1.-frost*.87);
+ color+=vec3(1.,.886,.663)*glitter*.41*(1.-frost*.87);
  color*=1.-min(.84,body_shadow);
  ALBEDO=campus_output(color*mix(1.06,.205,night));
  ALPHA=clamp(.662+.249*smoothstep(.03,1.22,depth)+.207*fresnel+frost,.64,.998);

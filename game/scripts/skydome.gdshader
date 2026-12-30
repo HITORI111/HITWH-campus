@@ -13,15 +13,23 @@ void sky(){
  vec3 dir=EYEDIR;
  float h=max(.0,dir.y);
  float snow=step(2.5,season);
- vec3 horizon=mix(vec3(.289,.64,.961),vec3(.055,.079,.16),dark);
- vec3 zenith=mix(mix(vec3(.021,.171,.561),vec3(.267,.47,.608),snow),vec3(.004,.008,.033),dark);
+ vec3 horizon=mix(vec3(.443,.748,1.021),vec3(.055,.079,.16),dark);
+ vec3 zenith=mix(mix(vec3(.039,.214,.562),vec3(.267,.47,.608),snow),vec3(.004,.008,.033),dark);
  vec3 c=mix(horizon,zenith,1.-exp(-3.75*h));
- vec2 a=dir.xz/(h+.07)*1.8;
- float g=n(a)*.5+n(a*2.2)*.26+n(a*4.7)*.14+n(a*10.6)*.07+n(a*19.)*.03;
- float clouds=smoothstep(.547,.706,g)*smoothstep(.034,.275,h);
- float thin=smoothstep(.55,.76,n(a*vec2(2.77,1.3)+.31*g)*.59+n(a*vec2(7.1,4.22))*.34+.098*n(a*18.));
- clouds=clamp(clouds*.821+thin*.342*smoothstep(.04,.259,h),0.,1.);
- c=mix(c,mix(vec3(1.08,1.08,1.07),vec3(.085,.115,.21),dark),clouds*.81);
+ // A lit rim and a soft lower deck share the same warped cloud field.
+ // Keep the distant layer faint where the projection meets the horizon.
+ vec2 a=dir.xz/(h+.125)*2.16;
+ a+=.32*(vec2(n(a*.86),n(a*.76+12.))-.5);
+ vec2 b=mat2(vec2(.8,.6),vec2(-.6,.8))*a;
+ float g=.49*n(a)+.256*n(b*2.31)+.144*n(a*4.91)+.073*n(b*10.6)+.037*n(a*23.);
+ float altitude=smoothstep(.033,.231,h);
+ float edge=smoothstep(.545,.568,g);
+ float body=smoothstep(.558,.608,g);
+ float clouds=altitude*(.29*edge+.71*body);
+ float tint=smoothstep(.528,.732,g-.13*n(b*2.31+vec2(.0,.36))+.087*n(b*8.1));
+ vec3 vapour=mix(vec3(.625,.751,.917),vec3(1.23,1.179,1.081),tint);
+ vapour+=vec3(.21,.184,.132)*edge*(1.-body);
+ c=mix(c,mix(vapour,vec3(.085,.115,.21),dark),clouds*.91);
  if(snow>.5){
     vec3 white=mix(vec3(.793,.834,.926),vec3(.301,.378,.565),smoothstep(.0,.988,h));
     white*=.884+.137*g+.093*clouds;

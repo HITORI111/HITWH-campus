@@ -577,17 +577,18 @@ func set_climate(index:int,is_night:bool):
 		material.set_shader_parameter("season",float(season))
 		material.set_shader_parameter("dark",float(dark))
 	var snow := season==3
-	sun.light_energy=.32 if dark else .859 if snow else 1.43
-	sun.shadow_opacity=.431 if snow else .947
-	# Compatibility adds the shadowed directional light in a separate
-	# pass. Match the white facade and shaded street to the mobile path.
+	sun.light_energy=.32 if dark else .859 if snow else 1.45
+	sun.shadow_opacity=.431 if snow else .947 if dark else .897
+	env.ambient_light_energy=.48 if dark else .817 if snow else .435
+	# Match shadowed sunlight in Compatibility's additional light pass.
+	# Snow reflects enough light that it needs less sun and sky fill.
 	if RenderingServer.get_current_rendering_method()=="gl_compatibility" and sun.shadow_enabled:
-		sun.light_energy*=.17
-		sun.shadow_opacity=.431 if snow else .91
-	sun.light_color=Color("9eaeec") if dark else Color("e6edf5" if snow else "fff1dd")
+		sun.light_energy=.056 if dark else .08 if snow else .23
+		sun.shadow_opacity=.57 if snow else .91 if dark else .883
+		if snow and not dark:env.ambient_light_energy=.737
+	sun.light_color=Color("9eaeec") if dark else Color("e6edf5" if snow else "ffefd8")
 	sun.rotation_degrees=Vector3(-36 if not snow else -29,32,0)
-	env.ambient_light_energy=.48 if dark else .817 if snow else .389
-	env.ambient_light_color=Color("526285") if dark else Color("d5dce5" if snow else "bed4e4")
+	env.ambient_light_color=Color("526285") if dark else Color("d5dce5" if snow else "bcd4ee")
 	env.fog_light_color=Color("394766") if dark else Color("e3edf4" if snow else "87b8dc")
 	env.fog_density=.000222 if snow else .000105
 	env.fog_sky_affect=.39 if snow else .147
