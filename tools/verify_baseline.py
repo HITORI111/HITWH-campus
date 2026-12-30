@@ -57,7 +57,13 @@ def check(require_clean: bool, exact: bool) -> None:
     try:
         tag_sha = git("rev-list", "-n", "1", tag)
     except subprocess.CalledProcessError:
-        fail(f"missing baseline tag {tag}. Fetch origin tags before starting")
+        # GitHub Actions checkout usually omits tags. The recorded commit is
+        # still part of the checked-out history, so validate that SHA directly.
+        try:
+            git("cat-file", "-e", baseline + "^{commit}")
+        except subprocess.CalledProcessError:
+            fail(f"missing baseline tag {tag} and commit {baseline} is unavailable")
+        tag_sha = baseline
     if tag_sha != baseline:
         fail(f"tag {tag} points to {tag_sha}, expected {baseline}")
     head = git("rev-parse", "HEAD")
