@@ -12,6 +12,7 @@
 
 <!-- 新增原始素材时注明来源、许可和体积。涉及存档或格式变更时写明兼容和回退办法。 -->
 
+- [ ] 已按[开发基线](https://github.com/HITORI111/HITWH-campus/blob/main/docs/DEVELOPMENT_BASELINE.md)核对分支和版本身份。
 - [ ] 已按[开发手册](https://github.com/HITORI111/HITWH-campus/blob/main/docs/DEVELOPMENT.md)核对本次改动适用的验收项。
 - [ ] 已核对最终差异，未混入无关改动、私密信息或构建产物。
 - [ ] 已列出实际执行的检查与结果，注明尚未验证的部分。

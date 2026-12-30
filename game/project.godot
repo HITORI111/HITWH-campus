@@ -7,6 +7,9 @@ run/main_scene="res://campus.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
 run/max_fps=60
 
+[autoload]
+BuildInfo="*res://scripts/build_info.gd"
+
 [display]
 window/size/viewport_width=1440
 window/size/viewport_height=900
