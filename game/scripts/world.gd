@@ -314,7 +314,8 @@ func set_trial(enabled:bool):
 		root.scaling_3d_mode=Viewport.SCALING_3D_MODE_BILINEAR
 		root.scaling_3d_scale=scale
 		root.msaa_3d=Viewport.MSAA_2X if enabled else Viewport.MSAA_DISABLED
-		root.screen_space_aa=Viewport.SCREEN_SPACE_AA_DISABLED if enabled else Viewport.SCREEN_SPACE_AA_FXAA
+		if RenderingServer.get_current_rendering_method()!="gl_compatibility":
+			root.screen_space_aa=Viewport.SCREEN_SPACE_AA_DISABLED if enabled else Viewport.SCREEN_SPACE_AA_FXAA
 		RenderingServer.directional_shadow_atlas_set_size(4096 if enabled else 2048,false)
 	_update_shadows()
 	for layer in parked_layers:
