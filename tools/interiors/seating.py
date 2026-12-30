@@ -198,6 +198,7 @@ def _leg(m,x,d,y,x1,d1,wood):
     r=.022 if wood else .015
     m.pipe((x,d,.021),(x1,d1,y),r,OAK if wood else INK,WOOD if wood else COATED,6,r+.005)
     m.cyl(x,d,.014,r+.003,.028,DARK,RUBBER,6)
+    m.foot(x,d,2*r,2*r)
 
 
 def _loose(m,col,reading=False,top=.478):
@@ -243,6 +244,7 @@ def _auditorium(m,tone,reading):
         m.b(u,-.014,.324,.041,.133,.586,INK,COATED)
         with m.frame(u,-.028):
             _slab(m,.063,.371,.041,.041,'343b40',COATED,.022,.007,DARK)
+            m.foot(0,0,.063,.371)
         m.pipe((u-.024,-.108,.454),(u+.024,-.108,.454),.032,'414348',ALU,6)
         m.b(u,-.134,.539,.038,.123,.171,INK,COATED)
         with m.frame(u,-.007):
@@ -274,6 +276,7 @@ def chair(m,tone,style=0):
         for side in (-1,1):
             x=side*.168
             m.b(x,-.068,.0235,.056,.316,.047,DARK,RUBBER)
+            m.foot(x,-.068,.056,.316)
             m.b(x,-.049,.235,.043,.102,.418,'424c52',COATED)
             m.b(x,-.015,.452,.039,.306,.056,'434c4f',COATED)
             if wood:
@@ -295,6 +298,7 @@ def table(m,w,d,col,metal=INK,h=.765):
         for side in (-1,1):
             x=side*(w*.5-.162)
             m.b(x,0,.023,.079,d-.028,.046,metal,COATED)
+            m.foot(x,0,.079,d-.028)
             m.b(x,0,(h-.041)*.5,.064,.107,h-.107,metal,COATED)
         m.b(0,.082,h-.198,w-.198,.026,.233,col,LAMINATE if light else VENEER)
     else:
@@ -303,6 +307,7 @@ def table(m,w,d,col,metal=INK,h=.765):
                 x=side*(w*.5-.081);z=end*(d*.5-.087)
                 m.b(x,z,(h-.045)*.5,.045,.047,h-.103,metal,COATED)
                 m.b(x,z,.0185,.049,.051,.037,DARK,RUBBER)
+                m.foot(x,z,.049,.051)
 
 
 def dining_set(m,tone,wood=False):
@@ -315,6 +320,7 @@ def dining_set(m,tone,wood=False):
             # Black Y braces rise from the transverse seat stretcher.
             m.b(s*.396,0,.362,.067,.084,.687,INK,COATED)
             m.b(s*.396,0,.0215,.087,.741,.043,DARK,RUBBER)
+            m.foot(s*.396,0,.087,.741)
         for x in (-.386,.386):
             with m.frame(x,s*.719,0,pi if s>0 else 0):
                 if wood:_loose(m,tone)
@@ -322,6 +328,7 @@ def dining_set(m,tone,wood=False):
                     with m.frame(y=.01):_moulded(m,tone)
                     m.b(0,0,.205,.052,.055,.409,INK,COATED)
                     m.b(0,0,.0215,.066,.069,.043,DARK,RUBBER)
+                    m.foot(0,0,.066,.069)
                     m.b(0,0,.417,.259,.238,.048,INK,COATED)
                     m.b(0,.354,.371,.049,.74,.056,INK,COATED)
                     m.pipe((0,.231,.369),(0,.554,.714),.029,INK,COATED,5)
@@ -353,6 +360,7 @@ def bench(m,l,col):
         for side in (-1,1):
             m.pipe((x,.165*side,.018),(x,.123*side,.399),.025,INK,COATED,6)
             m.b(x,.166*side,.017,.071,.074,.034,DARK,RUBBER)
+            m.foot(x,.166*side,.071,.074)
         m.pipe((x,.178,.391),(x,.228,.901),.020,INK,COATED,6)
 
 
@@ -362,5 +370,6 @@ def stool(m):
         for t in (-1,1):
             m.pipe((s*.143,t*.143,.016),(s*.121,t*.121,.419),.021,'886548',WOOD,4,.025)
             m.b(s*.144,t*.144,.0125,.041,.041,.025,DARK,RUBBER)
+            m.foot(s*.144,t*.144,.041,.041)
         m.b(0,s*.135,.149,.274,.029,.033,'946536',WOOD)
         m.b(s*.128,0,.293,.029,.271,.037,'946536',WOOD)

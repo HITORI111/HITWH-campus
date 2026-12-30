@@ -78,6 +78,8 @@ def window(m,c,d,w,low=1.,ht=2.1,a=0,blind=False,bars=3,heat=True):
     with m.frame(c,d,low,a):
         m.b(0,0,ht*.5,w+.19,.195,ht+.21,'abb6b8',ALU)
         m.b(0,-.110,ht*.5,w,.037,ht,ICE,PANE)
+        if not m.prototype:
+            m.glazing.append((m.level,*m.pos(0,-.110),w,ht,m.T[3]))
         m.b(0,-.078,-.074,w+.357,.453,.093,'e4e2d9',STONE)
         for i in range(bars+1):
             m.b((i/bars-.5)*w,-.158,ht*.5,.055,.096,ht+.082,'677681',ALU)

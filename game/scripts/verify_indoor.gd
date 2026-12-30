@@ -560,6 +560,7 @@ func run(qa,main):
 	r=m.indoor
 	args=OS.get_cmdline_user_args()
 	photos="--photos" in args
+	if photos and "--night" in args:m.world.set_climate(m.world.season,true)
 	if m.avatar.third:press(KEY_V)
 	if m.story.enabled:press(KEY_J)
 	m.travel(0)

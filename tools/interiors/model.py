@@ -4,6 +4,7 @@ Blender. Pack positions as (right, up, -inward) for Godot. No camera images.
 """
 import json,struct,zlib
 from pathlib import Path
+from collections import defaultdict
 from contextlib import contextmanager
 from functools import lru_cache
 from math import sin,cos,atan2,hypot,tau,pi,ceil
@@ -50,6 +51,9 @@ class Model:
         self.order=[]
         self.prototype=False
         self.emission=[]
+        self.glazing=[]
+        self.feet={}
+        self.ground_contacts=defaultdict(list)
         self.seating=[[] for _ in floors]
         self.lifts=[]
         self.partition={}
@@ -75,7 +79,21 @@ class Model:
             prev=self.T;self.T=(0,0,0,0);self.prototype=True
             with self.group(key):make(self)
             self.T=prev;self.prototype=False
-        self.partition.setdefault(key,{}).setdefault(self.key0,[]).append([*self.pos(x,d,y),self.T[3]+a])
+        position=self.pos(x,d,y)
+        angle=self.T[3]+a
+        self.partition.setdefault(key,{}).setdefault(self.key0,[]).append([*position,angle])
+        for u,v,w,l,turn in self.feet.get(key,()):
+            px,pd=rot((u,v),*position[:2],angle)
+            self.ground_contacts[self.level].append((px,pd,w,l,angle+turn))
+
+    def foot(self,x,d,w,l):
+        # Placed only when the furniture prototype is instanced. Contact
+        # marks do not add collision shapes or visible geometry.
+        if self.prototype:
+            self.feet.setdefault(self.key0,[]).append((*self.pos(x,d)[:2],w,l,self.T[3]))
+        else:
+            self.ground_contacts[self.level].append((*self.pos(x,d)[:2],w,l,self.T[3]))
+
     def face(self,pts,c,k=WALL):
         self.geom.append((pts,rgba(c,k)))
     def tri(self,a,b,c,col,k=WALL):
@@ -181,7 +199,9 @@ class Model:
             for pts in slab_faces(p):
                 if walk:self.faces.extend(self.pos(x,d,y)for x,d in pts)
                 self.tri(*[(x,d,y) for x,d in pts],tone,k)
-                self.tri(*[(x,d,y-.17)for x,d in pts[::-1]],tone,WALL)
+                # An acoustic ceiling is seen from below. Do not identify
+                # it by absolute height or by the normal of a table/floor.
+                self.tri(*[(x,d,y-.17)for x,d in pts[::-1]],tone,CEIL if k==CEIL else WALL)
             for ring in [p.exterior,*p.interiors]:
                 for u,v in zip(ring.coords,list(ring.coords)[1:]):
                     self.quad((*u,y-.17),(*v,y-.17),(*v,y),(*u,y),tone,STONE)
@@ -217,6 +237,17 @@ class Model:
             img=np.array(im).astype('f')
             sigma=SIZE/size[::-1]
             m=gaussian_filter(img,.155*sigma)*.48+gaussian_filter(img,.57*sigma)*.31+gaussian_filter(img,1.45*sigma)*.21
+            # Resolve short, local shadows separately from broad furniture
+            # proxies, which often cover an entire row with one rectangle.
+            if self.ground_contacts[index]:
+                marks=Image.new('L',(SIZE,SIZE))
+                pen=ImageDraw.Draw(marks)
+                for x,d,w,l,a in self.ground_contacts[index]:
+                    corners=[rot((i*(w*.5+.044),j*(l*.5+.041)),x,d,a)
+                             for i,j in ((-1,-1),(1,-1),(1,1),(-1,1))]
+                    pen.polygon([tuple(v) for v in (np.asarray(corners)-lo)*SIZE/size],fill=255)
+                feet=gaussian_filter(np.array(marks,dtype='f'),.086*sigma)
+                m+=feet*.48
             layers=[m]
             for light,s1,s2 in [(LAMP,.76,1.92),(PANE,1.23,3.21)]:
                 light_img=Image.new('L',(SIZE,SIZE))
@@ -228,6 +259,22 @@ class Model:
                     paint.polygon([tuple(v)for v in (np.asarray(verts)-lo)*SIZE/size],fill=255)
                 raw=np.array(light_img,dtype='f')
                 distribution=gaussian_filter(raw,s1*sigma)*1.1+gaussian_filter(raw,s2*sigma)*1.45
+                if light==PANE:
+                    # Approximate diffuse spill from each authored window.
+                    # Window-local -depth points into the room. The short
+                    # oblique footprint follows the width and sill height,
+                    # never an arbitrary grid or the viewer's position.
+                    spill=Image.new('L',(SIZE,SIZE))
+                    pen=ImageDraw.Draw(spill)
+                    for floor,x,d,low,width,height,a in self.glazing:
+                        if floor!=index:continue
+                        start=max(.16,(low-y)*.82)
+                        end=min(4.6,start+height*1.17)
+                        if start>=end:continue
+                        corners=[rot((u*width+.33*t,-t),x,d,a)
+                                 for u,t in ((-.46,start),(.46,start),(.46,end),(-.46,end))]
+                        pen.polygon([tuple(v) for v in (np.asarray(corners)-lo)*SIZE/size],fill=255)
+                    distribution+=.61*gaussian_filter(np.array(spill,dtype='f'),.125*sigma)
                 layers.append(distribution)
             maps.append(np.clip(np.stack(layers,axis=-1),0,255).astype('u1'))
         return np.concatenate(maps),[float(x)for x in [*lo,*size]]
