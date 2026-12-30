@@ -60,19 +60,37 @@ def trough(m):
     m.b(0,0,.955,2.773,.31,.037,'5b4434',WOOD)
     for side in (-1,1):
         for t in (-1,1):m.b(1.214*side,.138*t,.338,.045,.043,.676,DARK,ALU)
-    for i in range(49):
-        x=(i-24)*.055
-        for j in range(4):
-            a=i*1.72+j*1.57
-            z=1.17+.119*cos(a*1.54)
-            s=sin(a);c=cos(a)
-            m.quad((x,0,.94),(x+.088*c-.047*s,.089*s+.036*c,z-.084),
-                (x+.17*c,.17*s,z),(x+.088*c+.047*s,.089*s-.036*c,z-.084),
-                ('4b733e','6a8a4d','305c42','87a454')[(i+j)%4],LINEN)
+    for i in range(21):
+        x=(i-10)*.125
+        fronds(m,x,.029*sin(i*2.4),.966,.231+.054*cos(i*2.11),i*2.4,9)
+
+
+def plant_screen(m):
+    # The entrance view shows pots supported by open black shelving.
+    # The exact grid and pot spacing are estimates within the original bed.
+    for u in range(-3,4):
+        m.b(u*.436,0,1.659,.028,.034,1.438,INK,ALU)
+    for y in (1.12,1.54,1.96,2.38):
+        m.b(0,0,y,2.646,.033,.028,INK,ALU)
+    for j,(bay,y) in enumerate(((-3,1.54),(-1,1.96),(1,1.54),(2,1.96))):
+        x=(bay+.5)*.436
+        m.b(x,0,y,.411,.244,.026,'a8805d',WOOD)
+        tone='e6ddc9' if j!=2 else 'a46a4c'
+        m.cyl(x,0,y+.081,.065,.136,tone,STONE,12,r2=.092)
+        m.cyl(x,0,y+.145,.097,.024,tone,STONE,12)
+        m.cyl(x,0,y+.158,.083,.006,'544231',WOOD,12)
+        fronds(m,x,0,y+.155,.221+.021*cos(j),j*1.91,16)
+        if j%2:
+            # A second fan hangs over the edge of the planter.
+            fronds(m,x+.048,-.074,y+.164,.143,j*1.18,7)
+
 
 def divider(m,x,d):
     m.instance('dining.greenery',trough,x,d)
     m.block(x,d,.53,2.86,.37,1.06)
+    if m.level==0:
+        m.instance('dining.screen',plant_screen,x,d,a=pi if (x< -5) != (int(d/6.569)%2==0) else 0.)
+
 
 def dish(m,x,d,y,tone,side):
     m.cyl(x,d,y+.036,.094,.069,WHITE,LINEN,12,r2=.119)

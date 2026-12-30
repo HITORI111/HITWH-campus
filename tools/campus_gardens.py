@@ -20,6 +20,29 @@ def _grassy(mat,x,z,buffer):
     i,j=int((x+800)*4),int((z+1100)*4)
     return (mat[j-buffer:j+buffer+1,i-buffer:i+buffer+1]==0).all()
 
+def _perennials(root,turn,tone):
+    """Low edging within a planted bed. Material 11 rests in winter."""
+    x,y,z=root
+    for j in range(7):
+        a=turn+2.4*j
+        def p(r,h,w=0):
+            return x+r*cos(a)-w*sin(a),y+h,z+r*sin(a)+w*cos(a)
+        tip=.12+.07*cos(3*a)
+        reach=.11+.045*sin(a)
+        tri(p(0,-.04),p(reach*.47,tip+.04,.042),p(reach,tip),'7f9d55',11)
+        tri(p(0,-.04),p(reach,tip),p(reach*.41,tip+.05,-.036),'55805b',11)
+        if j>2:continue
+        height=.315+.067*sin(2*a)
+        base=p(reach*.58,height)
+        tri(p(0,-.027,-.009),p(0,-.027,.009),base,'718547',11)
+        for n in range(5):
+            def edge(k,r):
+                angle=a+tau*k/5
+                return base[0]+r*cos(angle),base[1]+.025,base[2]+r*sin(angle)
+            tri(base,edge(n+.95,.055),edge(n,.055),tone,11)
+        tri(edge(0,.026),edge(3,.026),edge(1.5,.026),'edba55',11)
+
+
 def _install(mat,o,put,g,seed):
     x,z,a,b,angle=g
     def pt(i,f=1.):
@@ -40,11 +63,24 @@ def _install(mat,o,put,g,seed):
         quad(vert(i,1.,.078),vert(j,1.,.078),vert(j,1.,-.074),vert(i,1.,-.074),'938572',12)
         quad(vert(i,1.,.078),vert(i,.957,.081),vert(j,.957,.081),vert(j,1.,.078),'bcb4a0',12)
         tri(centre,vert(j,.96,.065),vert(i,.96,.065),'68523f',12)
+    # Tall green masses inside, interleaved low arcs along the original rim.
+    # Only the planted boundary is documented. Grouping and colours are inferred.
     n=round(3.5*hypot(a,b))
-    for ring,r in [(n,.785),(max(4,n//2),.349)]:
+    for ring,r in [(n,.706),(max(4,n//2),.349)]:
         for i in range(ring):
-            pos=pt(32*(i+.35)/ring,r)
-            put('bush',*pos,.495+.107*sin(3.56*i+seed)+(r<.5)*.176,i*2.4)
+            t=tau*(i+.35)/ring
+            drift=sin(t*3+seed)+.45*cos(t*5)
+            pos=pt(32*(i+.35)/ring,r+.03*drift)
+            gold=r>.5 and drift>.33
+            scale=(.54 if gold else .445 if r>.5 else .812)+.116*cos(3.56*i+seed)
+            put('goldleaf' if gold else 'bush',*pos,scale,i*2.4)
+    tones=('f3dfbe','d7c8ec','dc9784')
+    for j in range(3*n):
+        t=tau*j/(3*n)
+        if sin(4*t+.7*seed)+.35*cos(7*t+seed)<.04:continue
+        step=32*j/(3*n)
+        scale=.843+.039*sin(3.7*j)
+        _perennials(vert(step,scale,.079),t+j*.83,tones[(int(4*j/(3*n))+seed)%3])
     o['planting'].append(dict(center=[x,z],radii=[a,b],angle=angle))
 
 def build(mat,place):

@@ -63,13 +63,13 @@ vec3 turf(vec2 p,float footprint,float n,float d){
  float damp=smoothstep(.45,.87,vigor+.07*evergreen);
  // Mixed, warm field grasses, cool dense turf and undergrowth. The seasonal
  // response differs between open ground and persistent vegetation patches.
- vec3 healthy=vec3(.143,.306,.052);
+ vec3 healthy=vec3(.157,.295,.081);
  vec3 straw=vec3(.289,.327,.083);
- vec3 moist=vec3(.034,.155,.041);
+ vec3 moist=vec3(.045,.158,.066);
  if(season<.5){
-    healthy=vec3(.174,.359,.068);
+    healthy=vec3(.179,.358,.085);
     straw=vec3(.324,.343,.109);
-    moist=vec3(.048,.207,.058);
+    moist=vec3(.056,.207,.077);
  }
  if(season>1.5){
     healthy=vec3(.328,.279,.076);
@@ -87,7 +87,7 @@ vec3 turf(vec2 p,float footprint,float n,float d){
  float fine=1.-smoothstep(.012,.095,footprint);
  if(fine>.001){
     float blade=noise(a*vec2(32.,8.)+clusters*2.)*.53+noise(b*vec2(18.,41.)+scatter)*.47;
-    lawn*=1.+fine*(blade-.5)*.88;
+    lawn*=1.+fine*(blade-.5)*.61;
  }
  return lawn;
 }
