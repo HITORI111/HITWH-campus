@@ -117,7 +117,8 @@ class Model:
         tone=rgba(c,k)
         for indices in FACES:self.geom.append(([p[i] for i in indices],tone))
         if hit:self.block(x,d,y,w,l,h,a)
-    def pipe(self,p,q,r,c=STEEL,k=ALU,n=8,r2=None):
+    def pipe(self,p,q,r,c=STEEL,k=ALU,n=8,r2=None,caps=(True,True)):
+        # Omit a cap only where the tube ends inside a solid fitting.
         x,d,h=p;dx,dd,dh=(q[j]-p[j] for j in range(3))
         L=hypot(dx,dd,dh);ll=hypot(dx,dd)
         if L<.001:return
@@ -131,8 +132,8 @@ class Model:
             hi.append(self.pos(*(q[j]+v[j]*(r if r2 is None else r2)for j in range(3))))
         for i in range(n):
             self.face([lo[i-1],lo[i],hi[i],hi[i-1]],c,k)
-            self.face([m,lo[i],lo[i-1]],c,k)
-            self.face([n0,hi[i-1],hi[i]],c,k)
+            if caps[0]:self.face([m,lo[i],lo[i-1]],c,k)
+            if caps[1]:self.face([n0,hi[i-1],hi[i]],c,k)
     def cyl(self,x,d,y,r,h,c=IVORY,k=WALL,n=14,hit=False,r2=None):
         self.pipe((x,d,y-h/2),(x,d,y+h/2),r,c,k,n,r2)
         if hit:self.block(x,d,y,1.8*r,1.8*r,h)
