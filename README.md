@@ -38,6 +38,65 @@ python3 -B tools/render_audit.py --godot godot "$review/daylight"
 检查覆盖 M204、N335、学子餐厅一楼和二楼、六公寓走廊、图书馆中庭、主楼日景、雪景和学子路。画面验收需要带窗口的实际 Godot 运行，不能用无窗口日志替代。
 
 
+### 当前场景总览
+
+下面按场景类型列出仓库中可公开查看的实机或代表性场景图。当前开发分支已在实际游戏窗口复拍主楼、学子路、图书馆、学子餐厅、M/N/G 教室、六公寓走廊和季节昼夜机位。没有专门照片支持的楼栋仍按代表性布局展示，不能把示例图理解成逐间测绘结果。
+
+#### 校园室外
+
+| 主楼与校园轴线 | 学子路与街景 | 日月湖与花园 |
+| --- | --- | --- |
+| ![主楼](docs/assets/main.jpg) | ![学子路](docs/assets/xuezi.jpg) | ![日月湖](docs/assets/lake.jpg) |
+| ![主楼入口](docs/assets/enter.jpg) | ![林荫街道](docs/assets/street.jpg) | ![湖岸](docs/assets/promenade.jpg) |
+| ![连桥](docs/assets/bridge.jpg) | ![北区](docs/assets/north.jpg) | ![冬季校园](docs/assets/winter.jpg) |
+
+#### 教学楼与报告厅
+
+| M 楼 | N 楼 | G 楼与报告厅 |
+| --- | --- | --- |
+| ![M104](docs/assets/m104.jpg) | ![N335](docs/assets/n335.jpg) | ![G202](docs/assets/g202.jpg) |
+| ![M204](docs/assets/m204.jpg) | ![教学楼代表场景](docs/assets/teaching.jpg) | ![报告厅](docs/assets/auditorium.jpg) |
+| ![课桌](docs/assets/desk.jpg) | ![座席](docs/assets/tables.jpg) | ![讲台](docs/assets/activity.jpg) |
+
+#### 学子餐厅
+
+| 入口与供餐窗 | 一层桌椅 | 侧厅与座席 |
+| --- | --- | --- |
+| ![餐厅入口](docs/assets/cafe.jpg) | ![餐厅桌椅](docs/assets/dining.jpg) | ![餐厅座席](docs/assets/tables.jpg) |
+| ![供餐窗口](docs/assets/windows.jpg) | ![餐厅内部](docs/assets/enter.jpg) | ![室内灯具](docs/assets/teaching.jpg) |
+
+当前开发分支的一层主厅还包含黑色格架绿植隔断、带搁板的盆栽和混合椅色。四层餐厅的取餐、用餐、侧厅和回收路线都保留，房间数量和桌列按游戏布局实现。
+
+#### 图书馆
+
+| 中庭 | 阅览与书架 | 服务与报告厅 |
+| --- | --- | --- |
+| ![图书馆中庭](docs/assets/atrium.jpg) | ![阅览桌](docs/assets/desk.jpg) | ![服务区](docs/assets/service.jpg) |
+| ![书架](docs/assets/stacks.jpg) | ![阅览厅](docs/assets/reading-hall.jpg) | ![报告厅](docs/assets/auditorium.jpg) |
+| ![楼梯平台](docs/assets/landing.jpg) | ![图书馆正面](docs/assets/library.jpg) | ![图书馆入口](docs/assets/enter.jpg) |
+
+#### 宿舍、公寓与生活空间
+
+| 六公寓与走廊 | 寝室与公共区 | 高层公寓 |
+| --- | --- | --- |
+| ![六公寓](docs/assets/six.jpg) | ![走廊](docs/assets/corridor.jpg) | ![高层塔楼](docs/assets/tower.jpg) |
+| ![寝室](docs/assets/beds.jpg) | ![自习室](docs/assets/study.jpg) | ![健身区](docs/assets/fitness.jpg) |
+| ![盥洗室](docs/assets/wash.jpg) | ![洗衣房](docs/assets/laundry.jpg) | ![七公寓](docs/assets/seven.jpg) |
+| ![门厅](docs/assets/lobby.jpg) | ![活动区](docs/assets/pavilions.jpg) | ![宿舍内景](docs/assets/hill.jpg) |
+
+六公寓的日常版保留蓝绿色腰墙、木门观察窗和黄褐色旧化污渍。家具和门的位置由稳定的室内布局数据驱动，室内卸载时不会把临时状态写入基础校园。
+
+#### 季节、昼夜和细节场景
+
+| 春季 | 秋季 | 夜景与雪景 |
+| --- | --- | --- |
+| ![春季湖畔](docs/assets/lake.jpg) | ![秋季校园](docs/assets/xuezi.jpg) | ![冬季校园](docs/assets/winter.jpg) |
+| ![校园花园](docs/assets/pavilions.jpg) | ![运动场](docs/assets/activity.jpg) | ![主楼夜景](docs/assets/main.jpg) |
+| ![花坛](docs/assets/bridge.jpg) | ![校史馆](docs/assets/museum.jpg) | ![图书馆前场](docs/assets/library.jpg) |
+
+图片用于展示场景类别和构件层次。固定机位的前后图、Mobile 与 Compatibility 对照和当前验证日志由 `tools/render_audit.py` 生成，使用本地窗口截图，不把概念图当作实机证据。
+
+
 ## 运行
 
 ### Windows
