@@ -23,6 +23,8 @@ func run(main):
 	for i in range(6):await get_tree().physics_frame
 	print("WORLD LOADED ",main.world.registry.size())
 	var inputs:=OS.get_cmdline_user_args()
+	if "--photos" in inputs or "--scout" in inputs:
+		print("RENDERER ",RenderingServer.get_current_rendering_method())
 	if "--campus-audit" in inputs:
 		# Compare the same roads at both detail settings in one process.
 		# Restore the original quality for the standard campus regression.
