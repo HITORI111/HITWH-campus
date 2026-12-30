@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs" / "DEVELOPMENT_BASELINE.md"
-EXPECTED_REMOTE = "github.com/HITORI111/HITWH-campus.git"
+EXPECTED_REMOTE = "github.com/HITORI111/HITWH-campus"
 REQUIRED_FILES = (
     "game/project.godot",
     "game/scripts/build_info.gd",
@@ -32,9 +32,9 @@ def fail(message: str) -> None:
 def normalize_remote(value: str) -> str:
     value = value.strip()
     if value.startswith("git@"):
-        return value.split(":", 1)[1]
+        return value.split(":", 1)[1].removesuffix(".git")
     parsed = urlsplit(value)
-    return parsed.netloc + parsed.path
+    return (parsed.netloc + parsed.path).removesuffix(".git")
 
 
 def recorded() -> tuple[str, str, str]:
