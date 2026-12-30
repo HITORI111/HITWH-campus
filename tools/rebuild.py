@@ -28,6 +28,14 @@ def generated_rules():
             *("game/data/" + name + ".json" for name in INDEXES)]
 
 
+def check_baseline_ancestry():
+    """Reject stale development copies when the baseline guard is available."""
+    guard = ROOT / "tools" / "verify_baseline.py"
+    if not guard.is_file():
+        return
+    subprocess.run([sys.executable, "-B", guard, "--check-worktree"], cwd=ROOT, check=True)
+
+
 def check_index():
     # Inspect the index, so git add -f cannot silently bring generated data back.
     import fnmatch
@@ -127,6 +135,7 @@ if __name__ == "__main__":
     ops.add_argument("--force", action="store_true", help="regenerate even if cached")
     args = parser.parse_args()
     if args.check:
+        check_baseline_ancestry()
         check_index()
     else:
         if args.force:
