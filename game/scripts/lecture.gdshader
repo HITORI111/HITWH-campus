@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled, shadows_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float aspect=2.;
 float trace(float d,float radius){
     float w=max(.0007,fwidth(d)*.79);
@@ -26,5 +27,5 @@ void fragment(){
     dots+=trace(segment(p-r,vec2(-r.x,0.)),.0027)*step(.48,fract(p.x*42.));
     base=mix(base,ink,.72*clamp(dots,0.,1.));
     base=mix(base,orange,max(trace(segment(p,r),.0045),trace(length(p-r),.02)));
-    ALBEDO=base*(.99-.081*dot(q-.5,q-.5));
+    ALBEDO=campus_output(base*(.99-.081*dot(q-.5,q-.5)));
 }

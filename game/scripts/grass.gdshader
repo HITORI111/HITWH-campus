@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float limit = 31.0;
 uniform float season = 1.0;
 uniform float dark = 0.0;
@@ -17,16 +18,16 @@ void vertex() {
 	float t = UV.x;
 	VERTEX.y = VERTEX.y*lod - (1.-lod)*.045;
 	VERTEX.xz += vec2(.022,.009)*gust*t*t*lod;
-	vec3 leaf = mix(vec3(.026,.16,.041),vec3(.248,.431,.075),mix_t);
-	if (season < .5) leaf *= vec3(1.16,1.25,1.55);
+	vec3 leaf = mix(vec3(.047,.144,.067),vec3(.269,.396,.117),mix_t);
+	if (season < .5) leaf *= vec3(1.08,1.16,1.25);
 	if (season > 1.5) leaf = mix(vec3(.145,.165,.040),vec3(.618,.406,.095),mix_t);
 	float dry = smoothstep(.72,.95,mix_t+.12*patch_t);
 	leaf += vec3(.13,.04,.01)*dry;
-	pigment = leaf * (.37+1.08*t) + vec3(.087,.075,.013)*t*t;
+	pigment = leaf * (.44+.82*t) + vec3(.047,.044,.024)*t*t;
 }
 
 void fragment() {
-	ALBEDO = pigment;
+	ALBEDO=campus_output(pigment);
 	ROUGHNESS = .97;
 	BACKLIGHT = pigment * .21 * (1.-dark);
 }

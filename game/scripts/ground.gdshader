@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_lambert_wrap;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform sampler2D pavement_map : filter_linear, repeat_disable;
 uniform sampler2D edge_map : filter_nearest, repeat_disable;
 uniform sampler2D land : filter_nearest, repeat_disable;
@@ -62,13 +63,13 @@ vec3 turf(vec2 p,float footprint,float n,float d){
  float damp=smoothstep(.45,.87,vigor+.07*evergreen);
  // Mixed, warm field grasses, cool dense turf and undergrowth. The seasonal
  // response differs between open ground and persistent vegetation patches.
- vec3 healthy=vec3(.143,.306,.052);
+ vec3 healthy=vec3(.157,.295,.081);
  vec3 straw=vec3(.289,.327,.083);
- vec3 moist=vec3(.034,.155,.041);
+ vec3 moist=vec3(.045,.158,.066);
  if(season<.5){
-    healthy=vec3(.174,.359,.068);
+    healthy=vec3(.179,.358,.085);
     straw=vec3(.324,.343,.109);
-    moist=vec3(.048,.207,.058);
+    moist=vec3(.056,.207,.077);
  }
  if(season>1.5){
     healthy=vec3(.328,.279,.076);
@@ -86,7 +87,7 @@ vec3 turf(vec2 p,float footprint,float n,float d){
  float fine=1.-smoothstep(.012,.095,footprint);
  if(fine>.001){
     float blade=noise(a*vec2(32.,8.)+clusters*2.)*.53+noise(b*vec2(18.,41.)+scatter)*.47;
-    lawn*=1.+fine*(blade-.5)*.88;
+    lawn*=1.+fine*(blade-.5)*.61;
  }
  return lawn;
 }
@@ -310,11 +311,15 @@ void fragment(){
        float aa=clamp(footprint*.65,.002,.31);
        float cross_d=crosswalk(p.x-centre,p.y);
        float edge=min(abs(dx-3.6)-.067,min(warning(p.x-centre,p.y),cross_d));
-       float yellow=1.-smoothstep(.087-aa,.087+aa,dx);
+       // The long-axis pixel footprint can be metres on a receding
+       // road. Filter each stroke across its width, not along the lane.
+       float across=clamp(.58*fwidth(p.x-centre),.002,.17);
+       float yellow=1.-smoothstep(.087-across,.087+across,dx);
        if(p.y< -350. && p.y> -374.){
           yellow*=1.-smoothstep(.752-aa,.752+aa,abs(mod(p.y+364.32+1.51,3.02)-1.51));
        }
-       float white=1.-smoothstep(-aa,aa,edge);
+       float ink=clamp(.58*fwidth(edge),.002,.17);
+       float white=1.-smoothstep(-ink,ink,edge);
        lane=white>yellow?white:-yellow;
        // Twin faint wear bands on each side of the street centre.
        float track=abs(abs(dx-1.96)-.776+.067*sin(.17*p.y));
@@ -385,7 +390,8 @@ void fragment(){
  // Granite kerbs and compacted earth along traversable edges.
  // Cold-day snow softens the contrast. No kerb is superimposed on water
  // retaining walls, sports markings, tree grates or pedestrian crossings.
- float aa=clamp(footprint*.72,.003,.27);
+ float aa=clamp(.58*fwidth(road),.003,.18);
+ float verge_aa=clamp(.55*fwidth(verge),.003,.171);
  bool stone=is_paved(k);
  if(k==2. && abs(road)<.5 && verge>.29 && !(abs(p.x)<24. && p.y>278. && p.y<455.)){
     // Shoulder distances come from the centreline, never from white paint.
@@ -412,12 +418,12 @@ void fragment(){
        // Low edge course on the paved side. Its narrow seam and contrasting
        // bevel never project a raised obstruction across a public walkway.
        float d=verge+.008*(a-.5);
-       float lip=1.-smoothstep(.097-aa,.106+aa,abs(d-.061));
-       float joint=1.-smoothstep(.008,.02+aa,abs(d-.186));
+       float lip=1.-smoothstep(.097-verge_aa,.106+verge_aa,abs(d-.061));
+       float joint=1.-smoothstep(.008,.02+verge_aa,abs(d-.186));
        vec3 granite=mix(vec3(.27,.258,.231),vec3(.523,.506,.455),.39+.26*n+.31*a);
-       float bevel=1.-smoothstep(.02,.059+aa,abs(d-.041));
+       float bevel=1.-smoothstep(.02,.059+verge_aa,abs(d-.041));
        vec3 border=mix(k==0.?granite:col,granite*(.92+.18*bevel),lip)*(1.-.24*joint);
-       float weight=smoothstep(-.052-aa,-.016+aa,d);
+       float weight=smoothstep(-.052-verge_aa,-.016+verge_aa,d);
        if(k==0.||verge<.13) blend=0.;
        col=mix(rooted,border,weight);
        snow=mix(field_snow,snow,weight);
@@ -551,5 +557,6 @@ void fragment(){
     glow+=.51*exp(-dot(wing,wing));
     EMISSION=col*vec3(1.568,.868,.237)*glow;
  }
- ALBEDO=mix(col*(.954+a*.086),vec3(.666,.777,.876)*(.83+.194*n)*(1.-.24*contact),snow);
+ EMISSION=campus_output(EMISSION);
+ ALBEDO=campus_output(mix(col*(.954+a*.086),vec3(.666,.777,.876)*(.83+.194*n)*(1.-.24*contact),snow));
 }

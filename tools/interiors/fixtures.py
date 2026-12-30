@@ -78,6 +78,8 @@ def window(m,c,d,w,low=1.,ht=2.1,a=0,blind=False,bars=3,heat=True):
     with m.frame(c,d,low,a):
         m.b(0,0,ht*.5,w+.19,.195,ht+.21,'abb6b8',ALU)
         m.b(0,-.110,ht*.5,w,.037,ht,ICE,PANE)
+        if not m.prototype:
+            m.glazing.append((m.level,*m.pos(0,-.110),w,ht,m.T[3]))
         m.b(0,-.078,-.074,w+.357,.453,.093,'e4e2d9',STONE)
         for i in range(bars+1):
             m.b((i/bars-.5)*w,-.158,ht*.5,.055,.096,ht+.082,'677681',ALU)
@@ -109,18 +111,45 @@ def bench(m,x,d,l=2.08,a=0,col=OAK):
     key=f'bench:{l:.4f}:'+col
     m.instance(key,lambda v:seating.bench(v,l,col),x,d,a=a)
     m.block(x,d,.465,l,.497,.93,a)
+def fronds(m,x,d,h,size,turn,count=12):
+    """A low rosette of folded leaves. Size is the approximate crown radius."""
+    colours=('47694b','55824c','759744','39705a','91a956')
+    for i in range(count):
+        a=turn+2.4*i
+        spread=.52+.47*(i%5)/4
+        rise=1.13-.64*spread+.13*cos(i*1.733+turn)
+        width=.118+.055*sin(i*2.17)**2
+        def point(t,side=0.):
+            reach=t*spread
+            lateral=width*side
+            y=rise*t+(.39-.13*spread)*sin(pi*t)-.066*abs(side)
+            return (x+size*(reach*cos(a)-lateral*sin(a)),
+                    d+size*(reach*sin(a)+lateral*cos(a)),h+y*size)
+        root=point(0.)
+        tip=point(1.)
+        mid,crest=point(.33),point(.71)
+        for side in (-1,1):
+            left,right=point(.33,side),point(.71,.73*side)
+            colour=colours[(i+int(side>0))%len(colours)]
+            m.tri(root,mid,left,colour,DIFFUSE)
+            m.quad(mid,crest,right,left,colour,DIFFUSE)
+            m.tri(crest,tip,right,colour,DIFFUSE)
+
+
 def pot(m,x,d,s=.75):
     m.cyl(x,d,s*.244,.192*s,.485*s,'dbd3bd',STONE,n=12,r2=.303*s,hit=True)
-    m.cyl(x,d,.479*s,.275*s,.038,'5a4635',WALL,12)
-    for i in range(14):
-        a=i*2.4;r=.235+.151*sin(i*.831);h=1.07+.279*cos(i*3.87)
-        p=(x,d,.471*s);u=(x+r*.58*s*cos(a),d+r*.58*s*sin(a),.89*h*s);v=(x+r*s*cos(a),d+r*s*sin(a),h*s)
-        m.pipe(p,u,.013*s,'557242',ALU,4)
-        mid=((u[0]+v[0])/2,(u[1]+v[1])/2,(u[2]+v[2])/2+.067*s)
-        for sign0 in (-1.,1.):
-            q=(mid[0]-.096*s*sin(a)*sign0,mid[1]+.096*s*cos(a)*sign0,mid[2]-.042*s)
-            m.tri(u,mid,q,'557b45',DIFFUSE)
-            m.tri(mid,v,q,'68874c' if i%2 else '376240',DIFFUSE)
+    m.cyl(x,d,.479*s,.275*s,.031*s,'5a4635',WALL,12)
+    m.cyl(x,d,.456*s,.303*s,.043*s,'ebe1ca',STONE,16,r2=.31*s)
+    for i in range(5):
+        a=i*2.4
+        r=.159*s
+        height=(.82+.18*cos(a))*s
+        u=x+r*cos(a);v=d+r*sin(a)
+        m.pipe((x,d,.48*s),(u,v,height),.009*s,'58794b',DIFFUSE,5)
+        fronds(m,u,v,height-.013*s,.303*s,a,6)
+    fronds(m,x,d,.487*s,.344*s,.7,10)
+
+
 def display(m,x,d,y,w=.525,c='395b72',a=0):
     with m.frame(x,d,y,a):
         m.b(0,0,.016,w*.43,.186,.028,INK,ALU)

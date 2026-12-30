@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,diffuse_lambert_wrap;
+#include "res://scripts/campus_color.gdshaderinc"
 #include "res://scripts/foliage.gdshaderinc"
 varying flat float family;
 varying flat float white;
@@ -48,6 +49,6 @@ void fragment(){
  if(season>2.5)bark=mix(bark,vec3(.76,.826,.889),smoothstep(.45,.84,direction.y+.18*patch));
  NORMAL=normalize(mat3(VIEW_MATRIX)*direction);
  if(fade>.001&&dither_at(FRAGCOORD.xy)<fade)discard;
- ALBEDO=bark;
+ ALBEDO=campus_output(bark);
  ROUGHNESS=.97;
 }

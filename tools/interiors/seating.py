@@ -142,7 +142,7 @@ def _shell(m,section,tone,kind,edge=None,rear=None,handle=False,compact=False):
     # Reserve finer subdivisions for the front rows in a dining set.
     # The compact version is repeated thousands of times in classrooms.
     m.shading[m.key0]=_smooth
-    across=(-1.,-.455,.455,1.) if compact else (-1.,-.72,-.39,.0,.39,.72,1.)
+    across=(-1.,-.43,.43,1.) if compact else (-1.,-.72,-.39,.0,.39,.72,1.)
     if handle:across=(-1.,-.794,-.5,.0,.5,.794,1.)
     front=[];back=[]
     for d,h,x,wrap,drop,dd,dy in section:
@@ -198,6 +198,7 @@ def _leg(m,x,d,y,x1,d1,wood):
     r=.022 if wood else .015
     m.pipe((x,d,.021),(x1,d1,y),r,OAK if wood else INK,WOOD if wood else COATED,6,r+.005)
     m.cyl(x,d,.014,r+.003,.028,DARK,RUBBER,6)
+    m.foot(x,d,2*r,2*r)
 
 
 def _loose(m,col,reading=False,top=.478):
@@ -243,6 +244,7 @@ def _auditorium(m,tone,reading):
         m.b(u,-.014,.324,.041,.133,.586,INK,COATED)
         with m.frame(u,-.028):
             _slab(m,.063,.371,.041,.041,'343b40',COATED,.022,.007,DARK)
+            m.foot(0,0,.063,.371)
         m.pipe((u-.024,-.108,.454),(u+.024,-.108,.454),.032,'414348',ALU,6)
         m.b(u,-.134,.539,.038,.123,.171,INK,COATED)
         with m.frame(u,-.007):
@@ -259,50 +261,86 @@ def chair(m,tone,style=0):
     elif m.key=='food':
         _loose(m,tone,top=.504)
     else:
-        # Preserve the fixed base and orientation of every lecture seat.
-        # Differentiate the wood-backed M wings from blue classroom shells.
+        # Keep the seating datum at 504 mm. Form the nose, shallow dish and
+        # shoulder curve independently so the back reads as bent plywood.
         wood=tone in ('bb965d','cca975')
+        steel='c6cdca' if wood else '58666e'
         if wood:
-            _slab(m,.465,.422,.504,.051,tone,VENEER,.032,.011,'a47c50')
-            _shell(m,[(-.159,.572,.225,.027,.0,-.034,.0),
-                      (-.205,.799,.23,.038,.0,-.029,.0),
-                      (-.206,.832,.222,.037,.006,-.03,.0),
-                      (-.207,.845,.203,.035,.007,-.03,.0)],
-                   tone,VENEER,'a5804d',compact=True)
+            ply='cda873' if tone=='bb965d' else 'd6b882'
+            _shell(m,[(.209,.468,.191,-.014,-.006,-.023,-.014),
+                      (.192,.499,.223,-.016,-.007,-.012,-.031),
+                      (-.073,.504,.232,.0,-.011,.0,-.036),
+                      (-.193,.527,.206,.019,-.005,-.011,-.031)],
+                   ply,VENEER,'ab804f',compact=True)
+            _shell(m,[(-.152,.558,.204,.031,-.008,-.023,.0),
+                      (-.164,.586,.226,.038,-.006,-.024,.0),
+                      (-.191,.725,.232,.048,.0,-.024,.0),
+                      (-.208,.807,.229,.047,.004,-.023,.0),
+                      (-.212,.840,.208,.044,.01,-.022,-.002),
+                      (-.212,.852,.173,.031,.013,-.021,-.004)],
+                   ply,VENEER,'aa8257',compact=True)
         else:
             with m.frame(y=.036):_moulded(m,tone,True)
         for side in (-1,1):
             x=side*.168
-            m.b(x,-.068,.0235,.056,.316,.047,DARK,RUBBER)
-            m.b(x,-.049,.235,.043,.102,.418,'424c52',COATED)
-            m.b(x,-.015,.452,.039,.306,.056,'434c4f',COATED)
+            _runner(m,x,-.068,.059,.316,.039,steel)
+            m.pipe((x,-.063,.030),(x,-.030,.445),.028,steel,COATED,6,.023,caps=(False,False))
+            m.b(x,-.015,.452,.042,.306,.056,steel,COATED)
             if wood:
-                m.b(x,-.209,.584,.032,.033,.361,'424c52',COATED)
+                m.pipe((x,-.132,.433),(x,-.201,.749),.017,steel,COATED,6,caps=(False,True))
+                m.pipe((x,-.03,.435),(x+side*.046,-.03,.435),.039,steel,COATED,7,caps=(False,True))
+
+
+def _runner(m,x,d,w,l,h,tone):
+    """Pressed steel foot. Round the plan ends and taper the upper lip."""
+    with m.frame(x,d):
+        base=_rim(w,l,w*.47,0.,1)
+        lip=_rim(w*.79,l-.038,w*.37,h,1)
+        for i in range(len(base)):
+            m.quad(base[i-1],base[i],lip[i],lip[i-1],tone,COATED)
+            m.tri((0,0,h),lip[i-1],lip[i],tone,COATED)
+        m.foot(0,0,w,l)
 
 
 def _worktop(m,w,d,h,col,kind,frame):
     # Keep the reference upper face. A shadow line separates the thin
     # edge band from the supporting frame under the board.
-    _slab(m,w,d,h,.043,col,kind,.029,.006)
-    m.b(0,0,h-.065,w-.066,d-.099,.047,frame,COATED)
+    m.shading[m.key0]=_smooth
+    _slab(m,w,d,h,.039,col,kind,.049,.009)
+    m.b(0,0,h-.062,w-.106,d-.128,.046,frame,COATED)
 
 
 def table(m,w,d,col,metal=INK,h=.765):
     light=col in ('d5d9d6','e2e6e5')
+    if d<.46 and m.key in ('m','n'):metal='c6cdca'
     _worktop(m,w,d,h,col,LAMINATE if light else VENEER,metal)
     if d<.46:
-        # Long narrow lecture bench, two T bases under the beam.
+        # A small rake brings the top of the two uprights under the panel.
         for side in (-1,1):
             x=side*(w*.5-.162)
-            m.b(x,0,.023,.079,d-.028,.046,metal,COATED)
-            m.b(x,0,(h-.041)*.5,.064,.107,h-.107,metal,COATED)
-        m.b(0,.082,h-.198,w-.198,.026,.233,col,LAMINATE if light else VENEER)
+            _runner(m,x,0,.077,d-.028,.042,metal)
+            m.pipe((x,-.012,.029),(x,.056,h-.054),.038,metal,COATED,7,.031,caps=(False,False))
+        # Shallow rounded corners and a slim reveal on the modesty panel.
+        panel='d7bc91' if m.key in ('m','n') else col
+        with m.frame(0,.084,h-.202):
+            _modesty_panel(m,w-.207,.236,.021,panel,VENEER if panel!=col or not light else LAMINATE)
     else:
         for side in (-1,1):
             for end in (-1,1):
                 x=side*(w*.5-.081);z=end*(d*.5-.087)
-                m.b(x,z,(h-.045)*.5,.045,.047,h-.103,metal,COATED)
-                m.b(x,z,.0185,.049,.051,.037,DARK,RUBBER)
+                m.pipe((x,z,.019),(x-side*.027,z-end*.033,h-.06),.021,metal,COATED,7,.028,caps=(False,False))
+                m.cyl(x,z,.017,.023,.034,DARK,RUBBER,8)
+                m.foot(x,z,.049,.051)
+
+
+def _modesty_panel(m,w,h,t,col,kind):
+    # Keep this panel flat. Only the corner radius and the thin edge turn.
+    face=[(x,t*.5,y) for x,y,_ in _rim(w,h,.033,0.)]
+    back=[(x,-t*.5,y) for x,_,y in face]
+    for i in range(len(face)):
+        m.tri((0,t*.5,0),face[i],face[i-1],col,kind)
+        m.tri((0,-t*.5,0),back[i-1],back[i],col,kind)
+        m.quad(face[i-1],face[i],back[i],back[i-1],col,kind)
 
 
 def dining_set(m,tone,wood=False):
@@ -313,20 +351,25 @@ def dining_set(m,tone,wood=False):
             for t in (-1,1):_leg(m,s*.663,t*.346,.724,s*.616,t*.301,True)
         else:
             # Black Y braces rise from the transverse seat stretcher.
-            m.b(s*.396,0,.362,.067,.084,.687,INK,COATED)
-            m.b(s*.396,0,.0215,.087,.741,.043,DARK,RUBBER)
+            m.pipe((s*.396,0,.024),(s*.396,0,.726),.037,INK,COATED,7,.033,caps=(False,False))
+            _runner(m,s*.396,0,.087,.741,.043,INK)
         for x in (-.386,.386):
             with m.frame(x,s*.719,0,pi if s>0 else 0):
                 if wood:_loose(m,tone)
                 else:
                     with m.frame(y=.01):_moulded(m,tone)
-                    m.b(0,0,.205,.052,.055,.409,INK,COATED)
-                    m.b(0,0,.0215,.066,.069,.043,DARK,RUBBER)
+                    m.pipe((0,0,.028),(0,0,.41),.026,INK,COATED,7,caps=(False,False))
+                    m.cyl(0,0,.0215,.036,.043,DARK,RUBBER,8)
+                    m.foot(0,0,.066,.069)
                     m.b(0,0,.417,.259,.238,.048,INK,COATED)
-                    m.b(0,.354,.371,.049,.74,.056,INK,COATED)
+                    m.pipe((0,-.01,.371),(0,.724,.371),.027,INK,COATED,7,caps=(False,False))
                     m.pipe((0,.231,.369),(0,.554,.714),.029,INK,COATED,5)
-    m.b(.0,.03,.861,.136,.131,.141,'b6afa0',ALU)
-    m.b(.0,.03,.951,.087,.022,.057,'fffef6',LAMINATE)
+    # A satin dispenser, a thin slot and a folded paper silhouette.
+    with m.frame(0,.03):
+        _slab(m,.147,.125,.918,.128,'afaa9e',COATED,.019,.006)
+        m.b(0,0,.919,.101,.021,.003,'68645a',RUBBER)
+        m.quad((-.041,0,.921),(.043,.003,.921),(.046,-.008,.962),(-.032,-.013,.954),'fffdf2',LAMINATE)
+        m.quad((-.032,-.013,.954),(.046,-.008,.962),(.031,.011,.978),(-.046,.021,.971),'f5f4eb',LAMINATE)
 
 
 def booth_pad(m):
@@ -353,6 +396,7 @@ def bench(m,l,col):
         for side in (-1,1):
             m.pipe((x,.165*side,.018),(x,.123*side,.399),.025,INK,COATED,6)
             m.b(x,.166*side,.017,.071,.074,.034,DARK,RUBBER)
+            m.foot(x,.166*side,.071,.074)
         m.pipe((x,.178,.391),(x,.228,.901),.020,INK,COATED,6)
 
 
@@ -362,5 +406,6 @@ def stool(m):
         for t in (-1,1):
             m.pipe((s*.143,t*.143,.016),(s*.121,t*.121,.419),.021,'886548',WOOD,4,.025)
             m.b(s*.144,t*.144,.0125,.041,.041,.025,DARK,RUBBER)
+            m.foot(s*.144,t*.144,.041,.041)
         m.b(0,s*.135,.149,.274,.029,.033,'946536',WOOD)
         m.b(s*.128,0,.293,.029,.271,.037,'946536',WOOD)

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap,specular_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float season=1.;
 uniform float dark=0.;
 varying flat float kind;
@@ -47,6 +48,7 @@ void fragment(){
         if(axis.y>.2)top*=.868+.135*hash(floor(loc.xz*.182));
         if(season>2.5)top=mix(top,vec3(.841,.891,.931),smoothstep(.32,.9,axis.y));
     }
-    ALBEDO=top;
+    EMISSION=campus_output(EMISSION);
+    ALBEDO=campus_output(top);
     ROUGHNESS=.92;
 }

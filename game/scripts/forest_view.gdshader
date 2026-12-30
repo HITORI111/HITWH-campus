@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,diffuse_lambert_wrap,specular_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 #include "res://scripts/foliage.gdshaderinc"
 uniform sampler2D atlas:filter_linear_mipmap,repeat_disable;
 uniform bool reflection_view=false;
@@ -66,8 +67,8 @@ void fragment(){
     if(stamp.r>.75&&white>.5)bark=vec3(.648,.626,.59);
     if(season>2.5)bark=mix(bark,vec3(.724,.785,.847),smoothstep(.35,.73,h));
     c=mix(bark,c,smoothstep(.16,.356,stamp.g));
-    ALBEDO=c;
+    ALBEDO=campus_output(c);
     BACKLIGHT=c*.349;
-    EMISSION=c*(.108+.077*seed)*(1.-dark);
+    EMISSION=campus_output(c*(.108+.077*seed)*(1.-dark));
     ROUGHNESS=.92;
 }

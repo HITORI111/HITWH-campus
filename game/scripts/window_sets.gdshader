@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float dark = 0.;
 uniform float season = 1.;
 uniform float far_limit = 64.;
@@ -63,5 +64,5 @@ void fragment(){
     trees*=.85+.1*sin(19.*(dir.x+dir.y))+.07*sin(27.*dir.y);
     vec3 sky=mix(trees,vec3(.381,.607,.793),smoothstep(line-.052,line+.09,dir.y));
     float fresnel=(.085+.51*edge)*(1.-.84*dark);
-    ALBEDO=inside*mix(room*vec3(.77,.87,.93),sky,fresnel);
+    ALBEDO=campus_output(inside*mix(room*vec3(.77,.87,.93),sky,fresnel));
 }

@@ -163,7 +163,10 @@ def lecture(m,tag,w,L,H,style='lecture',window_side=0,offset=0.,single=False):
                     m.block((u0+u1)/2,-.026,.464,width-.05,.78,.928)
                     for c in range(count):
                         x=u0+width*(c+.5)/count
-                        tone=('823044' if (j+index)%3 else '70283f') if red else '3e76ae' if flat else 'bb965d' if tag=='M104' else 'cca975'
+                        # N335 also uses the pale plywood family. Other rooms
+                        # without that reference retain the blue moulded shell.
+                        tone=('823044' if (j+index)%3 else '70283f') if red else (
+                            '3e76ae' if flat and tag!='N335' else 'bb965d' if tag=='M104' else 'cca975')
                         seat(m,x,-.181,0,tone,1 if red else 0,False)
                         m.seating[m.level].append([*m.pos(x,-.181),-m.T[3],-.092])
                     if not red:

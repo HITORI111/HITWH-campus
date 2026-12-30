@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,unshaded,shadows_disabled;
+#include "res://scripts/campus_color.gdshaderinc"
 uniform float water_height;
 uniform vec3 light_dir;
 uniform float night=0.;
@@ -22,5 +23,5 @@ void vertex() {
 }
 void fragment() {
     if(y<water_height-.017)discard;
-    ALBEDO=pigment;
+    ALBEDO=campus_output(pigment);
 }
